@@ -226,6 +226,8 @@ public enum TellGuard {
             (#"\b(not|don't|no) (sure|know|idea|clue)( yet)? (what|which|when|who|where|how)( time)?\b"#, " "), (#"\b(weiß|weiss) (noch )?nicht,? (wann|wer|wo|wie|gegen wen)\b"#, " "), (#"\bkeine ahnung,? (wann|wer|wo|wie|gegen wen)\b"#, " "),
             (#"\b(don't have|do not have|have no|got no|no|without|there's no|there is no|habe keine|haben keine|keine|ohne) (school|schule|unterricht|homework|hausaufgaben)\b"#, " "),
             (#"\b(keine angst vor|keine sorge wegen)\b"#, " "), (#"\b(not|isn't|nicht) (really |so |at all )?(nervous|scared|worried|afraid|stressed|excited|easy|nervös|aufgeregt)\b"#, " "), (#"\b(not at all|no problem|no worries|no matter|no big deal|kein problem|not bad)\b"#, " "),
+            // "My coach gave me a lifting program": no workout that was done.
+            (#"\b(gave|gives|sent|wrote|made|got|have) (me |us )?(a |my |our |the )?(new )?(lifting|weight ?lifting|strength|gym|workout) (program|plan)\b(?= (for|from|to)\b|[.!,]?$)"#, " program "),
             // "Practice was a pain", "foam rolled my back": nobody is hurt. "Rolled my ankle" stays an ankle.
             (#"\b(practice|training|school|homework|traffic|the (bus|drive|trip|weather)|my (schedule|week|exam)) (was|is) (such |just |really )?a (real |huge |total |big )?pain\b(?! (in|under|behind|on))"#, " "),
             // "Game anxiety" has no game in it, and "can't calm down before the match" calls none off.
@@ -442,6 +444,67 @@ public enum TellGuard {
             return (String(text[meant]), Range(hit.range(at: not), in: text).map { String(text[$0]) })
         }
         return nil
+    }
+
+    private static let toldSpan = #"(?: for (?:fun|about )?(?:an hour(?: and a half)?|half an hour|\d{1,3}(?:[.,]\d)? ?(?:hours?|hrs?|h|minutes?|mins?))| for fun| \d{1,3} ?(?:hours?|minutes?|mins?))"#
+    private static let toldWhen = "(?: (?:today|yesterday|last night|this (?:morning|afternoon|evening)|tonight|earlier|just now|after (?:school|practice|class|work)|before (?:school|practice|class|work|bed)|(?:on |last )\(weekday))(?: (?:morning|afternoon|evening|night))?)"
+    private static let toldWith = #"(?: with (?:some |my |a |the |our |few |couple |of )*(?:friends?|buddy|buddies|dad|mom|mum|father|mother|parents?|brothers?|sisters?|siblings?|cousins?|family|neighbou?rs?|classmates|roommates?|kids|dog|teammates?|team|coach|girlfriend|boyfriend))"#
+    private static let toldPlace = #"(?: (?:at|in|around) (?:the |my |our |a )?(?:park|rec|rec center|gym|school|recess|lunch|pe|gym class|home|neighbou?rhood|backyard|driveway|beach|house))"#
+    private static let toldStart = #"^(?:hey |so |and |also |but |oh )*"#
+
+    /// "I played pickup basketball yesterday", "we played soccer with friends for two hours": sport for fun. No practice and no
+    /// game of theirs, but training their body did. Only with a word that says so (pickup, friends, for fun, its length).
+    static func playedForFun(_ sentence: String) -> String? {
+        let sport = #"(basketball|soccer|football|flag football|touch football|volleyball|beach volleyball|tennis|table tennis|ping pong|pickleball|badminton|squash|racquetball|hockey|street hockey|lacrosse|baseball|softball|ultimate|ultimate frisbee|frisbee|handball|rugby|cricket|spikeball|futsal|dodgeball)"#
+        let tail = "(?:\(toldSpan)|\(toldWhen)|\(toldWith)|\(toldPlace))"
+        let pickup = #"(?:a game of |a )?(?:some |a little )?(pickup |pick-up |pick up |casual |friendly |pickup game of |casual game of )?"#
+        let whole = toldStart + "(?:i|we)(?: also| just)? played " + pickup + sport + "(?: pickup| games?)?" + tail + "*$"
+        guard let regex = pattern(whole), let match = regex.firstMatch(in: sentence, range: NSRange(sentence.startIndex..., in: sentence)),
+              let name = Range(match.range(at: 2), in: sentence) else { return nil }
+        let said = match.range(at: 1).location != NSNotFound || matches(sentence, "pickup|pick-up|" + toldSpan + "|" + toldWith + "| (recess|lunch|pe|gym class|park|driveway|backyard|beach)\\b")
+        return said ? String(sentence[name]) : nil
+    }
+
+    /// "We got knocked out of the playoffs", "we got eliminated yesterday": over and sad, nobody is hurt and no game is ahead.
+    /// "I got knocked out in the first round" isn't read here: in a fight that is a blow to the head.
+    static func isOutOfTheCompetition(_ sentence: String) -> Bool {
+        let stage = #"(?: (?:of|in|during|from) (?:the |our |a )?(?:\w+ )?(?:tournament|cup|playoffs?|round|semis?|semifinals?|quarters?|quarterfinals?|finals?|championships?|bracket|competition|regionals|sectionals|states?))"#
+        if matches(sentence, #"\bi\b.*\bknocked out (?:in|during|from|by)\b"#) { return false }
+        return matches(sentence, toldStart + "(?:i|we)(?:'re| are|'m| am| got| were| was)* (?:(?:knocked out|out)" + stage + "|eliminated" + stage + "?)" + toldWhen + "*$")
+            || matches(sentence, #"^(?:ich |wir )?(?:bin|sind) (?:ich |wir )?(?:gestern |heute |am \w+ |leider )*(?:aus dem \w+ |im \w+ |in der \w+ )?ausgeschieden$"#)
+    }
+
+    /// "I did yoga this morning", "I stretched for 20 minutes", "I went for a walk": easy movement, nothing the plan has to change for.
+    static func wasEasyMovement(_ sentence: String) -> Bool {
+        let easy = #"(?:yoga|pilates|mobility(?: work)?|stretching|stretches|foam rolling|breathing(?: exercises)?|meditation)"#
+        let tail = "(?:\(toldSpan)|\(toldWhen)|\(toldWith)|\(toldPlace))*$"
+        return matches(sentence, toldStart + #"(?:i|we)(?: also| just)? (?:did|had|finished)(?: some| my| a| a little| a bit of| a quick| a short| \d{1,3}[ -]?(?:minutes?|mins?)(?: of)?)* "# + easy + "(?: session| class| routine)?" + tail)
+            || matches(sentence, toldStart + #"(?:i|we)(?: also| just)? (?:stretched|meditated|foam rolled|walked(?: (?:my|the|our) dog| \d{1,2}(?:[.,]\d)? ?(?:miles?|km|k|kilometers?)| home| to school)?|(?:went for|took|went on)(?: a)?(?: short| long| quick| little| nice| \d{1,3}[ -]?minutes?)* walk)"# + tail)
+            || matches(sentence, #"^(?:ich |wir )?(?:habe?n? |hab )?(?:ich )?(?:mich |heute |gestern |noch |etwas |ein bisschen |kurz |(?:für )?\d{1,3} ?(?:minuten|min) )*(?:gedehnt|(?:yoga|pilates|mobility|dehnübungen|dehnen) gemacht)$"#)
+            || matches(sentence, #"^(?:ich |wir )?(?:war|waren|bin|sind) (?:ich )?(?:heute |gestern |noch |kurz |mit dem hund |(?:für )?\d{1,3} ?(?:minuten|min) )*(?:spazieren|spazieren gegangen|beim yoga)$"#)
+    }
+
+    private static let teamLiftWords = Set("""
+        a an i we our my the us it have got do always usually also already still now regularly every each week weekly once twice times on at in as and from to until till by of for with during \
+        together before after practice morning mornings afternoon afternoons evening evenings am pm o'clock hour hours hr hrs min mins minute minutes team teams squad school schools teammates club \
+        whole varsity jv soccer football basketball volleyball baseball softball lacrosse hockey track wrestling class period room gym coach tomorrow today tonight next \
+        lift lifts lifting weight weights training strength work conditioning s&c s c session sessions day days \
+        ich wir haben habe machen mache mit dem der das die im in am um uhr und immer jeden jede woche auch schon noch team mannschaft verein schule meinem meiner unserem unserer bei beim \
+        krafttraining teamkrafttraining mannschaftskrafttraining vor nach training morgens abends nachmittags früh morgen heute einmal zweimal dreimal pro
+        """.split(whereSeparator: \.isWhitespace).map(String.init))
+
+    /// The team or the school runs strength training: "we have team lifting on Tuesday and Thursday", "I already lift with my
+    /// team". Not a lift that happened, not one that is off.
+    static func saysTeamLift(_ sentence: String) -> Bool {
+        let group = #"(?:the |my |our )?(?:(?:soccer|football|basketball|volleyball|baseball|softball|lacrosse|hockey|track|wrestling|school|whole|varsity|jv) )?(?:team|squad|school|teammates|club)"#
+        let lift = #"(?:lift|lifting|weights|weight training|strength training|strength work|strength|s&c|strength and conditioning|weight room)"#
+        let named = #"\b(?:team|school) (?:lifts?|lifting|weights|weight training|weight room|strength(?: training| work)?|s&c)\b"#
+            + "|\\b(?:lifts?|lifting|do \\w+|have \\w+|weights|strength training|weight training|strength work)(?: \\w+)? (?:with|at) " + group + "\\b(?=.*)"
+            + #"|\bwe (?:(?:all|always|usually|also|already) )*lift (?:as a team|together|before practice|after practice|in the (?:morning|weight room)|at school|on \w+day|every|\w+days\b|twice|once|two|three|\d)"#
+            + #"|\b(?:team|mannschafts)-?krafttraining\b|\bkrafttraining (?:mit|im|in der|mit der|mit dem|mit meinem|mit meiner|beim) (?:dem |der |meinem |meiner )?(?:team|mannschaft|verein|schule)\b"#
+        guard matches(sentence, named), matches(sentence, "\\b" + lift + "\\b|krafttraining|\\blifts\\b") else { return false }
+        // Only when nothing else is said: one more word ("my knee hurt at team lifting") may matter more than the lift.
+        return !matches(sentence, "[?]") && TellParser.tokens(sentence).allSatisfy { $0.allSatisfy { !$0.isLetter } || teamLiftWords.contains($0) || matches($0, "^" + weekday + "s?$") }
     }
 
     /// "No, 40 minutes", "actually practice is on": this one counts, not the one before.
@@ -873,7 +936,7 @@ public enum TellGuard {
 
     /// "I didn't go to the gym yesterday", "missed my workout today": a workout that didn't happen, never one to log.
     static func missedWorkout(_ sentence: String) -> Bool {
-        let day = "( today| yesterday| tonight| last night| this morning| (on |last )?(" + weekday + ")| heute| gestern)?$"
+        let day = "( today| yesterday| tonight| last night| this morning| (on |last )?(" + weekday + ")| heute| gestern)?( (and|but|because|cause) (my|it|i feel|i felt|i'm|i am|i was) [^,;]{0,30}(hurts?|hurting|sore|pain|sick|tired))?$"
         let start = "^(sorry |hey |so |and |but |ugh |today |yesterday |last night )*"
         return matches(sentence, start + "(i )?(just |totally |completely )?(missed|forgot|didn't (go to|make it to|get to|do|hit)|did not (go to|make it to|do)|couldn't (go to|make it to|do)|haven't (been to|done)) (the |my |my planned |today's |yesterday's )?(gym|workout|lift|weights)" + day)
             || matches(sentence, start + "i (didn't|did not|couldn't|haven't) (train|trained|work out|worked out|lift|lifted)" + day)
@@ -985,6 +1048,7 @@ public enum TellGuard {
     /// "I won't train tomorrow", "not training today": the whole day. "I won't train legs tomorrow" is only about legs.
     static func wontTrain(_ sentence: String) -> Bool {
         let day = "( (on )?(" + weekday + ")| today| tomorrow| tonight| heute| morgen| am (" + weekday + "))"
+        let span = "( this week| next week| the whole week| all week| until (" + weekday + ")| (for|for the next) (a|\\d+) (days|weeks?)| diese woche| nächste woche| bis (" + weekday + ")| (für )?\\d+ (tage|wochen))"
         return matches(sentence, "\\b(won't|will not|not going to|not gonna|i'm not|i am not|we're not)( be)? (train|training|work ?out|working out|lift|lifting)" + day + "?($|,| because)")
             || matches(sentence, "^not (training|working out|lifting)" + day + "($|,)")
             // "I'm not going to the gym today", "skipping practice and the gym": the workout is off, whatever happens to practice.
@@ -992,6 +1056,9 @@ public enum TellGuard {
                        + "(practice (and|or|nor) (to )?)?(the |my )?(gym|workout|training session)( (and|or|nor) (to )?(the |my )?practice)?" + day + "?($|,| because)")
             // "No workout today", "coach said no lifting today": the day, never a workout they did.
             || matches(sentence, "^(.*(,|\\b(said|says|wants|want|told (us|me)|sagt|sagte|hat gesagt|and|but|so|und|aber)) |)(there's |there is |i'm doing |doing |please |bitte |heute |morgen )*(no|kein) (workout|lifting|strength training|krafttraining)( for me| please| bitte)*" + day + "?($|,| because| please| weil)") && saysADay(sentence)
+            // "Coach said no lifting this week", "no workouts until Friday", "coach doesn't want us to lift this week".
+            || matches(sentence, "^((my |our |the |mein |unser |der )?(coach|trainer|trainerin) (said|says|told (us|me)|sagt|sagte|hat gesagt),? )?(there's |there is |we have |i have )?(no|keine?) (workouts?|lifting|weight training|strength training|krafttraining|workouts)" + span + "($|,| because| weil)")
+            || matches(sentence, "^(my |our |the )?(coach|trainer) (doesn't|does not|didn't) want (us|me) to (lift|train|work ?out)(" + span + "|" + day + ")($|,| because)")
             || matches(sentence, "\\b(told|asked|wants) (us|me) (not to|to not) (train|lift|work ?out)" + day + "($|,| because)")
             || matches(sentence, "\\bich trainiere" + day + " nicht($|,)|\\b" + "trainiere ich" + "( nicht)($|,)")
     }
@@ -1028,7 +1095,10 @@ public enum TellGuard {
     /// "My race was moved to Sunday, practice tomorrow is cancelled and I only have 25 minutes today" → three sentences. Split
     /// only where both sides name something of their own; "squats, bench and rows" and "Tuesday and Thursday" stay whole, and
     /// so does "a game and a test on Friday" (one day for both).
+    private static func readsAlone(_ part: String) -> Bool { [.sport, .teamLift].contains(TellLasting.read(part)) || saysTeamLift(part) }
+
     static func clauses(_ sentence: String) -> [String] {
+        if saysTeamLift(sentence) { return [sentence] }
         let text = sentence as NSString
         guard let regex = pattern(#",\s+(?:and |but |und |aber |also |y |pero |because |weil |denn |then |dann |danach |after that |so )?|\s+(?:and|but|so|because|then|while|und|aber|also|weil|denn|dann|pero|y)\s+"#) else { return [sentence] }
         var parts: [String] = [], joins: [String] = [], from = 0
@@ -1047,7 +1117,9 @@ public enum TellGuard {
             // "Dry land was brutal and I have 20 minutes left": what somebody has left is always its own thing.
             // "Game tomorrow, no legs today", "20 minutes and no legs": what the workout should train is its own thing.
             let wish = wishes && (focusWish(left) != nil || focusWish(right) != nil)
-            guard namesOwnThing(left) && namesOwnThing(right) || finalsApart(left, right) || twoWorkouts(left, right) || saysTimeLeft(right) || wish || trainedInstead(left, right), !isOneLength(left, rest), !sharesTheDay(left, right),
+            // "I'm a goalie now and we have a game Saturday", "team lifting on Tuesday and a game on Saturday".
+            let apart = (readsAlone(left) || readsAlone(right)) && (readsAlone(left) || namesOwnThing(left)) && (readsAlone(right) || namesOwnThing(right))
+            guard apart || namesOwnThing(left) && namesOwnThing(right) || finalsApart(left, right) || twoWorkouts(left, right) || saysTimeLeft(right) || wish || trainedInstead(left, right), !isOneLength(left, rest), !sharesTheDay(left, right),
                   !(TellParser.mentionsNoGym(left) && saysADay(left) && !saysADay(right) && matches(right, #"\b(on holiday|on vacation|vacation|away|travell?ing|traveling|urlaub|verreist|unterwegs)\b"#)) else { continue }
             joins.append(text.substring(with: match.range))
             parts.append(left)

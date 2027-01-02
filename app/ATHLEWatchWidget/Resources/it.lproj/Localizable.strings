@@ -2851,6 +2851,7 @@
 "Good technique spreads force across the right muscles and joints. Learn movements light, film yourself, and add load only when the movement looks the same every rep." = "Una buona tecnica distribuisce la forza sui muscoli e sulle articolazioni giusti. Impara i movimenti leggeri, registrati, e aggiungi carico solo quando il movimento appare uguale a ogni ripetizione.";
 "Good to know" = "Buono a sapersi";
 "Good youth sport makes room for health, school and friends too." = "Un buono sport giovanile lascia spazio a salute, scuola e amici.";
+"Good. Easy movement like that fits any day, so your plan stays as it is." = "Bene. Un movimento leggero così va bene ogni giorno, quindi il tuo piano resta com’è.";
 "Good. Nothing to change." = "Bene. Non cambia nulla.";
 "Good. Say it's gone in your check-in too. Training then comes back step by step." = "Bene. Dillo anche nel check-in che è passato. Così l'allenamento torna un passo alla volta.";
 "Google Calendar" = "Google Calendar";
@@ -3479,6 +3480,7 @@
 "It counts as a practice day, so your gym workout moves off it." = "Conta come giorno di allenamento, quindi la tua sessione in palestra si sposta.";
 "It counts as a practice day." = "Conta come giorno di allenamento.";
 "It counts as higher after two mornings in a row, at least 3 beats over your normal." = "Conta come più alta dopo due mattine di fila, almeno 3 battiti sopra il tuo normale.";
+"It counts as your gym work that day." = "Vale come il tuo lavoro in palestra di quel giorno.";
 "It didn't work. Make it much harder." = "Non ha funzionato. Renderlo molto più duro.";
 "It doesn't matter" = "Non importa";
 "It ends with %@ minutes of endurance." = "Finisce con %@ minuti di resistenza.";
@@ -4857,6 +4859,7 @@
 "Open any of them again below." = "Puoi riaprire ognuna qui sotto.";
 "Open my check-in" = "Apri il mio check-in";
 "Open the Health app" = "Apri l'app Salute";
+"Open the day your team lifts and pick “Team lift”. Your plan then adds no gym work there." = "Apri il giorno in cui la squadra fa pesi e scegli “Pesi con la squadra”. Il tuo piano lì non aggiunge altra palestra.";
 "Open the source" = "Apri la fonte";
 "Open today's workout" = "Apri l'allenamento di oggi";
 "Open your device's own app and turn on Apple Health there, then allow it to write." = "Apri l'app del tuo dispositivo, attiva lì Apple Salute e consentile di scrivere.";
@@ -5126,6 +5129,7 @@
 "Practice %@" = "Allenamento di squadra %@";
 "Practice Mon and Wed" = "Allenamento lunedì e mercoledì";
 "Practice after a long school day with nothing since lunch is training with the fuel light on." = "Allenarsi dopo una lunga giornata di scuola senza aver mangiato dopo pranzo è allenarsi con la spia del carburante accesa.";
+"Practice and lift" = "Allenamento e pesi";
 "Practice builds the skill; the gym builds the athlete." = "L'allenamento di squadra costruisce l'abilità; la palestra costruisce l'atleta.";
 "Practice day" = "Giorno di allenamento di squadra";
 "Practice days" = "Giorni di allenamento di squadra";
@@ -6716,6 +6720,8 @@
 "Team & school calendars" = "Calendari di squadra e scuola";
 "Team calendar" = "Calendario della squadra";
 "Team code, like K7MP3Q" = "Codice squadra, come K7MP3Q";
+"Team lift" = "Pesi con la squadra";
+"Team lift every week" = "Pesi con la squadra ogni settimana";
 "Team name, e.g. Varsity Soccer" = "Nome della squadra, es. Calcio Prima Squadra";
 "Team practice" = "Allenamento di squadra";
 "Team practice already trains your legs and lungs heavily. In-season gym work focuses on what practice misses: upper-body strength, trunk, and injury prevention." = "L'allenamento di squadra allena già molto gambe e polmoni. Il lavoro in palestra in stagione si concentra su ciò che l'allenamento di squadra non copre: forza della parte superiore, tronco e prevenzione degli infortuni.";
@@ -7128,6 +7134,7 @@
 "This week: %@ pushing sets, %@ pulling." = "Questa settimana: %@ serie di spinta, %@ di trazione.";
 "This week: how many workouts and minutes" = "Questa settimana: quanti allenamenti e minuti";
 "Those practice days are already in your plan." = "Quei giorni di allenamento sono già nel tuo piano.";
+"Those team lifts are already in your plan." = "Quei pesi con la squadra sono già nel tuo piano.";
 "Three jumps; the best counts. Type the distance." = "Tre salti; conta il migliore. Digita la distanza.";
 "Three kinds of goals" = "Tre tipi di obiettivi";
 "Three lines 5 m apart. Start straddling the middle line." = "Tre linee a 5 m di distanza. Parti a cavallo della linea centrale.";
@@ -8127,7 +8134,7 @@
 "You" = "Tu";
 "You %@ yesterday" = "Ieri hai %@";
 "You already have this sport." = "Hai già questo sport.";
-"You already saved how that %@ went. Open it in your results to change or delete it." = "Hai già salvato com'è andata: %@. Aprilo nei tuoi risultati per modificarlo o eliminarlo.";
+"You already saved how that %@ went. You can change it here." = "Hai già salvato com'è andata: %@. Puoi cambiarlo qui.";
 "You already sent %@ a note this week. With Pro you can send as many as you like." = "Hai già inviato una nota a %@ questa settimana. Con Pro puoi inviarne quante vuoi.";
 "You already trained today. Something easy is enough." = "Oggi ti sei già allenato. Basta qualcosa di leggero.";
 "You are more than your sport" = "Sei più del tuo sport";
@@ -9028,6 +9035,8 @@
 "knee" = "ginocchio";
 "knees" = "ginocchia";
 "kraftraum" = "kraftraum";
+"krafttraining mit dem team" = "krafttraining mit dem team";
+"krafttraining mit der mannschaft" = "krafttraining mit der mannschaft";
 "landmine bar" = "bilanciere landmine";
 "last 3 nights" = "ultime 3 notti";
 "last 4 weeks" = "ultime 4 settimane";
@@ -9042,7 +9051,10 @@
 "less than once a week" = "meno di una volta a settimana";
 "level" = "livello";
 "lift" = "sollevato";
+"lift with the team" = "lift with the team";
 "lifted" = "sollevato";
+"lifted with the team" = "lifted with the team";
+"lifting with the team" = "lifting with the team";
 "like usual" = "come al solito";
 "like yesterday — tap to change" = "come ieri: tocca per cambiare";
 "link energy drinks in young people with shorter, worse sleep — a link, not proof of cause" = "collegano le bevande energetiche nei giovani a un sonno più corto e peggiore: un legame, non una prova di causa";
@@ -9277,6 +9289,10 @@
 "swim practice" = "allenamento di nuoto";
 "talk to coach" = "parla con l'allenatore";
 "tap to type" = "tocca e scrivi";
+"team lift" = "pesi con la squadra";
+"team lifting" = "team lifting";
+"team lifts" = "team lifts";
+"teamkrafttraining" = "teamkrafttraining";
 "temporarily deprioritized" = "temporaneamente in secondo piano";
 "ten" = "dieci";
 "that's the time you said you have today" = "è il tempo che hai detto di avere oggi";

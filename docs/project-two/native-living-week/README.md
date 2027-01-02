@@ -636,3 +636,23 @@ page with one button; if none is saved, it says how to add the result. A result 
 third" are read, and places in Spanish, French, Italian, Portuguese and Japanese (word list version 7). "I lost my phone" and "I won a bet" are not results.
 Known: "We won the first game and lost the second on Saturday" saves the win for today. The demo athlete's game of yesterday: `-demoGameYesterday`.
 Tests: `testWhatIsOverChangesNothingAhead`, `testAGameThatIsOverCanStillBeRated`, and on the simulator `YesterdaysGameUITests`.
+
+### "We have team lifting on Tuesday and Thursday" (2 January 2027)
+
+Most school and college teams lift together, and ATHLE had no place for it. The sentence was read as a request for a workout, and the plan put its own gym day on
+top of the team's.
+
+**What changed.** "Team lift" is now a kind of practice in every sport, next to On snow, Dry land and the others. Tell reads it for every week or for one day, and the
+schedule page offers it on each practice day ("Team lift", or "Practice and lift" when the day has both). Each team lift of a week takes the place of one of ATHLE's gym
+days, the day itself gets easy movement, and the evening asks about it like any practice. Athletes without a team lift are never asked about one. If the athlete chose
+their own number of gym days, that number stays. A team calendar that cancels the day cancels the lift too.
+**Also read now.** "I'm a goalie now" opens the page for sport and position. "I played pickup basketball" is a workout of that sport. "I did yoga" and "I went for a walk" need no
+change, and Tell says so. "We got knocked out of the playoffs" gets a calm answer; "I got knocked out" alone stays a possible head injury. "Coach said no lifting this
+week" gives days without a workout for as long as it was said.
+**A saved result opens from Tell.** Asked about a game that already has a result, Tell only said where to find it. Now its button opens what was saved.
+
+For the coach review: whether a team lift should count as one full gym day. ATHLE doesn't know which muscles the team trained, so the gym advisor can't rest them.
+Not read: "No team lift tomorrow", "Team lift is cancelled tomorrow" (Tell asks "What does it change?"). The names "Team lift" and "Practice and lift" are saved with the practice
+days; older builds ignore them.
+Tests: `testTeamLifts`, `testPositionsPickupGamesAndEasyMovement`, `testTeamLiftsSayWhatTheyDoToThePlan`, `testATeamLiftIsAPracticeThatIsGymWork`,
+`testTeamLiftsTakeThePlaceOfGymDays`, and on the simulator the end of `YesterdaysGameUITests`.

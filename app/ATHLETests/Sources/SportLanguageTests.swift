@@ -175,4 +175,16 @@ final class ResultEntryTests: XCTestCase {
         XCTAssertEqual(CompetitionResult(id: "x", outcome: .loss, rating: 0).summary, "Lost")
         XCTAssertEqual(CompetitionResult(id: "x", outcome: .placed, rating: 4).summary, "Finished", "rated, no place or time: never blank")
     }
+
+    /// Team sports without a dry-land kind can say that the team lifts; skiers already have dry land for it.
+    func testATeamLiftIsAPracticeThatIsGymWork() {
+        let soccer = SportLanguage.of("soccer"), skiing = SportLanguage.of("skiing")
+        XCTAssertEqual(soccer.choices.count, soccer.kinds.count + 2)
+        XCTAssertTrue(soccer.lifts.allSatisfy { $0.covers == .dryLand })
+        XCTAssertEqual(soccer.lift(withPractice: false).name, "Team lift")
+        XCTAssertEqual(soccer.lift(withPractice: true).name, SportLanguage.practiceAndLift)
+        XCTAssertEqual(soccer.kind(named: "Team lift")?.covers, .dryLand)
+        XCTAssertTrue(skiing.lifts.isEmpty)
+        XCTAssertEqual(skiing.choices.count, skiing.kinds.count)
+    }
 }

@@ -490,9 +490,10 @@ struct ReflectionSheet: View {
     /// "On snow · Dry land": the schedule's guess for the day, one tap to say it was the other.
     @ViewBuilder
     private var kindSwitch: some View {
-        if words.hasKinds {
-            HStack(spacing: Space.xs) {
-                ForEach(words.kinds, id: \.name) { kind in
+        let kinds = PracticeSchedule.asked(words)
+        if !kinds.isEmpty {
+            FlowLayout(spacing: Space.xs) {
+                ForEach(kinds, id: \.name) { kind in
                     let on = practiceKind == kind
                     Button { practiceKindName = kind.name } label: {
                         Text(kind.name)

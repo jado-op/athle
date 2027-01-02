@@ -197,7 +197,7 @@ enum TellModelReader {
             case .time where !out.contains(where: { if case .time = $0 { true } else { false } }): out.append(proposal)
             case .result where !out.contains(where: { if case .result = $0 { true } else { false } }): out.append(proposal)
             // Kinds only the rules read (days off, push-ups, a cancelled competition, well again): always kept.
-            case .busy, .focus, .pushUps, .competitionOff, .wellAgain, .backHome, .examsOver, .gameReport, .fatigueOver: if !out.contains(proposal) { out.append(proposal) }
+            case .busy, .focus, .pushUps, .competitionOff, .wellAgain, .backHome, .examsOver, .gameReport, .fatigueOver, .teamLifts, .teamLift: if !out.contains(proposal) { out.append(proposal) }
             default: break
             }
         }
@@ -220,6 +220,11 @@ enum TellModelReader {
         // What a game was like is never a practice; practice every Tuesday is not only next Tuesday.
         for proposal in rules.proposals {
             if case .gameReport(let day, _, _) = proposal { out.removeAll { if case .training(let other, _, _) = $0 { calendar.isDate(other, inSameDayAs: day) } else { false } } }
+            // A team lift is no practice and no workout of the athlete's own.
+            switch proposal {
+            case .teamLifts, .teamLift: out.removeAll { switch $0 { case .practice(_, _, true), .practiceDays, .workout: true; default: false } }
+            default: break
+            }
             if case .practiceDays = proposal { out.removeAll { if case .practice(_, _, true) = $0 { true } else { false } } }
             // "Not sore anymore" is not tired.
             if case .fatigueOver(let regions) = proposal { out.removeAll { if case .fatigue(_, let tired, _) = $0 { tired.allSatisfy(regions.contains) } else { false } } }

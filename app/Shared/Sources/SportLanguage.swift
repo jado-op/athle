@@ -128,7 +128,21 @@ public struct SportLanguage: Sendable, Equatable {
     /// The kind with this name (nil: unknown, e.g. a sport changed since it was saved).
     public func kind(named name: String?) -> PracticeKind? {
         guard let name else { return nil }
-        return kinds.first { $0.name == name }
+        return choices.first { $0.name == name }
+    }
+
+    /// Strength training the team or the school runs. Any sport without a strength kind of its own (dry land, off-ice) can
+    /// have it on a practice day, so the plan puts no second strength session there.
+    static let teamLift = PracticeKind("Team lift", noun: "team lift", covers: .dryLand)
+    public var lifts: [PracticeKind] {
+        kinds.contains { $0.covers == .dryLand } ? [] : [Self.teamLift, PracticeKind(Self.practiceAndLift, noun: practice, covers: .dryLand)]
+    }
+    static let practiceAndLift = "Practice and lift"
+    /// Everything a practice day can be.
+    public var choices: [PracticeKind] { kinds + lifts }
+    /// What to call a day the team lifts: the sport's own word, else the team lift, with or without practice.
+    public func lift(withPractice: Bool) -> PracticeKind {
+        kinds.first { $0.covers == .dryLand } ?? (withPractice ? lifts.last : lifts.first) ?? Self.teamLift
     }
 
     /// Words an athlete uses for each kind (EN + DE), beyond its own name.
@@ -144,6 +158,8 @@ public struct SportLanguage: Sendable, Equatable {
         "Off court": ["off court", "off-court"],
         "Off the horse": ["off the horse", "ohne pferd"],
         "Board & strength": ["hangboard", "fingerboard", "kraftraum"],
+        "Team lift": ["team lift", "team lifting", "team lifts", "lift with the team", "lifted with the team", "lifting with the team",
+                      "krafttraining mit dem team", "krafttraining mit der mannschaft", "teamkrafttraining"],
     ]
 
     /// The kind of practice a sentence names ("dry land was brutal"), for this sport; nil when it names none.
@@ -151,13 +167,12 @@ public struct SportLanguage: Sendable, Equatable {
 
     /// Every kind a message names, in the sport's order.
     public func kindsMentioned(in text: String) -> [PracticeKind] {
-        guard hasKinds else { return [] }
         let lower = " " + text.lowercased() + " "
         func says(_ phrase: String) -> Bool {
             // Whole words only: "erg" must not match "energy".
             lower.range(of: "(?<![a-zäöüß])\(NSRegularExpression.escapedPattern(for: phrase))(?![a-zäöüß])", options: .regularExpression) != nil
         }
-        return kinds.filter { kind in
+        return ((hasKinds ? kinds : []) + lifts).filter { kind in
             says(kind.name.lowercased()) || (Self.kindWords[kind.name] ?? []).contains(where: says)
         }
     }

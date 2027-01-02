@@ -35,8 +35,10 @@ public enum PracticeSchedule {
     /// What the schedule alone says, before the athlete's own word about that day.
     private static func isScheduled(on date: Date, calendar: Calendar) -> Bool {
         if !ExtraPractices.on(DayKey.of(date, calendar: calendar)).isEmpty { return true }
-        return ScheduleStore.imported.practiceStatus(on: date, calendar: calendar)
-            ?? weekdays.contains(calendar.component(.weekday, from: date))
+        let weekday = calendar.component(.weekday, from: date)
+        // A team calendar rarely has the lift in it: a day without practice there can still be a team lift. One it cancelled is off.
+        if liftWeekdays.contains(weekday), !ScheduleStore.imported.practices(on: date, calendar: calendar).contains(where: \.cancelled) { return true }
+        return ScheduleStore.imported.practiceStatus(on: date, calendar: calendar) ?? weekdays.contains(weekday)
     }
 
     /// Days in `week` whose practice is off, whoever said so: the team calendar or the athlete ("practice is cancelled").
@@ -78,7 +80,6 @@ public enum PracticeSchedule {
     /// The kind the athlete stated for that day: their word about the day, else their usual for that weekday.
     /// Nil when they never said (the evening and Home then ask without a preset answer).
     public static func statedKind(on date: Date, sport: SportLanguage, calendar: Calendar = .current) -> SportLanguage.PracticeKind? {
-        guard sport.hasKinds else { return nil }
         let day = (UserDefaults.day.dictionary(forKey: dayKindsKey) as? [String: String])?[DayKey.of(date, calendar: calendar)]
         return sport.kind(named: day) ?? sport.kind(named: kinds[calendar.component(.weekday, from: date)])
     }
@@ -86,9 +87,27 @@ public enum PracticeSchedule {
     /// That day's kind of practice: what the athlete said about the day, else the weekday's usual, else the sport's
     /// first kind. Nil for sports with one kind (nothing to tell apart).
     public static func kind(on date: Date, sport: SportLanguage, calendar: Calendar = .current) -> SportLanguage.PracticeKind? {
-        guard sport.hasKinds else { return nil }
         let day = (UserDefaults.day.dictionary(forKey: dayKindsKey) as? [String: String])?[DayKey.of(date, calendar: calendar)]
-        return sport.kind(named: day) ?? sport.kind(named: kinds[calendar.component(.weekday, from: date)]) ?? sport.kinds.first
+        return sport.kind(named: day) ?? sport.kind(named: kinds[calendar.component(.weekday, from: date)]) ?? (sport.hasKinds ? sport.kinds.first : nil)
+    }
+
+    /// Weekdays (1 = Sunday) the team lifts, with or without practice.
+    public static var liftWeekdays: Set<Int> {
+        let names: Set<String> = [SportLanguage.teamLift.name, SportLanguage.practiceAndLift]
+        return weekdays.intersection(kinds.filter { names.contains($0.value) }.keys)
+    }
+
+    /// The kinds to choose from where a day's practice is asked about. The team lift is only among them for athletes who have
+    /// one in their schedule: nobody else is asked.
+    public static func asked(_ sport: SportLanguage) -> [SportLanguage.PracticeKind] {
+        liftWeekdays.isEmpty ? (sport.hasKinds ? sport.kinds : []) : sport.choices
+    }
+
+    /// Days of a week that hold a team lift.
+    public static func liftDays(in week: DateInterval, sport: SportLanguage, calendar: Calendar = .current) -> Int {
+        (0..<7).compactMap { calendar.date(byAdding: .day, value: $0, to: calendar.startOfDay(for: week.start)) }.filter { day in
+            hasPractice(on: day, calendar: calendar) && kind(on: day, sport: sport, calendar: calendar).map(sport.lifts.contains) ?? false
+        }.count
     }
 
     /// When practice is on that day, if the athlete told us.

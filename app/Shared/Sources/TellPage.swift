@@ -56,6 +56,17 @@ public enum TellPage {
         return nil
     }
 
+    /// The day of a competition whose result is saved, when nothing else about it is left to do: one tap to change it.
+    public static func alreadyRated(_ read: TellParser.Result, world: World, calendar: Calendar = .current) -> Date? {
+        guard stillToRate(read, world: world, calendar: calendar) == nil else { return nil }
+        var days: [Date] = []
+        for case .competitionBefore(let said) in read.notes { days += said }
+        for case .competitionOff(let day) in read.proposals { days.append(day) }
+        return days.last { day in
+            world.gameRated.contains(calendar.startOfDay(for: day)) && world.games.contains { calendar.isDate($0.date, inSameDayAs: day) }
+        }
+    }
+
     /// One short lesson that is already there; for a setback none, because a lesson isn't what helps then.
     public static func lesson(for feeling: TellParser.Feeling) -> String? {
         switch feeling {
@@ -196,6 +207,8 @@ public enum TellPage {
         /// Days whose check-in said "game" although none is saved.
         public var saidGame: Set<Date>
         public var practiceWeekdays: Set<Int>
+        /// Weekdays the team lifts already (`PracticeSchedule.liftWeekdays`).
+        public var liftWeekdays: Set<Int> = []
         public var sick: Bool
         public var paused: Bool
         public var openPain: Bool
@@ -287,9 +300,11 @@ public enum TellPage {
                 say(tr("There is no \(words.event) saved for \(words.when(date))."))
             // What they wrote about that day is never thrown away by a sentence.
             case .competitionOff(let date) where world.gameRated.contains(calendar.startOfDay(for: date)):
-                say(tr("You already saved how that \(words.event) went. Open it in your results to change or delete it."))
+                say(tr("You already saved how that \(words.event) went. You can change it here."))
             case .practiceDays(let weekdays) where Set(weekdays).isSubset(of: world.practiceWeekdays):
                 say("Those practice days are already in your plan.")
+            case .teamLifts(let weekdays) where Set(weekdays).isSubset(of: world.liftWeekdays):
+                say("Those team lifts are already in your plan.")
             default:
                 out.rows.append(proposal)
             }
@@ -304,6 +319,7 @@ public enum TellPage {
             case .painOver: say(world.openPain ? "Good. Say it's gone in your check-in too. Training then comes back step by step." : "Good. Nothing to change.")
             case .focusLater(let day) where world.noWorkout.contains(calendar.startOfDay(for: day)): say("Your plan has no workout that day, so nothing changes.")
             case .missedBefore: say("There's nothing to catch up on. Your plan only counts what you did.")
+            case .easyMovement: say("Good. Easy movement like that fits any day, so your plan stays as it is.")
             case .over where !out.rows.isEmpty: break
             case .over: say("That's over, so nothing ahead changes.")
             case .competitionBefore(let days):
@@ -312,7 +328,7 @@ public enum TellPage {
                     if days.count == 1 { say(tr("There is no \(words.event) saved for \(words.when(days[0])).")) }
                     say("Tell ATHLE how it went, like “I won” or “we lost”, and it's saved.")
                 } else if saved.allSatisfy(world.gameRated.contains) {
-                    say(tr("You already saved how that \(words.event) went. Open it in your results to change or delete it."))
+                    say(tr("You already saved how that \(words.event) went. You can change it here."))
                 } else {
                     say(tr("That \(words.event) is over. You can still save how it went."))
                 }
@@ -320,6 +336,7 @@ public enum TellPage {
             case .feeling: say("That sounds hard.")
             case .focusLater: say("ATHLE picks what you train on the day itself. Say it again that day.")
             case .lasting(.exercises): say("You can swap or take out any exercise in the workout itself.")
+            case .lasting(.teamLift): say("Open the day your team lifts and pick “Team lift”. Your plan then adds no gym work there.")
             case .lasting: say("That stays, so it has its own page. Look it over and save it there.")
             case .slept: say(world.checkedIn ? "Your sleep counts through this morning's check-in. You can change it there." : "Your sleep counts through the morning check-in.")
             }
@@ -535,6 +552,8 @@ public enum TellPage {
             case .noGym: return "No gym"
             case .practice(_, _, let happening): return happening ? "Practice" : "No practice"
             case .practiceDays: return "Practice every week"
+            case .teamLifts: return "Team lift every week"
+            case .teamLift: return "Team lift"
             case .goals(let goals): return tr("Goals: \(list(goals.map(goalTitle)))")
             case .season(let part, _): return part == "pre" ? "Pre-season starts" : part == "end" ? "Season ends" : "Season starts"
             case .fatigue(_, let raw, let level):
@@ -581,8 +600,8 @@ public enum TellPage {
                 return tr("week of \(day(monday))")
             case .dayStatus(_, let from, let count), .noGym(let from, let count), .practice(let from, let count, _), .equipment(let from, let count, _), .busy(let from, let count): return span(from, count)
             case .season(_, let date), .fatigue(let date, _, _), .training(let date, _, _), .gameReport(let date, _, _), .workout(let date, _, _, _, _, _), .time(let date, _),
-                 .result(let date, _, _, _, _), .pushUps(let date, _), .competitionOff(let date), .focus(let date, _): return when(date)
-            case .practiceDays(let weekdays):
+                 .result(let date, _, _, _, _), .pushUps(let date, _), .competitionOff(let date), .focus(let date, _), .teamLift(let date): return when(date)
+            case .practiceDays(let weekdays), .teamLifts(let weekdays):
                 let symbols = calendarSymbols
                 return weekdays.sorted { ($0 + 5) % 7 < ($1 + 5) % 7 }.compactMap { symbols.indices.contains($0 - 1) ? symbols[$0 - 1] : nil }.joined(separator: ", ")
             case .pain, .headKnock, .goals, .fatigueOver, .wellAgain, .backHome: return nil
@@ -613,6 +632,8 @@ public enum TellPage {
             case .practice(let from, _, false) where from < calendar.startOfDay(for: now): return "Your plan no longer counts it as training."
             case .practice(_, _, let happening): return happening ? "Your workout gets shorter that day." : "Your plan uses the free day."
             case .practiceDays: return "Your workouts go around it."
+            case .teamLifts: return "It counts as your gym work that day."
+            case .teamLift: return "It counts as your gym work that day."
             case .goals: return "More of this in your training."
             case .season(let part, _):
                 return part == "pre" ? "Strength and speed for the season from then." : part == "end" ? "A few easy weeks, then you build again." : "Shorter workouts, so you're fresh to compete."

@@ -32,6 +32,8 @@ struct TellView: View {
     @State private var wasCheckedIn: Bool?
     /// The game whose result page is open from here; kept, because once it is saved there is nothing left to rate.
     @State private var ratingGame: Competition?
+    /// What was saved about it when its page opened: closed without a change, Tell stays as it was.
+    @State private var resultBefore: CompetitionResult?
     /// The safety signs in what is being typed; everything else waits for the arrow.
     @State private var typed = TellParser.Result(proposals: [])
     @State private var reading = false
@@ -68,11 +70,12 @@ struct TellView: View {
     /// Messages written so far: after three the field comes first.
     @AppStorage("tell.messages") private var messages = 0
 
-    private enum Sheet: String, Identifiable { case games, workouts, support, whenToStop, checkIn, equipment, gymDays, sport, gameResult; var id: String { rawValue } }
+    private enum Sheet: String, Identifiable { case games, workouts, support, whenToStop, checkIn, equipment, gymDays, sport, schedule, gameResult; var id: String { rawValue } }
     /// A saved line and where it went.
     private struct Line: Identifiable { let id = UUID(); let text: String; var opens: Sheet? }
 
     private var family: SportFamily { AcademyContent.family(forSport: athlete.activeSport?.sportSlug) }
+    private var sportWords: SportLanguage { SportLanguage.of(athlete.activeSport?.sportSlug, format: athlete.activeSport?.formatSlug) }
     private var words: TellPage.Words {
         TellPage.Words(event: family.event) { Struggle(rawValue: $0)?.title ?? $0 }
     }
@@ -108,9 +111,9 @@ struct TellView: View {
                 if wasCheckedIn == false, page == .write, world.checkedIn { TellPage.keepDraft(""); dismiss() }
                 wasCheckedIn = nil
                 // The result they came for is saved: nothing is left to do here either.
-                if ratingGame != nil {
+                if let game = ratingGame {
                     ratingGame = nil
-                    if gameToRate == nil {
+                    if CompetitionStore.results()[game.id] != resultBefore {
                         onChanged()
                         if page == .write, !hasMore, lasting.isEmpty { TellPage.keepDraft(""); dismiss() }
                     }
@@ -221,7 +224,7 @@ struct TellView: View {
         case .games: CompetitionHubView(athlete: athlete, onChanged: onChanged)
         case .gameResult:
             if let game = ratingGame ?? gameToRate {
-                CompetitionResultForm(competition: game, existing: nil, family: family, athlete: athlete)
+                CompetitionResultForm(competition: game, existing: CompetitionStore.results()[game.id], family: family, athlete: athlete)
             }
         case .workouts: SessionHistoryView()
         case .support: SupportSheet()
@@ -236,6 +239,7 @@ struct TellView: View {
                 PlanSettingsSheet(onChanged: { settle(.gymDays) }, count: count, pickedDays: weekdays)
             }
         case .sport: SportsManagerSheet(athlete: athlete, onChanged: { settle(.sport) })
+        case .schedule: ScheduleSheet(athlete: athlete, onChanged: { settle(.schedule) })
         case .whenToStop: NavigationStack { SafetyTopicView(topic: .whenToStop).sheetBar(onClose: { sheet = nil }) }
         }
     }
@@ -461,6 +465,7 @@ struct TellView: View {
                               busy: Set(ahead.filter { BusyDays.contains($0) }), saidGame: Set(ahead.prefix(2).filter { DayChoiceStore.saysGame(on: $0) == true }),
                               practiceWeekdays: PracticeSchedule.weekdays, sick: DayStatusStore.status() == .sick, paused: DayStatusStore.status() == .concussion,
                               openPain: PainStore.report() != nil)
+        world.liftWeekdays = PracticeSchedule.liftWeekdays
         world.noWorkout = Set(ahead.filter { day in
             PlanStore.shared.day(on: day).map { !$0.items.contains { $0.kind == .workout && $0.state == .planned } } ?? false
         })
@@ -514,14 +519,19 @@ struct TellView: View {
         }
     }
 
-    /// "I had a game on Saturday": that one, while how it went isn't saved.
+    /// "I had a game on Saturday": that one, to save how it went, or to change it once it is saved.
     private var gameToRate: Competition? {
-        guard let day = TellPage.stillToRate(result, world: world) else { return nil }
+        guard let day = TellPage.stillToRate(result, world: world) ?? TellPage.alreadyRated(result, world: world) else { return nil }
         return athlete.competitions.first { Calendar.current.isDate($0.date, inSameDayAs: day) }
     }
 
     private var resultButton: some View {
-        Button { writing = false; ratingGame = gameToRate; sheet = .gameResult } label: { Text(tr("\(family.tokens["Event"] ?? "Game") result")) }
+        Button {
+            writing = false
+            resultBefore = gameToRate.flatMap { CompetitionStore.results()[$0.id] }
+            ratingGame = gameToRate
+            sheet = .gameResult
+        } label: { Text(tr("\(family.tokens["Event"] ?? "Game") result")) }
             .buttonStyle(.secondary)
             .accessibilityIdentifier("tell-result")
     }
@@ -540,6 +550,7 @@ struct TellView: View {
         case .equipment: .equipment
         case .gymDays: .gymDays
         case .sport: .sport
+        case .teamLift: .schedule
         case .exercises: nil
         }
     }
@@ -574,6 +585,7 @@ struct TellView: View {
         case .equipment: "Equipment"
         case .gymDays: "Gym days"
         case .sport: "Sports"
+        case .teamLift: "Practice days"
         case .exercises: "Open today's workout"
         }
     }
@@ -1544,6 +1556,14 @@ struct TellView: View {
                                                             level: level, practice: false))
             case .practiceDays(let weekdays):
                 PracticeSchedule.weekdays.formUnion(weekdays)
+            case .teamLifts(let weekdays):
+                let had = PracticeSchedule.weekdays, known = PracticeSchedule.liftWeekdays
+                for weekday in weekdays where !known.contains(weekday) { PracticeSchedule.kinds[weekday] = sportWords.lift(withPractice: had.contains(weekday)).name }
+                PracticeSchedule.weekdays = had.union(weekdays)
+            case .teamLift(let date):
+                let practice = PracticeSchedule.hasPractice(on: date, calendar: calendar)
+                if !practice { DayChanges.apply(DayChange(.practice(on: true), day: date, source: .tellATHLE), calendar: calendar) }
+                PracticeSchedule.setKind(sportWords.lift(withPractice: practice).name, on: date, calendar: calendar)
             case .fatigueOver(let regions):
                 let over = Set(regions.compactMap(ContextRegion.init(rawValue:)))
                 for event in AthleteContextStore.all where event.kind == .fatigue && event.status == .open && (over.contains(.wholeBody) || !over.isDisjoint(with: event.regions)) {

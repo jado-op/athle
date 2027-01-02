@@ -401,4 +401,12 @@ final class WeeklyProgrammingTests: XCTestCase {
             }
         }
     }
+
+    /// The team's own lifts count toward the week's gym days: never more added, never below none.
+    func testTeamLiftsTakeThePlaceOfGymDays() {
+        let planned = week(sessions: 3)
+        XCTAssertEqual(WeekPlacement.afterTeamLifts(0, in: planned).sessions.count, 3)
+        XCTAssertEqual(WeekPlacement.afterTeamLifts(2, in: planned).sessions.map(\.title), planned.sessions.prefix(1).map(\.title))
+        XCTAssertEqual(WeekPlacement.afterTeamLifts(5, in: planned).sessions.count, 0)
+    }
 }

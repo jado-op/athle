@@ -2851,6 +2851,7 @@
 "Good technique spreads force across the right muscles and joints. Learn movements light, film yourself, and add load only when the movement looks the same every rep." = "よいテクニックは、力を適切な筋肉と関節に分散させます。動きは軽い重さで覚え、自分を撮影し、毎レップ動きが同じに見えるようになってから負荷を加えましょう。";
 "Good to know" = "知っておこう";
 "Good youth sport makes room for health, school and friends too." = "よいユーススポーツには、健康、学校、友だちのための余裕もあります。";
+"Good. Easy movement like that fits any day, so your plan stays as it is." = "いいですね。そのくらいの軽い運動はいつでも合うので、計画はそのままです。";
 "Good. Nothing to change." = "よかったです。変更はありません。";
 "Good. Say it's gone in your check-in too. Training then comes back step by step." = "よかったです。チェックインでも痛みがなくなったと答えてください。少しずつトレーニングに戻ります。";
 "Google Calendar" = "Googleカレンダー";
@@ -3479,6 +3480,7 @@
 "It counts as a practice day, so your gym workout moves off it." = "練習日として数えるので、ジムのワークアウトは別の日に移ります。";
 "It counts as a practice day." = "練習日として数えます。";
 "It counts as higher after two mornings in a row, at least 3 beats over your normal." = "2日続けて朝の値が普段より3拍以上高いと「高い」と数えます。";
+"It counts as your gym work that day." = "その日のジムトレーニングとして数えます。";
 "It didn't work. Make it much harder." = "効かなかった。もっとずっときつくする。";
 "It doesn't matter" = "どうでもいい";
 "It ends with %@ minutes of endurance." = "最後に%@分の持久運動。";
@@ -4857,6 +4859,7 @@
 "Open any of them again below." = "下からいつでももう一度開けます。";
 "Open my check-in" = "チェックインを開く";
 "Open the Health app" = "ヘルスケアアプリを開く";
+"Open the day your team lifts and pick “Team lift”. Your plan then adds no gym work there." = "チームで筋トレをする日を開いて「チームの筋トレ」を選んでください。その日はジムのトレーニングを足しません。";
 "Open the source" = "ソースを開く";
 "Open today's workout" = "今日のワークアウトを開く";
 "Open your device's own app and turn on Apple Health there, then allow it to write." = "お使いの機器の専用アプリを開き、Appleヘルスケアをオンにして書き込みを許可してください。";
@@ -5126,6 +5129,7 @@
 "Practice %@" = "練習%@";
 "Practice Mon and Wed" = "月曜と水曜に練習";
 "Practice after a long school day with nothing since lunch is training with the fuel light on." = "学校で長い一日を過ごし、昼食以来何も食べずに練習するのは、燃料ランプが点いたままのトレーニングです。";
+"Practice and lift" = "練習と筋トレ";
 "Practice builds the skill; the gym builds the athlete." = "練習でスキルをつくり、ジムでアスリートをつくる。";
 "Practice day" = "練習日";
 "Practice days" = "練習日";
@@ -6716,6 +6720,8 @@
 "Team & school calendars" = "チームと学校のカレンダー";
 "Team calendar" = "チームのカレンダー";
 "Team code, like K7MP3Q" = "チームコード（例：K7MP3Q）";
+"Team lift" = "チームの筋トレ";
+"Team lift every week" = "毎週チームの筋トレ";
 "Team name, e.g. Varsity Soccer" = "チーム名（例：Varsity Soccer）";
 "Team practice" = "チーム練習";
 "Team practice already trains your legs and lungs heavily. In-season gym work focuses on what practice misses: upper-body strength, trunk, and injury prevention." = "チーム練習で、すでに脚と肺は十分に鍛えられます。シーズン中のジムでは、練習で足りない上半身の筋力、体幹、ケガの予防に集中します。";
@@ -7128,6 +7134,7 @@
 "This week: %@ pushing sets, %@ pulling." = "今週：押す%@セット、引く%@セット。";
 "This week: how many workouts and minutes" = "今週：ワークアウトの回数と分数";
 "Those practice days are already in your plan." = "その練習日はすでにプランに入っています。";
+"Those team lifts are already in your plan." = "そのチームの筋トレはもう計画に入っています。";
 "Three jumps; the best counts. Type the distance." = "3回跳んで、ベストがカウントされます。距離を入力してください。";
 "Three kinds of goals" = "3種類の目標";
 "Three lines 5 m apart. Start straddling the middle line." = "5m間隔で3本のライン。真ん中のラインをまたいで始めます。";
@@ -8127,7 +8134,7 @@
 "You" = "あなた";
 "You %@ yesterday" = "昨日%@";
 "You already have this sport." = "この競技はすでにあります。";
-"You already saved how that %@ went. Open it in your results to change or delete it." = "その日の結果はもう保存されています（%@）。変更や削除は結果の画面でできます。";
+"You already saved how that %@ went. You can change it here." = "その日の結果はもう保存されています（%@）。ここで変更できます。";
 "You already sent %@ a note this week. With Pro you can send as many as you like." = "今週は、すでに%@にメモを送りました。Proなら、好きなだけ送れます。";
 "You already trained today. Something easy is enough." = "今日はもうトレーニングしました。軽いもので十分です。";
 "You are more than your sport" = "あなたはスポーツだけの人ではない";
@@ -9028,6 +9035,8 @@
 "knee" = "ひざ";
 "knees" = "膝";
 "kraftraum" = "kraftraum";
+"krafttraining mit dem team" = "krafttraining mit dem team";
+"krafttraining mit der mannschaft" = "krafttraining mit der mannschaft";
 "landmine bar" = "ランドマインバー";
 "last 3 nights" = "直近3夜";
 "last 4 weeks" = "直近4週間";
@@ -9042,7 +9051,10 @@
 "less than once a week" = "週1回未満";
 "level" = "レベル";
 "lift" = "リフト";
+"lift with the team" = "lift with the team";
 "lifted" = "リフトしました";
+"lifted with the team" = "lifted with the team";
+"lifting with the team" = "lifting with the team";
 "like usual" = "普段どおり";
 "like yesterday — tap to change" = "昨日と同じ：タップで変更";
 "link energy drinks in young people with shorter, worse sleep — a link, not proof of cause" = "若い人のエナジードリンクと、短く質の悪い睡眠が関連：関連であり、原因の証明ではない";
@@ -9277,6 +9289,10 @@
 "swim practice" = "水泳の練習";
 "talk to coach" = "コーチに話す";
 "tap to type" = "タップして入力";
+"team lift" = "チームの筋トレ";
+"team lifting" = "team lifting";
+"team lifts" = "team lifts";
+"teamkrafttraining" = "teamkrafttraining";
 "temporarily deprioritized" = "一時的に後回し";
 "ten" = "10";
 "that's the time you said you have today" = "今日使えると言った時間です";

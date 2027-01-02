@@ -42,6 +42,13 @@ public enum WeekPlacement {
                isDryLandDay: isDryLandDay, isHardPracticeDay: isHardPracticeDay, calendar: calendar).week
     }
 
+    /// The team's own lifts count toward the week's gym days: with two of them, two fewer are added. Never more than planned,
+    /// never for a number of gym days the athlete chose.
+    public static func afterTeamLifts(_ lifts: Int, in week: GeneratedWeek) -> GeneratedWeek {
+        guard lifts > 0 else { return week }
+        return GeneratedWeek(phase: week.phase, weekStart: week.weekStart, sessions: Array(week.sessions.prefix(max(0, week.sessions.count - lifts))))
+    }
+
     /// A gym session the week couldn't keep, and why (internal: the simulation's development accounting).
     public struct Removed: Equatable, Sendable {
         public var date: Date

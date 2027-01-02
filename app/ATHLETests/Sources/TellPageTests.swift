@@ -838,7 +838,14 @@ final class TellPageTests: XCTestCase {
         XCTAssertEqual(changes(text) { $0.games = [game] }.rows, [])
         XCTAssertEqual(changes(text) { $0.games = [game] }.reasons, ["That game is over. You can still save how it went."])
         XCTAssertEqual(toRate(text, [game]), day(12))
-        // Already rated: no button, and it says where to change it.
+        // Already rated: the same button opens what was saved.
+        var saved = TellPage.World()
+        saved.games = [game]
+        XCTAssertEqual(TellPage.alreadyRated(parse(text), world: saved, calendar: calendar), nil)
+        saved.gameRated = [day(12)]
+        XCTAssertEqual(TellPage.alreadyRated(parse(text), world: saved, calendar: calendar), day(12))
+        XCTAssertEqual(TellPage.alreadyRated(parse("I missed the game on Saturday"), world: saved, calendar: calendar), day(12))
+        XCTAssertEqual(TellPage.alreadyRated(parse("We have a game on Saturday"), world: saved, calendar: calendar), nil)
         XCTAssertEqual(toRate(text, [game], rated: [day(12)]), nil)
         XCTAssertEqual(changes(text) { $0.games = [game]; $0.gameRated = [self.day(12)] }.reasons.count, 1)
         // Not saved: how to save it, never a new game ahead.
@@ -854,5 +861,18 @@ final class TellPageTests: XCTestCase {
         let found = changes("I missed practice yesterday because I was sick") { $0.practiceBehind = [self.day(15)] }
         XCTAssertEqual(found.rows, [.practice(from: day(15), days: 1, happening: false)])
         XCTAssertEqual(found.reasons, [])
+    }
+
+    func testTeamLiftsSayWhatTheyDoToThePlan() {
+        let weekly = TellParser.Proposal.teamLifts([3, 5])
+        XCTAssertEqual(changes("We have team lifting on Tuesday and Thursday").rows, [weekly])
+        XCTAssertEqual(words.line(weekly), "It counts as your gym work that day.")
+        // Saved already: it says so, nothing to keep.
+        let known = changes("We have team lifting on Tuesday and Thursday") { $0.liftWeekdays = [3, 5] }
+        XCTAssertEqual(known.rows, [])
+        XCTAssertEqual(known.reasons, ["Those team lifts are already in your plan."])
+        // Easy movement leaves the plan alone and says so.
+        XCTAssertEqual(changes("I did yoga this morning").rows, [])
+        XCTAssertEqual(changes("I did yoga this morning").reasons.count, 1)
     }
 }

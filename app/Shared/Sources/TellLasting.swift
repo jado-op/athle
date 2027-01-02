@@ -10,6 +10,8 @@ extension TellParser {
         /// Gym days: how many, or which (1 = Sunday), as far as it was said.
         case gymDays(count: Int?, weekdays: [Int])
         case sport
+        /// The team or school runs strength training, on days not said.
+        case teamLift
         /// One exercise, or what is in the workout.
         case exercises
     }
@@ -22,6 +24,7 @@ enum TellLasting {
     private static let count = #"(?:\d|one|two|three|four|five|six|zwei|drei|vier|fünf|sechs)"#
     private static let weekend = #"(?:the )?weekends?|wochenenden?"#
     private static let sports = #"(?:archery|badminton|baseball|basketball|beach volleyball|bowling|boxing|cheer(?:leading)?|climbing|color guard|competitive cheer|cricket|cross[- ]country(?: skiing)?|xc|curling|cycling|dance|diving|e-?sports|equestrian|fencing|field hockey|figure skating|flag football|football|futsal|golf|gymnastics|handball|hockey|ice hockey|judo|karate|lacrosse|lax|marching band|martial arts|mma|netball|pickleball|powerlifting|racquetball|rowing|crew|rugby|sailing|skateboarding|skiing|snowboarding|soccer|softball|speed skating|squash|surfing|swimming|table tennis|ping pong|taekwondo|tennis|track(?: and field)?|triathlon|ultimate(?: frisbee)?|volleyball|water polo|weightlifting|wrestling|fußball|handball|eishockey|feldhockey|leichtathletik|schwimmen|turnen|radfahren|rudern|ringen|skifahren|klettern|boxen|reiten|segeln|tanzen|fechten|tischtennis|wasserball)"#
+    private static let position = #"(?:goalie|goalkeeper|goaltender|keeper|goal|midfield(?:er)?|defen[sc]e|defender|defensem[ae]n|forward|striker|winger|wing|fullback|full back|center ?back|left back|right back|center|centre|point guard|shooting guard|guard|small forward|power forward|setter|libero|outside(?: hitter)?|middle(?: blocker)?|opposite|pitcher|catcher|shortstop|first base|second base|third base|outfield(?:er)?|infield(?:er)?|quarterback|running back|wide receiver|receiver|tight end|linebacker|cornerback|safety|lineman|offensive line|defensive line|kicker|attack(?:er|man)?|sweeper|hooker|prop|fly half|scrum half|torwart|torhüter(?:in)?|torfrau|tor|mittelfeld(?:spieler(?:in)?)?|abwehr|verteidiger(?:in)?|stürmer(?:in)?|sturm|zuspieler(?:in)?|aufbau|kreisläufer(?:in)?)"#
     private static let exercise = #"(?:the |my |these |those |all |die |den |das |meine )?(?:barbell |dumbbell |back |front |goblet |bulgarian |split |walking |jump |box |romanian |nordic |side |wall |overhead |bench )*(?:burpees?|squats?|lunges?|dead ?lifts?|rdls?|push[- ]?ups?|pull[- ]?ups?|chin[- ]?ups?|planks?|sit[- ]?ups?|crunch(?:es)?|bench(?: press)?|press|curls?|rows?|dips?|thrusts?|step[- ]?ups?|jumps|jumping jacks|mountain climbers?|nordics?|calf raises|wall sits?|kniebeugen?|liegestütze?n?|klimmzüge?n?|ausfallschritte?n?|kreuzheben|bankdrücken|sit-ups|one exercise|(?:an|one|some|this|that) exercises?|exercises?|übung(?:en)?)"#
 
     static func read(_ sentence: String) -> TellParser.Lasting? {
@@ -81,7 +84,12 @@ enum TellLasting {
             || has(#"(?:i|we)(?:'m| am)? (?:play|do|playing|doing) "# + sports + "(?: now| too| as well| also| instead| this (?:year|season))+")
             || has(#"i (?:have|play|got) (?:a )?(?:new|different|another) (?:position|sport)"#)
             || has(#"(?:ich )?(?:spiele|mache) (?:ich )?(?:jetzt |auch |nun |noch )+"# + sports) || has(#"(?:ich )?(?:habe |hab )?(?:mit |die |meine )?(?:"# + sports + " aufgehört|sportart gewechselt|position gewechselt)")
-            || has(#"(?:ich )?(?:will|möchte|kann ich|wie kann ich) (?:meine |die )?(?:sportart|position) (?:ändern|wechseln)"#) {
+            || has(#"(?:ich )?(?:will|möchte|kann ich|wie kann ich) (?:meine |die )?(?:sportart|position) (?:ändern|wechseln)"#)
+            // A new position: only with a word that it changed ("I play goalie tomorrow" is one day).
+            || TellGuard.matches(s, start + "(?:i(?:'m| am|'ve been|'ve| have| was| got)?|coach|my coach) (?:just |recently |also |has |have )*(?:switch(?:ed|ing)?|mov(?:ed|ing)|chang(?:ed|ing))(?: me)? (?:from " + position + " )?to (?:the |a )?" + position + end)
+            || TellGuard.matches(s, start + "(?:now i(?:'m| am)?|i(?:'m| am)?)(?: play| playing)? (?:now |the |a |our |our new |the new |at )*" + position + " now$")
+            || TellGuard.matches(s, start + "(?:now i(?:'m| am)?|i(?:'m| am)?)(?: play| playing)? now (?:the |a |our |at )*" + position + "$")
+            || TellGuard.matches(s, start + "(?:ich (?:bin|spiele) (?:jetzt|nun|ab jetzt|neuerdings)|jetzt (?:bin|spiele) ich) (?:der |die |ein |eine |im |in der )?" + position + "$") {
             return .sport
         }
 

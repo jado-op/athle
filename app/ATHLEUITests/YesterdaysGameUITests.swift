@@ -49,9 +49,16 @@ final class YesterdaysGameUITests: XCTestCase {
         XCTAssertTrue(won.waitForNonExistence(timeout: 15), "the result page stays open")
         XCTAssertTrue(result.waitForNonExistence(timeout: 15), "Tell stays open after the result is saved")
 
-        // Said again: it is saved already, so no button and no new game.
+        // Said again: it is saved already, so no new game, and the same button opens what was saved.
         app = launch()
-        waits(for: app.staticTexts["You already saved how that game went. Open it in your results to change or delete it."].firstMatch, 40, app, "it forgot that the result is saved")
-        XCTAssertFalse(app.buttons["tell-result"].exists, "the result is asked again")
+        waits(for: app.staticTexts["You already saved how that game went. You can change it here."].firstMatch, 40, app, "it forgot that the result is saved")
+        let again = app.buttons["tell-result"].firstMatch
+        XCTAssertTrue(again.exists, "the saved result can't be opened")
+        for _ in 0..<4 where !again.isHittable { app.swipeUp() }
+        again.tap()
+        let kept = app.buttons["Won"].firstMatch
+        waits(for: kept, 15, app, "the saved result doesn't open")
+        XCTAssertTrue(kept.isSelected, "the saved result is empty")
+        screenshot(app, "result-again")
     }
 }

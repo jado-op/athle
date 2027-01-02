@@ -316,7 +316,8 @@ final class ReviewPicturesUITests: XCTestCase {
                   ("nerves", "I’m so nervous"), ("nervesGame", "I’m nervous about tomorrow’s game"), ("hard", "I got benched today"),
                   ("gameWeek", "I have a game next week"), ("finals", "I have finals on Friday"), ("gym", "I joined a gym"), ("days", "I want to train 3 days a week"), ("burpees", "I hate burpees"),
                   // Days that are over. The demo athlete rated the game four days ago; `-demoPracticeToday` makes today a practice day, so there was one a week ago.
-                  ("missedGame", "I missed the game last \(weekday(4))"), ("missedPractice", "I missed practice last \(weekday(7))")]
+                  ("missedGame", "I missed the game last \(weekday(4))"), ("missedPractice", "I missed practice last \(weekday(7))"),
+                  ("teamLifts", "We have team lifting on Tuesday and Thursday")]
         }
     }
 

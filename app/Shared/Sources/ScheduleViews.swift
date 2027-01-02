@@ -173,7 +173,7 @@ struct ScheduleSheet: View {
                             Text(practiceTimes[weekday]?.label ?? tr("Add time"))
                                 .font(.body)
                                 .foregroundStyle(practiceTimes[weekday] == nil ? AppTheme.secondaryText : AppTheme.ink)
-                            if words.hasKinds, let kind = words.kind(named: practiceKinds[weekday]) ?? words.kinds.first {
+                            if let kind = words.kind(named: practiceKinds[weekday]) ?? words.kinds.first, words.hasKinds || kind != words.kinds.first {
                                 Text(verbatim: "· \(AppLanguage.t(kind.name))").font(.subheadline).foregroundStyle(AppTheme.secondaryText)
                             }
                             Spacer(minLength: 0)
@@ -1065,11 +1065,11 @@ struct PracticeDaySheet: View {
                     .tint(AppTheme.controlOn)
                     .frame(minHeight: 44)
             }
-            if words.hasKinds {
+            if words.choices.count > 1 {
                 VStack(alignment: .leading, spacing: Space.xs) {
                     Text("What kind of practice?").font(.footnote.weight(.medium)).foregroundStyle(AppTheme.secondaryText)
-                    HStack(spacing: Space.xs) {
-                        ForEach(words.kinds, id: \.name) { option in
+                    FlowLayout(spacing: Space.xs) {
+                        ForEach(words.choices, id: \.name) { option in
                             let on = (words.kind(named: kind) ?? words.kinds.first) == option
                             Button { kind = option.name } label: {
                                 Text(option.name)
@@ -1099,7 +1099,7 @@ struct PracticeDaySheet: View {
         func minutes(_ date: Date) -> Int { calendar.component(.hour, from: date) * 60 + calendar.component(.minute, from: date) }
         let time = clear ? nil : PracticeTime(start: minutes(start), end: max(minutes(end), minutes(start) + 15))
         // The kind only when the athlete said it: never the sport's first one as a guess.
-        onSave(time, words.hasKinds ? kind : nil, forAll && !clear)
+        onSave(time, kind, forAll && !clear)
         dismiss()
     }
 }

@@ -627,6 +627,13 @@ public struct LivingReading: Equatable, Sendable {
             case .practiceDays(let weekdays):
                 out.saidWeekly = true
                 for day in week where weekdays.contains(calendar.component(.weekday, from: day)) { out.practice.insert(DayKey.of(day, calendar: calendar)) }
+            case .teamLifts(let weekdays):
+                // The day is taken; that it is a lift is said in the schedule.
+                (out.saidWeekly, out.leftSomething) = (true, true)
+                for day in week where weekdays.contains(calendar.component(.weekday, from: day)) { out.practice.insert(DayKey.of(day, calendar: calendar)) }
+            case .teamLift(let day):
+                out.leftSomething = true
+                if day >= today { out.practice.insert(DayKey.of(day, calendar: calendar)) }
             case .practice(let from, let days, let happening):
                 for offset in 0..<max(1, min(days, 31)) {
                     guard let day = calendar.date(byAdding: .day, value: offset, to: calendar.startOfDay(for: from)), day >= today else { continue }

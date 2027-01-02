@@ -625,7 +625,10 @@ enum WeeklyPlan {
         // Next week (built ahead by the plan of record) tapers as that Monday will.
         let competitions = ProGate.competitionsForTaper(PlannedGame.of(athlete).map(\.date), isPro: ProAccess.isPro,
                                                         now: max(reference, .now), calendar: calendar)
-        let tapered = TaperApplier.apply(to: generated, competitions: competitions, contactLevel: sportInfo.contactLevel)
+        let sportWords = SportLanguage.of(athleteSport.sportSlug, format: athleteSport.formatSlug)
+        let lifts = custom.settings.effectiveSessionsPerWeek != nil ? 0
+            : calendar.dateInterval(of: .weekOfYear, for: weekStart).map { PracticeSchedule.liftDays(in: $0, sport: sportWords, calendar: calendar) } ?? 0
+        let tapered = WeekPlacement.afterTeamLifts(lifts, in: TaperApplier.apply(to: generated, competitions: competitions, contactLevel: sportInfo.contactLevel))
         // A practice cancelled today or later pulls a gym day onto that day.
         let startOfToday = calendar.startOfDay(for: .now)
         let freed = calendar.dateInterval(of: .weekOfYear, for: weekStart).map { PracticeSchedule.cancelledDays(in: $0, calendar: calendar) } ?? []
@@ -643,8 +646,7 @@ enum WeeklyPlan {
                                   // Dry land already is a strength session: no gym day on top of it.
                                   isDryLandDay: { day in
                                       PracticeSchedule.hasPractice(on: day, calendar: calendar)
-                                          && PracticeSchedule.kind(on: day, sport: SportLanguage.of(athlete.activeSport?.sportSlug, format: athlete.activeSport?.formatSlug),
-                                                                   calendar: calendar)?.covers == .dryLand
+                                          && PracticeSchedule.kind(on: day, sport: sportWords, calendar: calendar)?.covers == .dryLand
                                   },
                                   // A gym session moved to keep a day off never goes after a hard practice.
                                   isHardPracticeDay: { TodayEngine.practiceIntensity(on: $0, calendar: calendar) == .hard },

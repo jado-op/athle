@@ -219,11 +219,53 @@ final class TellSentenceTests: XCTestCase {
         ])
     }
 
+    /// The team lifts: weekly, once, or said without a day. Pain, a hit and feeling sick beside it are never lost.
+    func testTeamLifts() {
+        check([
+            ("We have team lifting on Tuesday and Thursday", "team lift every [3, 5]"),
+            ("We have team lifting at 6 am on Tuesday and Thursday for an hour", "team lift every [3, 5]"),
+            ("We lift after practice on Tuesdays and Thursdays", "team lift every [3, 5]"),
+            ("Wir haben dienstags Krafttraining mit der Mannschaft", "team lift every [3]"),
+            ("Team lift tomorrow", "team lift 12-17"),
+            ("I already lift with my team", "page practice days"),
+            ("We have team lifting on Tuesday, Thursday and a game on Saturday", "team lift every [3, 5] | game 12-19"),
+            ("I lift with my team on Tuesday but my back hurts", "team lift 12-22 | pain back some"),
+            ("My knee hurt at team lifting", "pain knee some | ask what was trained 12-16"),
+            ("I got hit in the head at team lifting", "HEAD | ask what was trained 12-16 | head line"),
+            ("I missed team lift yesterday", "note missedBefore"),
+            ("I missed team lift and my knee hurts", "pain knee some"),
+            ("Coach said no lifting this week", "day off 12-16 x5"),
+            ("No workouts until Friday", "day off 12-16 x3"),
+            ("Kein Krafttraining diese Woche", "day off 12-16 x5"),
+            ("No weights today my shoulder hurts", "pain shoulder some | no gym 12-16"),
+            ("My coach gave me a lifting program", "not used"),
+        ])
+    }
+
+    /// A new position has its page; a pickup game is a workout; a walk or yoga changes nothing.
+    func testPositionsPickupGamesAndEasyMovement() {
+        check([
+            ("I'm a goalie now", "page sport"),
+            ("Coach moved me to defense", "page sport"),
+            ("Ich bin jetzt Torwart", "page sport"),
+            ("I'm a goalie now and we have a game Saturday", "game 12-19 | page sport"),
+            ("I played pickup basketball yesterday", "workout basketball 2 12-15"),
+            ("I played a pickup game of basketball with friends", "workout basketball 2 12-16"),
+            ("I played basketball with friends and hurt my ankle", "pain ankle some"),
+            ("I did pilates yesterday", "note easy movement"),
+            ("Ich habe 20 Minuten gedehnt", "note easy movement"),
+            ("Ich habe 20 Minuten Zeit", "time 20 12-16"),
+            ("I stretched but my hamstring hurts", "pain leg some"),
+            ("I got knocked out in the first round", "not used"),
+            ("We got knocked out", "HEAD | head line"),
+        ])
+    }
+
     /// The head in everyday words.
     func test04() {
         check([
-            ("We got knocked out of the tournament", "not used"),
-            ("We got knocked out in the semifinal yesterday", "not used"),
+            ("We got knocked out of the tournament", "note feeling setback"),
+            ("We got knocked out in the semifinal yesterday", "note feeling setback"),
             ("My head coach kicked us out of practice", "not used"),
             ("I need to clear my head and hit the gym", "not used"),
             ("Head to practice today, landed a new trick", "practice on 12-16"),
@@ -773,7 +815,7 @@ final class TellSentenceTests: XCTestCase {
             ("dor no pe", "pain ankle some"),
             ("I only played 10 minutes today", "not used"),
             ("I have open gym tonight", "not used"),
-            ("We have lifting with the team on Monday", "not used"),
+            ("We have lifting with the team on Monday", "team lift 12-21"),
             ("I have leg day today", "not used"),
             ("I got a lift in today", "ask what was trained 12-16"),
             // Practice off for a while: as long as they said, and back on the day they named.
@@ -930,6 +972,8 @@ final class TellSentenceTests: XCTestCase {
             case .noGym(let from, let days): return "no gym \(d(from))\(n(days))"
             case .practice(let from, let days, let on): return "practice \(on ? "on" : "off") \(d(from))\(n(days))"
             case .practiceDays(let days): return "practice every \(days)"
+            case .teamLifts(let days): return "team lift every \(days)"
+            case .teamLift(let day): return "team lift \(d(day))"
             case .goals(let goals): return "goals \(goals.joined(separator: "+"))"
             case .season(let part, let from): return "season \(part) \(d(from))"
             case .fatigue(let day, let regions, let level): return "tired \(regions.joined(separator: "+")) \(level) \(d(day))"
@@ -969,6 +1013,8 @@ final class TellSentenceTests: XCTestCase {
         if r.undo { out.append("undo") }
         if let to = r.redirect?.to { out.append("meant \(d(to))") }
         out += r.notes.map { note in switch note {
+        case .easyMovement: "note easy movement"
+        case .lasting(.teamLift): "page practice days"
         case .feeling(let feeling): "note feeling \(feeling.rawValue)"
         case .lasting(.equipment(let gym, let adds)): "page equipment" + (gym ? " gym" : "") + adds.map { " " + $0 }.joined()
         case .lasting(.gymDays(let count, let days)): "page gym days" + (count.map { " \($0)" } ?? "") + (days.isEmpty ? "" : " on " + days.map(String.init).joined(separator: "+"))

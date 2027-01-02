@@ -62,6 +62,10 @@ public enum TellParser {
         case fatigueOver(regions: [String])
         /// Practice on the same weekdays every week (Calendar weekdays, 1 = Sunday): "I have practice on Tuesdays".
         case practiceDays([Int])
+        /// The team lifts on these weekdays every week ("we have team lifting on Tuesday and Thursday").
+        case teamLifts([Int])
+        /// A team lift on one day ("team lift tomorrow").
+        case teamLift(day: Date)
     }
 
     /// One thing missing: the app asks for it instead of saying it can't (the page shows the answers as buttons).
@@ -103,6 +107,8 @@ public enum TellParser {
         case competitionBefore(days: [Date])
         /// "I was on vacation last week", "I had an exam yesterday": over.
         case over
+        /// "I did yoga this morning", "I went for a walk": easy movement, nothing to change for.
+        case easyMovement
         /// "I'm so nervous", "I got benched": a feeling, not a change. Answered calmly, never stored, and the plan stays as it is.
         case feeling(Feeling)
         /// "I joined a gym", "I want to train 3 days a week": for good, so it has its own page. Changes nothing from here.
@@ -200,6 +206,8 @@ public enum TellParser {
         // "Change my workout to 20 minutes": today's length, not a workout that was done.
         change(#"(?i)\b(?:change|make|cut|shorten|keep|set|limit|get) (?:my |the |today's |this )?(?:workout|session)(?: today)?(?: down)?(?: to| at| under| only| just)* (?=(?:\d{1,3} ?(?:min|mins|minutes)\b|half an hour|an hour))"#, "only ")
         change(#"(?i)\b(?:kürze?|ändere?|stell|stelle|mach) (?:mein |das |mir das )?(?:workout|training)(?: heute)? (?:auf |nur )+(?=\d{1,3} ?(?:min|minuten)\b)"#, "nur ")
+        // A team lift that was missed is a workout that didn't happen.
+        change(#"(?i)\b(missed|skipped) (?:the |our |my |a )?(?:team|school) (?:lifts?|lifting|weights|weight training|strength training)\b"#, "$1 my workout")
         // "Skipping practice and the gym", "not going to the gym or practice": one sentence about both, cut at no "and".
         let leaving = #"(?i)\b(not going to|not gonna go to|won't go to|can't go to|cannot go to|can't make it to|skip|skipping|skipped) "#
         change(leaving + #"(the |my )?practice (?:and|or|nor) (?:to )?(?:the |my )?(gym|workout)\b"#, "$1 practice or the $3")
@@ -445,6 +453,23 @@ public enum TellParser {
             if TellGuard.isUndo(sentence) { takeBackWhatWasSaid(); return }
             // The whole clause says it, so there is nothing else to read in it.
             if !emergency, head == .none, let lasting = TellLasting.read(sentence) { note(.lasting(lasting)); return }
+            if !emergency, head == .none, TellGuard.isOutOfTheCompetition(sentence) { feelingSaid = feelingSaid ?? .setback; return }
+            if !emergency, head == .none, TellGuard.wasEasyMovement(sentence) { note(.easyMovement); return }
+            if !emergency, head == .none, session == nil, let sport = TellGuard.playedForFun(sentence) {
+                let day = TellParser.pastDay(words, sentence, found: date(in: sentence), now: now, calendar: calendar) ?? today
+                if day <= today {
+                    result.proposals.append(.workout(day: day, patterns: [], qualities: ["conditioning"], names: [sport], level: 2, minutes: TellParser.length(sentence, words)))
+                    return
+                }
+            }
+            if TellGuard.saysTeamLift(sentence) {
+                let weekdays = TellParser.weeklyDays(sentence).isEmpty ? TellParser.weekdayNumbers(in: sentence).sorted() : TellParser.weeklyDays(sentence)
+                let once = TellParser.weeklyDays(sentence).isEmpty && weekdays.count < 2
+                if !once { result.proposals.append(.teamLifts(weekdays)) }
+                else if let day = date(in: sentence), day >= today { result.proposals.append(.teamLift(day: calendar.startOfDay(for: day))) }
+                else { note(.lasting(.teamLift)) }
+                return
+            }
             // "I meant tomorrow, not today".
             if let meant = TellGuard.meantDay(sentence), let to = date(in: meant.to), to >= today {
                 shift(to: to, from: meant.notDay.flatMap { date(in: $0) }, said: said)

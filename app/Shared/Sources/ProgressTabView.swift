@@ -106,7 +106,7 @@ struct CalendarSource {
         let day = calendar.startOfDay(for: date)
         let today = calendar.startOfDay(for: .now)
         var facts = TrainingCalendar.Facts(when: day < today ? .past : day == today ? .today : .future)
-        facts.practiceTitle = words.practiceDay
+        facts.practiceTitle = PracticeSchedule.statedKind(on: date, sport: words, calendar: calendar).flatMap { words.lifts.contains($0) ? $0.name : nil } ?? words.practiceDay
         let key = DayKey.of(date, calendar: calendar)
         let kinds = SessionKinds.all
         for session in sessionsByDay[key] ?? [] {

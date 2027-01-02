@@ -212,8 +212,9 @@ struct WorkoutCheckSheet: View {
                          buttonTitle: nil, onClose: later, tone: .training) {
                 workoutCard
                 VStack(spacing: Space.s) {
-                    if words.hasKinds {
-                        ForEach(words.kinds, id: \.name) { kind in
+                    let kinds = PracticeSchedule.asked(words)
+                    if !kinds.isEmpty {
+                        ForEach(kinds, id: \.name) { kind in
                             Button { answerPractice(kind.name) } label: {
                                 OptionRow(title: tr("Yes · \(kind.name)"), subtitle: nil, systemImage: "person.3.fill", isSelected: false)
                             }
