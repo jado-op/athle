@@ -281,9 +281,11 @@ public enum CloudSync {
         guard !DemoData.isEnabled, let token = try? tokenStore.read() else { return }
         let defaults = UserDefaults.standard
         let last = defaults.object(forKey: lastRowPullKey) as? Date
-        if !full, let last, now.timeIntervalSince(last) < 4 * 3600 { return }
+        // A time ahead of now is from a clock that was wrong: it doesn't count.
+        if !full, let last, last <= now, now.timeIntervalSince(last) < 4 * 3600 { return }
         // Never pulled on this phone (the restore's own pull was cut off): everything, not only two weeks.
-        let since = full || last == nil ? nil : Calendar.current.date(byAdding: .day, value: -14, to: now)
+        // Two weeks before the last fetch, not before today: a phone that lay in a drawer gets everything it missed.
+        let since = full ? nil : last.flatMap { Calendar.current.date(byAdding: .day, value: -14, to: min($0, now)) }
 
         guard let checkIns = try? await apiClient.fetchCheckIns(since: since, sessionToken: token),
               let sessions = try? await apiClient.fetchSessions(since: since, sessionToken: token),
