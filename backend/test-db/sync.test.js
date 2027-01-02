@@ -136,8 +136,20 @@ test('two uploads meeting on one id at the same moment: kept without the link, o
     const healthKitWorkoutId = uuid();
     const linked = await Promise.all([1, 2].map(() => server.call(a.token, 'POST', '/sync/sessions', { session: workout({ healthKitWorkoutId }), sets: [set(0)] })));
     assert.deepEqual(linked.map((r) => r.status), [200, 200]);
+    const rows = (await server.call(a.token, 'GET', '/sync/sessions')).body.sessions;
+    assert.equal(rows.filter((r) => r.healthKitWorkoutId === healthKitWorkoutId).length, 1, 'linked once');
+    assert.equal(rows.length, round * 3 + 2, 'both workouts kept');
     const shared = set(0);
     const both = await Promise.all([1, 2].map(() => server.call(a.token, 'POST', '/sync/sessions', { session: workout(), sets: [shared] })));
+    assert.deepEqual(both.map((r) => r.status).sort(), [200, 409]);
+  }
+});
+
+test('two workouts with the same set ids in opposite order never block each other', async () => {
+  const a = await phone(await account());
+  for (let round = 0; round < 15; round += 1) {
+    const shared = Array.from({ length: 60 }, (_, i) => set(i));
+    const both = await Promise.all([shared, [...shared].reverse()].map((sets) => server.call(a.token, 'POST', '/sync/sessions', { session: workout(), sets })));
     assert.deepEqual(both.map((r) => r.status).sort(), [200, 409]);
   }
 });

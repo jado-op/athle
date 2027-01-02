@@ -160,7 +160,8 @@ function saveSession(prisma, { athleteId, clientId, fields, sets }) {
     const byId = new Map(sets.map((set) => [set.clientId, setFields(set)]));
     const known = new Map((await tx.setLog.findMany({ where: { clientId: { in: [...byId.keys()] } } })).map((row) => [row.clientId, row]));
     if ([...known.values()].some((row) => row.sessionId !== session.id)) throw new ClientIdConflict();
-    const added = [...byId].filter(([id]) => !known.has(id));
+    // Always in one order: two workouts that carry the same set ids must never wait for each other.
+    const added = [...byId].filter(([id]) => !known.has(id)).sort(([a], [b]) => (a < b ? -1 : 1));
     if (added.length > 0) await tx.setLog.createMany({ data: added.map(([id, set]) => ({ ...set, clientId: id, sessionId: session.id })) });
     for (const [id, set] of byId) {
       const row = known.get(id);
