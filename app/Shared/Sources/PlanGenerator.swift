@@ -181,11 +181,14 @@ public enum PlanGenerator {
     /// Fixed, nonconsecutive weekday patterns — Mon/Wed/Fri for three
     /// sessions, Mon/Thu for two — rather than a scheduling solver, since
     /// §10 doesn't ask for anything more elaborate than "nonconsecutive."
-    private static func trainingDates(count: Int, weekStart: Date, calendar: Calendar = .current) -> [Date] {
+    /// Counted from the week's Monday, whatever day the phone's week begins with: on a US iPhone it is Sunday, and "Monday to
+    /// Saturday" became Sunday to Friday.
+    static func trainingDates(count: Int, weekStart: Date, calendar: Calendar = .current) -> [Date] {
         // More than three (the athlete's choice): spread through Mon–Sat.
         let offsets: [Int] = count > 3 ? (0..<count).map { $0 * 6 / count }
             : count == 3 ? [0, 2, 4] : (count == 2 ? [0, 3] : [0])
-        return offsets.prefix(max(count, 1)).compactMap {
+        let monday = (9 - calendar.component(.weekday, from: weekStart)) % 7
+        return offsets.prefix(max(count, 1)).map { (monday + $0) % 7 }.sorted().compactMap {
             calendar.date(byAdding: .day, value: $0, to: weekStart)
         }
     }

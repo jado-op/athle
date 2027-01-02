@@ -385,4 +385,20 @@ final class WeeklyProgrammingTests: XCTestCase {
         let golf = WeekDevelopmentFacts(phase: .offSeason, demands: demands("golf"), practiceDays: 0)
         XCTAssertEqual(WeekDevelopment.status(.repeatedEffort, golf), .maintenanceAppropriate)
     }
+
+    /// "Monday to Saturday, Sunday off" on every iPhone: a US week begins on Sunday, others on Monday or Saturday.
+    func testGymDaysAreTheSameWeekdaysWhereverTheWeekBegins() {
+        for first in [1, 2, 7] {
+            var calendar = Calendar(identifier: .gregorian)
+            calendar.timeZone = TimeZone(identifier: "UTC")!
+            calendar.firstWeekday = first
+            let week = calendar.dateInterval(of: .weekOfYear, for: Date(timeIntervalSince1970: 1_798_848_000))!
+            for (count, weekdays) in [(6, [2, 3, 4, 5, 6, 7]), (4, [2, 3, 5, 6]), (3, [2, 4, 6]), (2, [2, 5]), (1, [2])] {
+                let days = PlanGenerator.trainingDates(count: count, weekStart: week.start, calendar: calendar)
+                XCTAssertEqual(days.map { calendar.component(.weekday, from: $0) }.sorted(), weekdays, "\(count) days, week begins on \(first)")
+                XCTAssertEqual(days, days.sorted())
+                XCTAssertTrue(days.allSatisfy { $0 >= week.start && $0 < week.end }, "a gym day outside its week")
+            }
+        }
+    }
 }

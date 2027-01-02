@@ -554,3 +554,12 @@ the app, with its real length, like one that was rated. Not tried with a real Ap
 
 The pictures showed it: Home said "Sleep well. Everything else can wait.", offered "Answer about yesterday", and asked "How was practice yesterday?"
 in a card right below. The link asks the same. The card now waits until five in the morning, like everything else. Test: `PracticeRoutineTests`.
+
+### On a US iPhone the gym week was a day early (2 January 2027)
+
+The rule is "experienced athletes lift Monday to Saturday, Sunday off" (owner, 27 November 2026) and Mon/Wed/Fri for three days. The planner
+counted from the first day of the phone's week. In the US that is Sunday, so an athlete without practice got Sunday to Friday with Saturday off,
+and Sunday/Tuesday/Thursday for three days. Now it counts from Monday everywhere; where the week begins on Monday nothing changes, and no training
+rule changed. Weeks with practice place their gym days by the schedule, as before.
+Found by `DayChangesTests.testAnotherFocusIsSeenKeptAndTakenBack`, which failed because the run passed midnight into a Saturday (check 53218672377).
+Test: `WeeklyProgrammingTests.testGymDaysAreTheSameWeekdaysWhereverTheWeekBegins` (fails on the old code). **`master` has the same code.**
