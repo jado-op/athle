@@ -44,7 +44,11 @@ public enum LocalWipe {
         let twinDeletion = keepParentConsent
             ? TwinDeletionKept.forLogOut(account: account, waitingSince: CloudSync.twinDeletedAt, kept: TwinDeletionKept.load()) : nil
         PushSettings.forget(tokenStore: tokenStore)
-        DeviceSessions.endThisOne(tokenStore: tokenStore)
+        #if os(iOS) && !APP_EXTENSION
+        // The Watch uses this same sign-in, and after a log out it first uploads workouts only it has: ending the sign-in now
+        // would lose them. It then stays in the list of devices, where it can be logged out.
+        if !WatchClear.mayNeedSignIn { DeviceSessions.endThisOne(tokenStore: tokenStore) }
+        #endif
         let consent = keepParentConsent ? ParentConsentStore.snapshot() : [:]
         wipeData(context: context, tokenStore: tokenStore, defaults: .standard)
         ParentConsentStore.restore(consent)
