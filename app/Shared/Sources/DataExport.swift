@@ -19,7 +19,15 @@ enum DataExport {
         }
     }
 
-    static func clear() { try? FileManager.default.removeItem(at: folder) }
+    static func clear() {
+        let files = FileManager.default
+        try? files.removeItem(at: folder)
+        // Earlier builds wrote the export straight into the temporary folder, where nothing emptied it.
+        for url in (try? files.contentsOfDirectory(at: files.temporaryDirectory, includingPropertiesForKeys: nil)) ?? []
+        where url.lastPathComponent.hasPrefix("ATHLE-export-") && url.pathExtension == "json" {
+            try? files.removeItem(at: url)
+        }
+    }
 
     private static var folder: URL { FileManager.default.temporaryDirectory.appending(path: "export", directoryHint: .isDirectory) }
 
