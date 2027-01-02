@@ -55,10 +55,24 @@ public enum CloudSync {
 
     static var settingGroups: [String] { ["app"] + settingsPrefixes.map { String($0.dropLast()) } }
 
-    private static let metaKey = "cloud.meta"
+    private nonisolated static let metaKey = "cloud.meta"
+    /// What the last upload carried, until its answer is here.
+    private nonisolated static let sendingKey = "cloud.sending"
     private static let lastRowPullKey = "cloud.lastRowPull"
+    /// Private groups this phone has never been able to open (no key yet). What the athlete writes meanwhile is joined
+    /// with the backup once the key is here.
+    private static let waitingForKeyKey = "cloud.waitingForKey"
+
+    private static var waitingForKey: Set<String> {
+        get { Set(UserDefaults.standard.stringArray(forKey: waitingForKeyKey) ?? []) }
+        set { UserDefaults.standard.set(newValue.sorted(), forKey: waitingForKeyKey) }
+    }
 
     // MARK: - Running a sync
+
+    /// What the last sync couldn't bring to the server although it reached it: a document too large, or private and
+    /// without the key, or a deleted workout ("workouts"). Log out asks before it deletes them.
+    private(set) static var leftOut: Set<String> = []
 
     /// Pull, merge and push every document. Quietly does nothing when not
     /// signed in or offline; returns whether it reached the server.
@@ -69,6 +83,7 @@ public enum CloudSync {
     ) async -> Bool {
         guard !DemoData.isEnabled, let token = try? tokenStore.read() else { return false }
         retireMealsBackupOnce()
+        let workoutsDeleted = await sendSessionDeletes(apiClient: apiClient, tokenStore: tokenStore)
         // Deletions first ("Delete twin" made offline), so they can't come back.
         for key in deletesWaiting(for: athlete) {
             if (try? await apiClient.deleteState(key, sessionToken: token)) != nil {
@@ -87,6 +102,8 @@ public enum CloudSync {
             let marker = try? JSONSerialization.data(withJSONObject: ["at": deletedAt.timeIntervalSince1970])
             guard let marker, (try? await apiClient.pushState([twinMarkerKey: .init(json: marker, updatedAt: deletedAt)], sessionToken: token)) != nil
             else { return false }
+            // Logged out meanwhile: this account's deletion must not count for the next one on this phone.
+            guard !athlete.isDeleted, athlete.modelContext != nil else { return false }
             twinDeletedAt = nil
             // This phone's own deletion is done here already; what was made since belongs to a new twin.
             twinMarkerDone = max(twinMarkerDone ?? .distantPast, deletedAt)
@@ -113,21 +130,35 @@ public enum CloudSync {
         if guest?.gameIDs.isEmpty == true, let theirs = remote["competitions"] {
             guest?.gameIDs = GuestMerge.sameGames(phone: export("competitions", athlete: athlete, now: now), account: theirs.json)
         }
+        // One key seals every private group. While any of them is on the server sealed, this phone waits for that key: a new
+        // one under the same Keychain name could replace it on all the athlete's phones, and nothing sealed would open again.
+        let anySealed = remote.values.contains { CloudSeal.isEnvelope($0.json) }
         var toPush: [String: APIClient.SyncedDoc] = [:]
+        var waiting = waitingForKey
+        let sending = loadMeta(sendingKey)
+        var missed: Set<String> = []
+        if !workoutsDeleted { missed.insert("workouts") }
+        func notReadable(_ key: String, _ local: Data) {
+            if meta[key] == nil { waiting.insert(key) }
+            if local != Data("{}".utf8), meta[key]?.hash != digest(local) { missed.insert(key) }
+        }
         for (key, local) in exportAll(athlete: athlete, now: now) {
             // Private groups go up sealed (CloudSeal); without a key they stay on this phone.
-            // A sealed backup already on the server: wait for its key (iCloud
-            // Keychain may still be bringing it) rather than making a new one.
-            let sealedOnServer = remote[key].map { CloudSeal.isEnvelope($0.json) } ?? false
             let seals = CloudSeal.isSealed(documentKey: key, onServer: remote[key]?.json)
-            let sealKey = seals ? CloudSeal.key(createIfMissing: !sealedOnServer) : nil
-            if seals, sealKey == nil { continue }
+            let sealKey = seals ? CloudSeal.key(createIfMissing: !anySealed) : nil
+            if seals, sealKey == nil {
+                notReadable(key, local)
+                continue
+            }
             var server = remote[key]
             var serverIsPlain = false
             if let sealKey, let stored = server {
                 if CloudSeal.isEnvelope(stored.json) {
                     // Sealed with a key this phone doesn't have: leave it alone.
-                    guard let plain = CloudSeal.open(stored.json, key: sealKey) else { continue }
+                    guard let plain = CloudSeal.open(stored.json, key: sealKey) else {
+                        notReadable(key, local)
+                        continue
+                    }
                     server = .init(json: plain, updatedAt: stored.updatedAt)
                 } else {
                     serverIsPlain = true
@@ -146,9 +177,25 @@ public enum CloudSync {
                                     updatedAt: max(now, stored.updatedAt.addingTimeInterval(0.01)))
                 continue
             }
+            // Written here while the key was missing: joined the same way, never replaced by the backup.
+            if waiting.contains(key), meta[key] == nil, local != Data("{}".utf8), let stored = server,
+               let both = GuestMerge.merged(key, phone: local, account: stored.json) {
+                apply(key, both, athlete: athlete, context: context, now: now)
+                toPush[key] = .init(json: export(key, athlete: athlete, now: now),
+                                    updatedAt: max(now, stored.updatedAt.addingTimeInterval(0.01)))
+                continue
+            }
             let hash = digest(local)
-            let known = meta[key]
-            let localStamp: Date? = known.map { $0.hash == hash ? $0.updatedAt : now }
+            var known = meta[key]
+            // Our last upload arrived, only its answer got lost: the server's copy is this phone's own.
+            if let sent = sending[key], let server, abs(server.updatedAt.timeIntervalSince(sent.updatedAt)) < 0.002 {
+                known = Meta(hash: sent.hash, updatedAt: server.updatedAt)
+            }
+            var localStamp: Date? = known.map { $0.hash == hash ? $0.updatedAt : now }
+            // Edited on top of the very copy the server has: newer, whatever this phone's clock says. Nobody else wrote since.
+            if let known, known.hash != hash, let server, server.updatedAt.timeIntervalSince(known.updatedAt) < 0.001 {
+                localStamp = max(now, server.updatedAt.addingTimeInterval(0.01))
+            }
             if let server, localStamp.map({ server.updatedAt > $0 }) ?? true {
                 // A new phone, or another phone saved a newer copy: take it.
                 apply(key, server.json, athlete: athlete, context: context, now: now)
@@ -166,19 +213,23 @@ public enum CloudSync {
         }
         try? context.save()
         saveMeta(meta)
+        waitingForKey = waiting.subtracting(meta.keys)
         // Kept until every document is up: a lost connection merges again, it never replaces.
         if let guest, GuestMerge.pending() != nil { GuestMerge.setPending(guest) }
 
+        leftOut = missed
         guard !toPush.isEmpty else { finishGuestMerge(meta, remote: remote); return true }
         var outgoing: [String: APIClient.SyncedDoc] = [:]
         for (key, doc) in toPush {
             if CloudSeal.isSealed(documentKey: key, onServer: remote[key]?.json) {
-                guard let sealKey = CloudSeal.key(), let sealed = CloudSeal.seal(doc.json, key: sealKey) else { continue }
+                guard let sealKey = CloudSeal.key(createIfMissing: false), let sealed = CloudSeal.seal(doc.json, key: sealKey) else { continue }
                 outgoing[key] = .init(json: sealed, updatedAt: doc.updatedAt)
             } else {
                 outgoing[key] = doc
             }
         }
+        // Noted before it goes: if the answer never comes, the next sync knows its own upload.
+        saveMeta(toPush.filter { outgoing[$0.key] != nil }.mapValues { Meta(hash: digest($0.json), updatedAt: $0.updatedAt) }, sendingKey)
         guard let returned = try? await apiClient.pushState(outgoing, sessionToken: token) else { return false }
         guard !athlete.isDeleted, athlete.modelContext != nil else { return false }
         var winners: [String: APIClient.SyncedDoc] = [:]
@@ -201,10 +252,14 @@ public enum CloudSync {
             if !pendingDeletes.contains(twinKey) { pendingDeletes.append(twinKey) }
         }
         for (key, sent) in toPush where outgoing[key] != nil {
-            guard let winner = winners[key] else { continue }
+            guard let winner = winners[key] else {
+                leftOut.insert(key)
+                continue
+            }
             if winner.updatedAt.timeIntervalSince(sent.updatedAt) > 0.001 {
                 // A guest's copy that isn't merged yet: the next sync merges with the newer one.
                 if let guest, !guest.done.contains(key) { continue }
+                if waiting.contains(key), meta[key] == nil { continue }
                 // Another phone wrote a newer copy between our pull and push.
                 apply(key, winner.json, athlete: athlete, context: context, now: now)
                 meta[key] = Meta(hash: digest(export(key, athlete: athlete, now: now)), updatedAt: winner.updatedAt)
@@ -217,6 +272,8 @@ public enum CloudSync {
         finishGuestMerge(meta, remote: remote)
         try? context.save()
         saveMeta(meta)
+        saveMeta([:], sendingKey)
+        waitingForKey = waiting.subtracting(meta.keys)
         return true
     }
 
@@ -240,15 +297,20 @@ public enum CloudSync {
         guard !DemoData.isEnabled, let token = try? tokenStore.read() else { return }
         let defaults = UserDefaults.standard
         let last = defaults.object(forKey: lastRowPullKey) as? Date
-        if !full, let last, now.timeIntervalSince(last) < 4 * 3600 { return }
+        // A time ahead of now is from a clock that was wrong: it doesn't count.
+        if !full, let last, last <= now, now.timeIntervalSince(last) < 4 * 3600 { return }
         // Never pulled on this phone (the restore's own pull was cut off): everything, not only two weeks.
-        let since = full || last == nil ? nil : Calendar.current.date(byAdding: .day, value: -14, to: now)
+        // Two weeks before the last fetch, not before today: a phone that lay in a drawer gets everything it missed.
+        let since = full ? nil : last.flatMap { Calendar.current.date(byAdding: .day, value: -14, to: min($0, now)) }
 
         guard let checkIns = try? await apiClient.fetchCheckIns(since: since, sessionToken: token),
               let sessions = try? await apiClient.fetchSessions(since: since, sessionToken: token),
               !athlete.isDeleted, athlete.modelContext != nil else { return }
         mergeCheckIns(checkIns, into: athlete, context: context, now: now)
         mergeSessions(sessions, into: athlete, context: context, now: now)
+        // Deleted here, but the server still has it (an upload crossed the deletion, the Watch sent it later): once more.
+        let discarded = Set(discardedSessionIDs)
+        for row in sessions where discarded.contains(row.clientId) { queueSessionDelete(row.clientId) }
         // A new phone isn't a new athlete: easier weeks and the first-week letter count from their real start (F295).
         let earliest = (athlete.sessions.map(\.startedAt) + athlete.checkIns.map(\.date)).min()
         if let earliest, earliest < athlete.createdAt { athlete.createdAt = earliest }
@@ -284,6 +346,41 @@ public enum CloudSync {
         var ids = UserDefaults.standard.stringArray(forKey: discardedSessionsKey) ?? []
         if !ids.contains(sessionClientId) { ids.append(sessionClientId) }
         UserDefaults.standard.set(Array(ids.suffix(200)), forKey: discardedSessionsKey)
+        // Without an account nothing was ever uploaded.
+        if (try? KeychainTokenStore().read()) != nil { queueSessionDelete(sessionClientId) }
+    }
+
+    private static let sessionDeletesKey = "cloud.sessionDeletes"
+
+    /// Deleted workouts the server hasn't confirmed yet: sent at once when online, else first thing in the next sync.
+    private static var sessionDeletes: [String] {
+        get { UserDefaults.standard.stringArray(forKey: sessionDeletesKey) ?? [] }
+        set { UserDefaults.standard.set(newValue, forKey: sessionDeletesKey) }
+    }
+
+    private static func queueSessionDelete(_ clientId: String) {
+        if !sessionDeletes.contains(clientId) { sessionDeletes = Array((sessionDeletes + [clientId]).suffix(200)) }
+    }
+
+    /// Returns whether none is left. Saying it twice is harmless. One the server refuses is dropped, one it can't do now
+    /// waits; neither ever holds up the others or the backup.
+    @discardableResult
+    static func sendSessionDeletes(apiClient: APIClient, tokenStore: any TokenStore = KeychainTokenStore()) async -> Bool {
+        guard !DemoData.isEnabled, let token = try? tokenStore.read() else { return false }
+        for clientId in sessionDeletes {
+            do {
+                try await apiClient.deleteSession(clientId: clientId, sessionToken: token)
+            } catch APIClient.APIError.http(let status, _) {
+                if HealthOutbox.answer(status: status) == .later {
+                    if status >= 500 { continue }
+                    return false
+                }
+            } catch {
+                return false
+            }
+            sessionDeletes.removeAll { $0 == clientId }
+        }
+        return sessionDeletes.isEmpty
     }
 
     static func mergeSessions(_ remote: [APIClient.RemoteSession], into athlete: Athlete, context: ModelContext, now: Date) {
@@ -598,6 +695,10 @@ public enum CloudSync {
         var meta = loadMeta()
         meta[key] = nil
         saveMeta(meta)
+        waitingForKey.remove(key)
+        var sending = loadMeta(sendingKey)
+        sending[key] = nil
+        saveMeta(sending, sendingKey)
         if !pendingDeletes.contains(key) { pendingDeletes.append(key) }
         guard !DemoData.isEnabled, let token = try? tokenStore.read(),
               (try? await apiClient.deleteState(key, sessionToken: token)) != nil else { return false }
@@ -687,12 +788,12 @@ public enum CloudSync {
         SHA256.hash(data: data).map { String(format: "%02x", $0) }.joined()
     }
 
-    private static func loadMeta() -> [String: Meta] {
-        guard let data = UserDefaults.standard.data(forKey: metaKey) else { return [:] }
+    private static func loadMeta(_ name: String = metaKey) -> [String: Meta] {
+        guard let data = UserDefaults.standard.data(forKey: name) else { return [:] }
         return (try? JSONDecoder().decode([String: Meta].self, from: data)) ?? [:]
     }
 
-    private static func saveMeta(_ meta: [String: Meta]) {
-        UserDefaults.standard.set(try? JSONEncoder().encode(meta), forKey: metaKey)
+    private static func saveMeta(_ meta: [String: Meta], _ name: String = metaKey) {
+        UserDefaults.standard.set(try? JSONEncoder().encode(meta), forKey: name)
     }
 }
