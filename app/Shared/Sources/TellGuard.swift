@@ -507,6 +507,25 @@ public enum TellGuard {
         return !matches(sentence, "[?]") && TellParser.tokens(sentence).allSatisfy { $0.allSatisfy { !$0.isLetter } || teamLiftWords.contains($0) || matches($0, "^" + weekday + "s?$") }
     }
 
+    /// "Hard practice tomorrow", "practice will be light today", "we have a scrimmage on Thursday": how hard a practice will be.
+    /// The same words as in a calendar title (`ScheduleClassifier.practiceCharacter`). Only when nothing else is said; "was" is a report.
+    static func practiceAhead(_ sentence: String) -> Bool? {
+        let text = sentence.trimmingCharacters(in: CharacterSet.whitespaces.union(.punctuationCharacters))
+        let day = "(?:(?:on |this |am |diesen )?(?:" + weekday + ")|today|tomorrow|tonight|heute|morgen|übermorgen)"
+        let very = #"(?:(?:really|very|super|pretty|quite|kind of|extra|a bit|just|only|sehr|richtig|ziemlich|eher|ganz|nur) )*"#
+        let hard = "(?:hard|tough|brutal|intense|heavy|conditioning|fitness|hartes|hart|intensives|intensiv|anstrengendes|anstrengend)"
+        let light = "(?:light|lighter|easy|easier|recovery|relaxed|low-key|low key|chill|lockeres|locker|leichtes|leicht)"
+        let lead = "^(?:so |and |but |" + day + ",? )*(?:(?:my |our |the )?coach (?:says|said) )?(?:(?:we have|we've got|we got|i have|i've got|there's|there is|there will be|it's|it is|it will be|it'll be|is|wir haben|haben wir|ich habe|habe ich|es gibt|gibt es|ist|wird) )?(?:" + day + " )?(?:(?:just|only|nur) )?(?:a |an |our |the |my |ein |eine |unser )?"
+        let practice = "(?:team |mannschafts|team-)?(?:practice|training)"
+        for (words, answer) in [(hard, true), (light, false)] {
+            if matches(text, lead + very + words + " " + practice + "(?: " + day + ")?$")
+                || matches(text, "^(?:" + day + ",? )?(?:(?:my |our |the )?coach (?:says|said) )?(?:our |the |my |das |unser |mein )?(?:" + day + "'s )?" + practice + "(?: " + day + ")? (?:is going to be|is gonna be|is supposed to be|should be|will be|is|'s|wird|ist|soll) (?:" + day + " )?" + very + words + "(?: " + day + ")?(?: werden| sein)?$") { return answer }
+        }
+        if matches(text, lead + very + "(?:intrasquad |team )?(?:scrimmage|two-a-days|two a days|(?:two|2) (?:practices|trainings)|fitness test|beep test|trainingsspiel|leistungstest)(?: in practice| at practice)?(?: " + day + ")?$") { return true }
+        if matches(text, lead + very + "(?:team )?(?:walkthrough|walk-through|walk through|shootaround|abschlusstraining)(?: practice)?(?: " + day + ")?$") { return false }
+        return nil
+    }
+
     /// "No, 40 minutes", "actually practice is on": this one counts, not the one before.
     static func isCorrection(_ sentence: String) -> Bool {
         sentence.range(of: #"^(but )?(no|nope|sorry|wait|actually|oh|correction|i mean|i meant|make (that|it)|or rather|rather|nein|doch|quatsch|halt|ich meine|ich meinte|eher|besser gesagt)\b"#, options: .regularExpression) != nil

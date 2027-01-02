@@ -66,6 +66,8 @@ public enum TellParser {
         case teamLifts([Int])
         /// A team lift on one day ("team lift tomorrow").
         case teamLift(day: Date)
+        /// How hard a practice will be ("hard practice tomorrow", "just a walkthrough on Friday"): the plan works around it.
+        case practiceAhead(day: Date, hard: Bool)
     }
 
     /// One thing missing: the app asks for it instead of saying it can't (the page shows the answers as buttons).
@@ -468,6 +470,10 @@ public enum TellParser {
                 if !once { result.proposals.append(.teamLifts(weekdays)) }
                 else if let day = date(in: sentence), day >= today { result.proposals.append(.teamLift(day: calendar.startOfDay(for: day))) }
                 else { note(.lasting(.teamLift)) }
+                return
+            }
+            if !emergency, head == .none, let hard = TellGuard.practiceAhead(sentence), let day = date(in: sentence), day >= today {
+                result.proposals.append(.practiceAhead(day: calendar.startOfDay(for: day), hard: hard))
                 return
             }
             // "I meant tomorrow, not today".

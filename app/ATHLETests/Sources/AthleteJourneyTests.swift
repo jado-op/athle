@@ -257,6 +257,21 @@ final class AthleteJourneyTests: XCTestCase {
         XCTAssertEqual(result?.reason, "Your energy is low, so today is a bit lighter.")
     }
 
+    /// "Hard practice tomorrow" reaches the plan as what is expected. It is no report: the evening still asks, and a word about the day wins.
+    func testAPracticeSaidAheadIsExpectedNotReported() {
+        let tomorrow = calendar.date(byAdding: .day, value: 1, to: .now)!
+        PracticeOverride.set(true, on: DayKey.of(tomorrow))
+        PracticeSchedule.expect(.hard, on: tomorrow)
+        let read = TodayEngine.practiceRead(on: tomorrow)
+        XCTAssertEqual(read?.intensity, .hard)
+        XCTAssertEqual(read?.reported, false)
+        XCTAssertFalse(TodayEngine.practiceConfirmed(on: tomorrow))
+        PracticeSchedule.expect(.light, on: tomorrow)
+        XCTAssertEqual(TodayEngine.practiceRead(on: tomorrow)?.intensity, .light, "the later word counts")
+        PracticeOverride.set(false, on: DayKey.of(tomorrow))
+        XCTAssertNil(TodayEngine.practiceRead(on: tomorrow), "no practice, so nothing to expect")
+    }
+
     /// Home's one tap about yesterday's practice reaches the plan; what a watch guessed stays a guess.
     func testPracticeCalledHardWithOneTapCountsAsHard() {
         let yesterday = calendar.date(byAdding: .day, value: -1, to: .now)!

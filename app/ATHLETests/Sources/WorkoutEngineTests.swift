@@ -109,6 +109,22 @@ final class WorkoutEngineTests: XCTestCase {
                                                  recent: practices)).reasons.contains(.weeklyHeavyLegs))
     }
 
+    // What Tell says about a practice said ahead is what the planner does: hard = shorter and easier on the legs than after a
+    // normal one, light = a little more room.
+    func testAHardPracticeTakesRoomAndALightOneGivesIt() {
+        for sport in ["soccer", "basketball", "swimming", "wrestling", "track-and-field", "alpine-skiing"] {
+            for phase in [SeasonPhase.inSeason, .preSeason, .offSeason] {
+                let (hard, normal, light) = (SessionPlanner.decide(day(sport, phase: phase, practice: .hard)),
+                                             SessionPlanner.decide(day(sport, phase: phase, practice: .normal)),
+                                             SessionPlanner.decide(day(sport, phase: phase, practice: .light)))
+                XCTAssertLessThan(hard.durationTarget, normal.durationTarget, "\(sport) \(phase)")
+                XCTAssertLessThanOrEqual(hard.legBudget, min(1, normal.legBudget), "\(sport) \(phase)")
+                XCTAssertGreaterThan(light.durationTarget, normal.durationTarget, "\(sport) \(phase)")
+                XCTAssertGreaterThanOrEqual(light.legBudget, normal.legBudget, "\(sport) \(phase)")
+            }
+        }
+    }
+
     // §8's example: hard practice today, game tomorrow, tired legs → upper body + trunk.
     func testHardPracticeBeforeAGameMeansNoHeavyLowerBody() {
         let (decision, session) = build(day("basketball", phase: .inSeason, practice: .hard, nextGame: 1), sport: "basketball")

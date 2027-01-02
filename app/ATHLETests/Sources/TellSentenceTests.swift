@@ -220,6 +220,23 @@ final class TellSentenceTests: XCTestCase {
     }
 
     /// The team lifts: weekly, once, or said without a day. Pain, a hit and feeling sick beside it are never lost.
+    /// How hard a practice will be counts, whatever it is called. What was isn't what will be, and pain next to it stays.
+    func testHowHardAPracticeWillBe() {
+        check([
+            ("Hard practice tomorrow", "hard practice 12-17"),
+            ("Coach said practice will be light on Thursday", "light practice 12-17"),
+            ("Practice is going to be brutal tomorrow", "hard practice 12-17"),
+            ("Tomorrow is just a walkthrough", "light practice 12-17"),
+            ("We have a scrimmage on Friday", "hard practice 12-18"),
+            ("Two practices tomorrow", "hard practice 12-17"),
+            ("Unser Training wird morgen hart", "hard practice 12-17"),
+            ("Training ist heute locker", "light practice 12-16"),
+            ("Tomorrow we have a hard practice and a game on Saturday", "hard practice 12-17 | game 12-19"),
+            ("Hard practice today, my knee hurts", "hard practice 12-16 | pain knee some"),
+            ("No hard practice tomorrow", "not used"),
+        ])
+    }
+
     func testTeamLifts() {
         check([
             ("We have team lifting on Tuesday and Thursday", "team lift every [3, 5]"),
@@ -974,6 +991,7 @@ final class TellSentenceTests: XCTestCase {
             case .practiceDays(let days): return "practice every \(days)"
             case .teamLifts(let days): return "team lift every \(days)"
             case .teamLift(let day): return "team lift \(d(day))"
+            case .practiceAhead(let day, let hard): return "\(hard ? "hard" : "light") practice \(d(day))"
             case .goals(let goals): return "goals \(goals.joined(separator: "+"))"
             case .season(let part, let from): return "season \(part) \(d(from))"
             case .fatigue(let day, let regions, let level): return "tired \(regions.joined(separator: "+")) \(level) \(d(day))"

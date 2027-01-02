@@ -197,7 +197,7 @@ enum TellModelReader {
             case .time where !out.contains(where: { if case .time = $0 { true } else { false } }): out.append(proposal)
             case .result where !out.contains(where: { if case .result = $0 { true } else { false } }): out.append(proposal)
             // Kinds only the rules read (days off, push-ups, a cancelled competition, well again): always kept.
-            case .busy, .focus, .pushUps, .competitionOff, .wellAgain, .backHome, .examsOver, .gameReport, .fatigueOver, .teamLifts, .teamLift: if !out.contains(proposal) { out.append(proposal) }
+            case .busy, .focus, .pushUps, .competitionOff, .wellAgain, .backHome, .examsOver, .gameReport, .fatigueOver, .teamLifts, .teamLift, .practiceAhead: if !out.contains(proposal) { out.append(proposal) }
             default: break
             }
         }
@@ -223,6 +223,7 @@ enum TellModelReader {
             // A team lift is no practice and no workout of the athlete's own.
             switch proposal {
             case .teamLifts, .teamLift: out.removeAll { switch $0 { case .practice(_, _, true), .practiceDays, .workout: true; default: false } }
+            case .practiceAhead(let day, _): out.removeAll { if case .practice(let other, 1, true) = $0 { calendar.isDate(other, inSameDayAs: day) } else { false } }
             default: break
             }
             if case .practiceDays = proposal { out.removeAll { if case .practice(_, _, true) = $0 { true } else { false } } }

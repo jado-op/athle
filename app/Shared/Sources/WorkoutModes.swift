@@ -77,6 +77,22 @@ public enum PracticeSchedule {
         UserDefaults.day.set(all, forKey: dayKindsKey)
     }
 
+    private static let expectedKey = "schedule.practiceExpected"
+
+    /// How hard the athlete said the day's practice will be ("hard practice tomorrow", "just a walkthrough"). Expected, never
+    /// reported: the evening still asks how it was.
+    public static func expected(on date: Date, calendar: Calendar = .current) -> PracticeIntensity? {
+        (UserDefaults.day.dictionary(forKey: expectedKey) as? [String: Int])?[DayKey.of(date, calendar: calendar)].flatMap(PracticeIntensity.init(rawValue:))
+    }
+
+    public static func expect(_ intensity: PracticeIntensity, on date: Date, calendar: Calendar = .current) {
+        var all = UserDefaults.day.dictionary(forKey: expectedKey) as? [String: Int] ?? [:]
+        all[DayKey.of(date, calendar: calendar)] = intensity.rawValue
+        // Keep about two months.
+        if all.count > 60 { for key in all.keys.sorted().prefix(all.count - 60) { all.removeValue(forKey: key) } }
+        UserDefaults.day.set(all, forKey: expectedKey)
+    }
+
     /// The kind the athlete stated for that day: their word about the day, else their usual for that weekday.
     /// Nil when they never said (the evening and Home then ask without a preset answer).
     public static func statedKind(on date: Date, sport: SportLanguage, calendar: Calendar = .current) -> SportLanguage.PracticeKind? {

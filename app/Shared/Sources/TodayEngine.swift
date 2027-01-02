@@ -64,6 +64,8 @@ enum TodayEngine {
             let told = AthleteContext.signals(AthleteContextStore.all, on: date, calendar: calendar)
             if told.hardPractice { return (.hard, true) }
             if told.lightPractice { return (.light, true) }
+            // What the athlete said ahead about it ("hard practice tomorrow").
+            if let expected = PracticeSchedule.expected(on: date, calendar: calendar) { return (expected, false) }
             // The calendar's own word for it ("Scrimmage", "Walkthrough"): expected, not reported.
             let character = ScheduleStore.imported.practices(on: date, calendar: calendar)
                 .filter { !$0.cancelled }.compactMap { ScheduleClassifier.practiceCharacter(title: $0.title) }
@@ -313,7 +315,7 @@ enum TodayEngine {
             experience: experience,
             demands: SportDemandsTable.demands(sport: sport, position: active.positionSlug),
             goals: goals(),
-            practice: practiceIntensity(on: date, calendar: calendar).map { isToday || said != nil ? $0 : .normal },
+            practice: practiceIntensity(on: date, calendar: calendar).map { isToday || said != nil || PracticeSchedule.expected(on: date, calendar: calendar) != nil ? $0 : .normal },
             gameToday: gameToday,
             daysToNextGame: next,
             daysSinceLastGame: last,

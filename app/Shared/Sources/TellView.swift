@@ -1564,6 +1564,10 @@ struct TellView: View {
                 let practice = PracticeSchedule.hasPractice(on: date, calendar: calendar)
                 if !practice { DayChanges.apply(DayChange(.practice(on: true), day: date, source: .tellATHLE), calendar: calendar) }
                 PracticeSchedule.setKind(sportWords.lift(withPractice: practice).name, on: date, calendar: calendar)
+            case .practiceAhead(let date, let hard):
+                if !PracticeSchedule.hasPractice(on: date, calendar: calendar) { DayChanges.apply(DayChange(.practice(on: true), day: date, source: .tellATHLE), calendar: calendar) }
+                DayChoiceStore.told(date, intensity: hard ? .hard : .light)
+                PracticeSchedule.expect(hard ? .hard : .light, on: date, calendar: calendar)
             case .fatigueOver(let regions):
                 let over = Set(regions.compactMap(ContextRegion.init(rawValue:)))
                 for event in AthleteContextStore.all where event.kind == .fatigue && event.status == .open && (over.contains(.wholeBody) || !over.isDisjoint(with: event.regions)) {

@@ -554,6 +554,7 @@ public enum TellPage {
             case .practiceDays: return "Practice every week"
             case .teamLifts: return "Team lift every week"
             case .teamLift: return "Team lift"
+            case .practiceAhead(_, let hard): return hard ? "Hard practice" : "Light practice"
             case .goals(let goals): return tr("Goals: \(list(goals.map(goalTitle)))")
             case .season(let part, _): return part == "pre" ? "Pre-season starts" : part == "end" ? "Season ends" : "Season starts"
             case .fatigue(_, let raw, let level):
@@ -600,7 +601,7 @@ public enum TellPage {
                 return tr("week of \(day(monday))")
             case .dayStatus(_, let from, let count), .noGym(let from, let count), .practice(let from, let count, _), .equipment(let from, let count, _), .busy(let from, let count): return span(from, count)
             case .season(_, let date), .fatigue(let date, _, _), .training(let date, _, _), .gameReport(let date, _, _), .workout(let date, _, _, _, _, _), .time(let date, _),
-                 .result(let date, _, _, _, _), .pushUps(let date, _), .competitionOff(let date), .focus(let date, _), .teamLift(let date): return when(date)
+                 .result(let date, _, _, _, _), .pushUps(let date, _), .competitionOff(let date), .focus(let date, _), .teamLift(let date), .practiceAhead(let date, _): return when(date)
             case .practiceDays(let weekdays), .teamLifts(let weekdays):
                 let symbols = calendarSymbols
                 return weekdays.sorted { ($0 + 5) % 7 < ($1 + 5) % 7 }.compactMap { symbols.indices.contains($0 - 1) ? symbols[$0 - 1] : nil }.joined(separator: ", ")
@@ -634,6 +635,7 @@ public enum TellPage {
             case .practiceDays: return "Your workouts go around it."
             case .teamLifts: return "It counts as your gym work that day."
             case .teamLift: return "It counts as your gym work that day."
+            case .practiceAhead(_, let hard): return hard ? "Any workout of your own that day is shorter and easy on your legs." : "It leaves a little more room for your own workout than a normal practice."
             case .goals: return "More of this in your training."
             case .season(let part, _):
                 return part == "pre" ? "Strength and speed for the season from then." : part == "end" ? "A few easy weeks, then you build again." : "Shorter workouts, so you're fresh to compete."
