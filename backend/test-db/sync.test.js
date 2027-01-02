@@ -99,16 +99,20 @@ test('the same check-in sent three times at once is one check-in, and every one 
 
 test('deleting a workout twice at once, and somebody else\'s, is always answered', async () => {
   const [a, other] = [await phone(await account()), await phone(await account())];
+  const setIds = [];
   for (let round = 0; round < 10; round += 1) {
     const session = workout();
-    await server.call(a.token, 'POST', '/sync/sessions', { session, sets: [set(0), set(1)] });
+    const sets = [set(0), set(1)];
+    setIds.push(...sets.map((s) => s.clientId));
+    await server.call(a.token, 'POST', '/sync/sessions', { session, sets });
     assert.equal((await server.call(other.token, 'DELETE', `/sync/sessions/${session.clientId}`)).status, 204);
     assert.equal((await server.call(a.token, 'GET', '/sync/sessions')).body.sessions.length, 1, 'not theirs to delete');
     const answers = await Promise.all([1, 2, 3].map(() => server.call(a.token, 'DELETE', `/sync/sessions/${session.clientId}`)));
     assert.deepEqual(answers.map((r) => r.status), [204, 204, 204]);
     assert.equal((await server.call(a.token, 'GET', '/sync/sessions')).body.sessions.length, 0);
   }
-  assert.equal(await prisma.setLog.count({ where: { session: { athleteId: a.id } } }), 0);
+  assert.equal(setIds.length, 20);
+  assert.equal(await prisma.setLog.count({ where: { clientId: { in: setIds } } }), 0, 'the sets went with their workout');
 });
 
 test('a check-in sent again under another day moves, and never blocks the queue', async () => {
@@ -124,6 +128,18 @@ test('two workouts naming the same Watch workout in one account: both are kept, 
   for (let i = 0; i < 2; i += 1) assert.equal((await server.call(a.token, 'POST', '/sync/sessions', { session: workout({ healthKitWorkoutId }), sets: [set(0)] })).status, 200);
   const { body } = await server.call(a.token, 'GET', '/sync/sessions');
   assert.deepEqual(body.sessions.map((s) => s.healthKitWorkoutId).sort(), [healthKitWorkoutId, null].sort());
+});
+
+test('two uploads meeting on one id at the same moment: kept without the link, or refused, never an error', async () => {
+  const a = await phone(await account());
+  for (let round = 0; round < 10; round += 1) {
+    const healthKitWorkoutId = uuid();
+    const linked = await Promise.all([1, 2].map(() => server.call(a.token, 'POST', '/sync/sessions', { session: workout({ healthKitWorkoutId }), sets: [set(0)] })));
+    assert.deepEqual(linked.map((r) => r.status), [200, 200]);
+    const shared = set(0);
+    const both = await Promise.all([1, 2].map(() => server.call(a.token, 'POST', '/sync/sessions', { session: workout(), sets: [shared] })));
+    assert.deepEqual(both.map((r) => r.status).sort(), [200, 409]);
+  }
 });
 
 test('one Watch workout in two accounts (a shared phone, a new account beside the old): both are saved', async () => {

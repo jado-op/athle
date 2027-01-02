@@ -73,8 +73,12 @@ export function syncRouter({ prisma, sessionSecret }) {
       notes: session.notes ?? null,
     };
     try {
-      const saved = await saveSession(prisma, { athleteId: req.athleteId, clientId: session.clientId, fields: sessionFields, sets: setList });
-      res.json(saved);
+      const save = () => saveSession(prisma, { athleteId: req.athleteId, clientId: session.clientId, fields: sessionFields, sets: setList });
+      // Two uploads met on one id (a Watch workout, a set): the second time the other one is there to be seen.
+      res.json(await save().catch((err) => {
+        if (err?.code !== 'P2002') throw err;
+        return save();
+      }));
     } catch (err) {
       if (!(err instanceof ClientIdConflict)) throw err;
       res.status(409).json({ error: 'client_id_conflict' });
