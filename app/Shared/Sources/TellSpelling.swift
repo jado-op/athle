@@ -226,6 +226,7 @@ public enum TellSpelling {
     /// never corrected. Common English and German words; the parser's own words are safe anyway.
     static let common: Set<String> = Set("""
     chill chillen chilling pausieren aussetzen lange raining cleats schlaf fiel stimmung stimmungen überzogen überziehen sitze sitzt sitzen hänge hängt stecke steckt fest festgesteckt gedauert dauert dauerte
+    skiing snowboarding hiking hike sledding skating surfing camping fishing bowling kayaking paddling climbing trampoline paintball school classes
     spain france italy germany austria swiss brazil japan paris london berlin rome madrid pasta dying lonely worthless hopeless depressed panic anxiety attack asthma \
     lose loses losing geworden beim zum vom couldn wouldn shouldn didn doesn isn wasn weren hasn haven hadn don won aren ain mustn needn \
     nearly almost really early year yearly wait waiting trainers clear cleared pushed myself yourself kill die died \
@@ -332,7 +333,9 @@ public enum TellSpelling {
         var index = 0
         while index < matches.count {
             var found: (length: Int, to: String)?
-            if let candidates = table[words[index]] {
+            // "I have PE today" is school sports; a foot only in Portuguese ("dor no pe").
+            let schoolSports = words[index] == "pe" && index > 0 && ["have", "had", "got", "in", "after", "before", "during", "from"].contains(words[index - 1])
+            if !schoolSports, let candidates = table[words[index]] {
                 for length in stride(from: min(longest, matches.count - index), through: 1, by: -1) {
                     // Only words with nothing but spaces between them make a phrase.
                     let joined = (index..<(index + length)).allSatisfy { k in

@@ -743,6 +743,13 @@ public enum TellGuard {
             && !matches(sentence, #"\b(we|us|our|team|play|playing|game|match|meet|heats?|prelims?|race|swim|bracket|opponent|against|vs|coach|cup|league|tournament|playoffs?|semis?|semifinals?|championships?|tonight|evening)\b"#)
     }
 
+    /// "I have open gym tonight", "we have lifting with the team on Monday": still to come, so nobody can say yet what it trained.
+    static func workoutIsToCome(_ sentence: String) -> Bool {
+        matches(sentence, #"\b(i|we|i've|we've|there's|there is|have|got) (have |got |also |still )*(an? |our |my |the |some )?(\w+ )?(open gym|open mat|lift|lifting|weights|weight ?room|workout|gym|strength session|(leg|upper|lower|push|pull|arm|back|chest|core) day)\b"#)
+            && matches(sentence, #"\b(tonight|later|today|this (afternoon|evening)|"# + weekday + #")\b"#)
+            && !matches(sentence, #"\b(had|did|done|finished|already|just|earlier|last|was|were|went|hit|this morning|yesterday)\b|\bgot (a|my|an) [^,;]*\bin\b"#)
+    }
+
     /// "Exams are over", "I'm done with finals", "Prüfungen sind geschafft": school is lighter from now on. Never "until exams are over".
     static func examsAreOver(_ sentence: String) -> Bool {
         guard !matches(sentence, #"\b(until|till|til|when|once|if|after|before|almost|nearly|soon|not|aren't|will|tomorrow|next|bis|wenn|sobald|nach|fast|bald|nicht|noch|morgen|nächste\w*|the finals)\b|\b"# + weekday + #"\b"#) else { return false }
@@ -1021,7 +1028,9 @@ public enum TellGuard {
 
     /// "20 minutes trained", said the German way: over, not free time.
     static func isTimeSpent(_ sentence: String) -> Bool {
-        sentence.range(of: #"\b(min\w*|h|stunden?)\b.*\b(trainiert|gemacht|gelaufen|gefahren|geschwommen|gespielt|geschlafen|gehoben)\b"#, options: .regularExpression) != nil
+        // "I only played 10 minutes today": what was, not what there is.
+        if matches(sentence, #"\b(played|subbed in|sat out|benched|gespielt)\b"#), !matches(sentence, #"\b(left|to train|for training|free|übrig)\b"#) { return true }
+        return sentence.range(of: #"\b(min\w*|h|stunden?)\b.*\b(trainiert|gemacht|gelaufen|gefahren|geschwommen|gespielt|geschlafen|gehoben)\b"#, options: .regularExpression) != nil
             || matches(sentence, #"^[^,;]*\b(h|hrs?|hours?|stunden?) ((of )?sleep|schlaf)\b[^\d]*$"#)
     }
 

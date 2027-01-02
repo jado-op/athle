@@ -546,6 +546,9 @@ don't say, so one question does: "School or sport?", answered with one tap. Skip
   Friday and finals on Saturday" are two competition days (Saturday was lost), and "we play the finals" no longer names "Finals" as the opponent.
 - Known limit: exams that run over a weekend mark only the first week.
 - Tests: 21 sentences in `TellSentenceTests`. Not seen on a phone yet, and English only.
+- A student's week, read wrong until now: "I only played 10 minutes today" shortened today's workout to 10 minutes; "open gym tonight" and "lifting
+  with the team on Monday" were asked what they trained before they happened, and "I have leg day today" was saved as done; "PE" was a foot
+  (Portuguese), "skiing" became "skipping", "SATs" were unknown. What Tell can't place is now asked "What does it change?" in the athlete's own words.
 
 ## Finish is the end, not the answer after it (1 January 2027)
 

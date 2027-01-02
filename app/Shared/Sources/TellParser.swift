@@ -190,6 +190,9 @@ public enum TellParser {
         func change(_ pattern: String, _ new: String) { s = TellGuard.replacing(s, pattern, with: new) }
         change(#"(?i)\bvs\.\s*"#, "vs ")
         change(#"(?i)\b(gave|gives|giving) us the (?:whole |entire )?week off\b"#, "$1 us this week off")
+        // The SAT and the ACT are exams; "I sat on Saturday" is not.
+        change(#"\b(?:SATs|PSATs?)\b"#, "exams")
+        change(#"\b(the|my) ACTs?\b"#, "$1 exams")
         // "Change my workout to 20 minutes": today's length, not a workout that was done.
         change(#"(?i)\b(?:change|make|cut|shorten|keep|set|limit|get) (?:my |the |today's |this )?(?:workout|session)(?: today)?(?: down)?(?: to| at| under| only| just)* (?=(?:\d{1,3} ?(?:min|mins|minutes)\b|half an hour|an hour))"#, "only ")
         change(#"(?i)\b(?:kürze?|ändere?|stell|stelle|mach) (?:mein |das |mir das )?(?:workout|training)(?: heute)? (?:auf |nur )+(?=\d{1,3} ?(?:min|minuten)\b)"#, "nur ")
@@ -1732,7 +1735,7 @@ public enum TellParser {
         let intent = ["want", "wanna", "will", "going to", "gonna", "plan", "should", "need to", "tomorrow", "möchte", "werde", "morgen", "remind", "can you", "could you", "kannst du", "move", "next", "need a"]
         guard !containsAny(words, sentence, intent),
               !containsAny(words, sentence, ["practice", "teamtraining", "mannschaftstraining", "game", "match", "spiel", "scrimmage", "no gym", "kein gym", "no real gym"]) else { return false }
-        if TellGuard.saysWhatIsPossible(sentence) || TellGuard.refusesWorkout(sentence) || TellGuard.wontTrain(sentence) { return false }
+        if TellGuard.saysWhatIsPossible(sentence) || TellGuard.refusesWorkout(sentence) || TellGuard.wontTrain(sentence) || TellGuard.workoutIsToCome(sentence) { return false }
         if ownWorkout(words, sentence) != nil { return true }
         let named = ["workout", "work out", "worked out", "gym session", "went to the gym", "hit the gym", "was at the gym", "at the gym", "in the gym",
                      "lifted", "lifting", "leg day", "upper day", "push day", "pull day", "lift today", "weights", "krafttraining", "im gym",
