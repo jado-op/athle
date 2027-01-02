@@ -55,9 +55,10 @@ public extension APIClient {
     }
 
     /// This phone can get push notifications (re-sent when the switches change).
-    func registerPushDevice(token: String, muted: [String], sessionToken: String) async throws {
-        struct Body: Encodable, Sendable { let token: String; let muted: [String] }
-        let _: Ignored = try await social("PUT", "push/device", json: try JSONEncoder().encode(Body(token: token, muted: muted)), sessionToken: sessionToken)
+    /// `language`: the app's own, so the server's sentences arrive in it; an older server ignores it.
+    func registerPushDevice(token: String, muted: [String], language: String, sessionToken: String) async throws {
+        struct Body: Encodable, Sendable { let token: String; let muted: [String]; let language: String }
+        let _: Ignored = try await social("PUT", "push/device", json: try JSONEncoder().encode(Body(token: token, muted: muted, language: language)), sessionToken: sessionToken)
     }
 
     func removePushDevice(token: String, sessionToken: String) async throws {

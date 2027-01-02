@@ -88,14 +88,15 @@ enum PushSettings {
         await syncIfNeeded()
     }
 
-    /// Tells the server this phone's token and switches, when either changed
+    /// Tells the server this phone's token, switches and language, when one changed
     /// or someone else signed in.
     static func syncIfNeeded(apiClient: APIClient = APIClient(baseURL: AppConfig.backendBaseURL)) async {
         guard !DemoData.isEnabled, let token, let session = try? KeychainTokenStore().read() else { return }
-        let signature = [token, muted.sorted().joined(separator: ","), String(session.suffix(16))].joined(separator: "|")
+        let language = AppLanguage.current
+        let signature = [token, muted.sorted().joined(separator: ","), language, String(session.suffix(16))].joined(separator: "|")
         guard signature != UserDefaults.standard.string(forKey: syncedKey) else { return }
         do {
-            try await apiClient.registerPushDevice(token: token, muted: muted.sorted(), sessionToken: session)
+            try await apiClient.registerPushDevice(token: token, muted: muted.sorted(), language: language, sessionToken: session)
             UserDefaults.standard.set(signature, forKey: syncedKey)
         } catch {
             // Offline: the next launch or backup tries again.

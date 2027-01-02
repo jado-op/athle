@@ -44,6 +44,7 @@ public enum LocalWipe {
         let twinDeletion = keepParentConsent
             ? TwinDeletionKept.forLogOut(account: account, waitingSince: CloudSync.twinDeletedAt, kept: TwinDeletionKept.load()) : nil
         PushSettings.forget(tokenStore: tokenStore)
+        DeviceSessions.endThisOne(tokenStore: tokenStore)
         let consent = keepParentConsent ? ParentConsentStore.snapshot() : [:]
         wipeData(context: context, tokenStore: tokenStore, defaults: .standard)
         ParentConsentStore.restore(consent)

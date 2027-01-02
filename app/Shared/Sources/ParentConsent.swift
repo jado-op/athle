@@ -52,6 +52,8 @@ public enum ParentConsent {
         default:
             let trimmed = path.hasSuffix("/") ? String(path.dropLast()) : path
             return trimmed.hasSuffix("/consent/requests") || trimmed == "consent/requests" || trimmed.hasSuffix("/reports")
+                // Ends sign-ins on lost or shared phones; it carries nothing about the athlete.
+                || trimmed.hasSuffix("/athlete/devices/sign-out-others") || trimmed == "athlete/devices/sign-out-others"
         }
     }
 
