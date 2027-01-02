@@ -86,6 +86,14 @@ final class ReviewPicturesUITests: XCTestCase {
             for (name, words) in told(look.name) {
                 launch(look, ["-tab", "academy", "-sheet", "tell", "-demo.tellText", words])
                 pages("\(look.name)-6-tell-\(name)", 2)
+                // The page it leads to, with what was said already picked.
+                guard ["gym", "days"].contains(name) else { continue }
+                let page = app.buttons["tell-lasting"].firstMatch
+                XCTAssertTrue(page.exists, "“\(words)” leads nowhere")
+                for _ in 0..<3 where page.exists && !page.isHittable { app.swipeDown(velocity: .slow) }
+                if page.exists { page.tap() }
+                Thread.sleep(forTimeInterval: 2)
+                pages("\(look.name)-6-tell-\(name)-page", 1)
             }
         }
         // iOS draws a switch's knob and a calendar's picked day in white: both must show in the dark too.
