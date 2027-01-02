@@ -545,7 +545,7 @@ don't say, so one question does: "School or sport?", answered with one tap. Skip
 - Found on the way: "I have finals tomorrow and a game on Saturday" put a game on tomorrow and lost Saturday. Both days now stay. "Prelims on
   Friday and finals on Saturday" are two competition days (Saturday was lost), and "we play the finals" no longer names "Finals" as the opponent.
 - Known limit: exams that run over a weekend mark only the first week.
-- Tests: 21 sentences in `TellSentenceTests`. Not seen on a phone yet, and English only.
+- Tests: 21 sentences in `TellSentenceTests`. Seen on the larger simulator (light, dark, very large text). English only.
 - A student's week, read wrong until now: "I only played 10 minutes today" shortened today's workout to 10 minutes; "open gym tonight" and "lifting
   with the team on Monday" were asked what they trained before they happened, and "I have leg day today" was saved as done; "PE" was a foot
   (Portuguese), "skiing" became "skipping", "SATs" were unknown. What Tell can't place is now asked "What does it change?" in the athlete's own words.
@@ -554,10 +554,10 @@ don't say, so one question does: "School or sport?", answered with one tap. Skip
   saved as a day without training. "I pulled an all-nighter" leads to the check-in like "I barely slept". Still open: tryouts are shown as a game.
 - The pages lasting changes open, looked at on both phones (light, dark, very large text; state `237bda7`). Two faults found: after "I joined a gym"
   the equipment page added the whole gym without showing that "Full gym" is picked, and the week page's introduction pushed the choice below the
-  screen with very large text. The picked answer now has its check, the introduction is one short sentence. New pictures still to be taken.
+  screen with very large text. The picked answer now has its check, the introduction is one short sentence. Both seen on the larger simulator (`60a9f22`).
 - "I already did my workout": the question "What did you train?" leads with "As planned" and what the plan had (for example "Legs · Core · 35 min").
   One tap answers what and how long; how hard it was is still asked, because only the athlete knows. Shown only while today's workout is still to come;
-  nothing is chosen beforehand. Test: `TellPageTests`. Not seen on a phone yet.
+  nothing is chosen beforehand. Test: `TellPageTests`. Seen on the larger simulator (light without a workout that day, dark and very large text with one); tapping it was not photographed.
 
 ## Finish is the end, not the answer after it (1 January 2027)
 
