@@ -591,8 +591,8 @@ enum HealthWorkoutInbox {
         map[session.clientId] = nil
         imported = map
         bump()
-        context.delete(session)
-        try? context.save()
+        // Its page may be open: that closes first (B089).
+        SessionRemoval.removeOnceClosed(session, context: context)
     }
 
     /// "Ask me later": asked again on an app open a few hours from now (still
@@ -615,8 +615,8 @@ enum HealthWorkoutInbox {
         map[session.clientId] = nil
         imported = map
         bump()
-        context.delete(session)
-        try? context.save()
+        // Its page may be open: that closes first (B089).
+        SessionRemoval.removeOnceClosed(session, context: context)
     }
 
     // MARK: For the planner

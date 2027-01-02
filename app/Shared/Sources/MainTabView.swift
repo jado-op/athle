@@ -310,6 +310,7 @@ public struct MainTabView: View {
                 takePushRoute()
                 StreakFreeze.protectTodayIfResting()
                 fileWatchCheckIn()
+                SessionRemoval.finishLeftovers(context: modelContext)
                 showWhatsNewIfPending()
                 Task {
                     await GoogleHealthSync.shared.refresh()
