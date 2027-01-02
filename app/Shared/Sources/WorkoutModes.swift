@@ -77,7 +77,8 @@ public enum PracticeSchedule {
         UserDefaults.day.set(all, forKey: dayKindsKey)
     }
 
-    private static let expectedKey = "schedule.practiceExpected"
+    // "week." names stay on the phone: the server has no use for it.
+    private static let expectedKey = "week.practiceExpected"
 
     /// How hard the athlete said the day's practice will be ("hard practice tomorrow", "just a walkthrough"). Expected, never
     /// reported: the evening still asks how it was.

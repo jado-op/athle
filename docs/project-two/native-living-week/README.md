@@ -663,7 +663,7 @@ The planner has always known hard and light practices: after a hard one the athl
 room. But it only learned that from a calendar title or in the evening, when it was too late to plan with. Tell read "hard practice tomorrow" as "practice tomorrow" and
 dropped the word that mattered; "walkthrough tomorrow" and "practice will be light today" weren't read at all.
 
-Now how hard a practice will be is saved for that day (`schedule.practiceExpected`) and the week is planned with it. Scrimmages, two practices in a day and fitness tests count as hard,
+Now how hard a practice will be is saved for that day (`week.practiceExpected`, on the phone only, never backed up) and the week is planned with it. Scrimmages, two practices in a day and fitness tests count as hard,
 walkthroughs, shootarounds and recovery practice as light: the same words that already counted in a calendar. No training rule changed. It stays an expectation: the evening still asks how it was,
 that answer wins, and it never counts as reported effort. Not read: "practice is optional", "practice starts an hour later", "only an hour today", "We scrimmage Central on Saturday".
 Tests: `testHowHardAPracticeWillBe`, `testAHardPracticeTakesRoomAndALightOneGivesIt` (the sentence Tell shows, checked against the planner), `testAPracticeSaidAheadIsExpectedNotReported`.
