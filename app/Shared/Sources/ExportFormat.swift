@@ -12,7 +12,11 @@ enum ExportFormat {
     static func grouped(_ values: [String: Any]) -> [String: Any] {
         var out: [String: [String: Any]] = [:]
         for (key, value) in values where !isInternal(key) {
-            guard let readable = readable(value) else { continue }
+            guard var readable = readable(value) else { continue }
+            // A private calendar link opens the calendar for anyone who has it, and this file is made to be passed on.
+            if key == "calendar.feeds", let feeds = readable as? [[String: Any]] {
+                readable = feeds.map { $0.filter { $0.key != "url" } }
+            }
             let parts = key.split(separator: ".", maxSplits: 1).map(String.init)
             let (group, name) = parts.count == 2 ? (parts[0], parts[1]) : ("app", key)
             out[group, default: [:]][name] = readable

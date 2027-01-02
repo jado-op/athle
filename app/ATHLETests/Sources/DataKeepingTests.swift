@@ -72,7 +72,7 @@ final class DataKeepingTests: XCTestCase {
         let session = Session(startedAt: .now.addingTimeInterval(-3600), endedAt: .now, minutes: 60, source: .watch, clientId: "leaving-1", athlete: athlete)
         context.insert(session)
         try context.save()
-        let told = expectation(forNotification: SessionRemoval.leaving, object: "leaving-1")
+        let told = expectation(forNotification: SessionRemoval.leaving, object: nil) { SessionRemoval.isLeaving($0, "leaving-1") }
         HealthWorkoutInbox.remove(session, context: context)
         await fulfillment(of: [told], timeout: 1)
         XCTAssertFalse(SessionRemoval.isGone(session), "a page may still draw it")

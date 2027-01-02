@@ -53,13 +53,23 @@ enum DataExport {
         let pain: [[String: Any]] = PainStore.all(defaults).map { ["day": $0.day, "areas": $0.areas.map(\.rawValue), "level": $0.level.rawValue] }
         // Practice, game results and ratings, reflections, push-ups, tests, goals, calendars, the twin's interview…
         let told = ExportFormat.grouped(defaults.dictionaryRepresentation().filter { CloudSync.isSettingKey($0.key) })
+        // Kept on this phone only, but told by the athlete all the same.
+        let workoutAnswers = json(HealthWorkoutInbox.answers) ?? [String: Any]()
+        let card = EmergencyCard.load()
+        let emergencyCard = card.isEmpty ? [String: Any]() : json(card) ?? [String: Any]()
         let birthDate = athlete.birthDate.formatted(.iso8601.year().month().day())
         return [
             "exportedAt": iso.string(from: now), "sport": athlete.activeSport?.sportSlug ?? "", "birthDate": birthDate,
             "firstName": athlete.displayName ?? "", "equipment": athlete.equipmentAvailable.sorted(),
             "sports": sports, "checkIns": checkIns, "sessions": sessions, "games": games, "skillPlans": skillPlans,
             "decisions": decisions, "painReports": pain, "told": told,
+            "workoutAnswers": workoutAnswers, "emergencyCard": emergencyCard,
+            "trackingDevices": defaults.stringArray(forKey: "setup.trackingDevices") ?? [String](),
         ]
+    }
+
+    private static func json(_ value: some Encodable) -> Any? {
+        (try? JSONEncoder().encode(value)).flatMap { try? JSONSerialization.jsonObject(with: $0) }
     }
 
     private static func compact(_ row: [String: Any?]) -> [String: Any] { row.compactMapValues { $0 } }

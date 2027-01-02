@@ -42,6 +42,15 @@ extension WatchSessionInbox {
                 PushUpStore.addWorkoutSet(id: set.clientId, slug: set.itemSlug, reps: set.reps, setIndex: set.setIndex, date: arrived.startedAt, defaults)
             }
         }
+        // The server's copy of a workout came first: it has no push-ups for the counter, the Watch's own message does.
+        let added = Set(fresh.map(\.clientId))
+        for arrived in all where athletes.contains(arrived.athleteId) && !added.contains(arrived.clientId) {
+            guard let here = athlete.sessions.first(where: { $0.clientId == arrived.clientId }) else { continue }
+            let kept = Set(here.sets.map(\.clientId))
+            for set in arrived.sets where kept.contains(set.clientId) {
+                PushUpStore.addWorkoutSet(id: set.clientId, slug: set.itemSlug, reps: set.reps, setIndex: set.setIndex, date: arrived.startedAt, defaults)
+            }
+        }
         do { try context.save() } catch { return false }
         // Saved (or not for this athlete): the inbox lets go only now.
         remove(all, defaults)

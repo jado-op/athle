@@ -77,6 +77,50 @@ final class RealSyncTests: XCTestCase {
         XCTAssertEqual(games, ["a", "b"])
     }
 
+    /// The upload arrived, its answer didn't, and another phone went on from it: this phone's untouched copy is no edit.
+    func testAnUntouchedCopyAfterALostAnswerNeverReplacesAnotherPhones() async {
+        game("a")
+        await sync()
+        game("b")
+        server.now += 60
+        server.answerLost = ["pushState"]
+        await sync()
+        server.answerLost = []
+        server.now += 60
+        server.states["competitions"] = .init(json: Data("[]".utf8), updatedAt: now)
+        server.now += 60
+        await sync()
+        XCTAssertEqual(games, [])
+        XCTAssertEqual(String(decoding: server.states["competitions"]!.json, as: UTF8.self), "[]")
+    }
+
+    /// The server keeps its own time when a phone's clock runs far ahead: a first upload without an answer is still known.
+    func testAFirstUploadWithAClockAheadIsKnownAgain() async {
+        game("a")
+        server.answerLost = ["pushState"]
+        await sync(now.addingTimeInterval(day))
+        server.answerLost = []
+        server.states["competitions"]?.updatedAt = now
+        game("b")
+        server.now += 60
+        await sync(now.addingTimeInterval(day))
+        XCTAssertEqual(games, ["a", "b"])
+    }
+
+    /// "Log out anyway" while a workout's deletion is still on its way: the deleted athlete is never read again.
+    func testALogOutDuringAWorkoutDeletionStopsTheSync() async {
+        game("a")
+        await sync()
+        CloudSync.discard(sessionClientId: "w1")
+        server.before = { [self] name in
+            if name == "deleteSession" { context.delete(athlete) }
+        }
+        server.calls = []
+        let reached = await sync()
+        XCTAssertFalse(reached)
+        XCTAssertFalse(server.calls.contains("fetchState"))
+    }
+
     /// iCloud Keychain hasn't brought the key yet, and only some private groups are in the backup.
     func testNoSecondKeyWhileTheBackupIsSealedWithTheFirst() async {
         UserDefaults.standard.set("x", forKey: "safety.pain")

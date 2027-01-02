@@ -84,9 +84,13 @@ public enum CloudSync {
         guard !DemoData.isEnabled, let token = try? tokenStore.read() else { return false }
         retireMealsBackupOnce()
         let workoutsDeleted = await sendSessionDeletes(apiClient: apiClient, tokenStore: tokenStore)
+        // Each request suspends: the athlete may have logged out meanwhile, and a deleted one must not be read.
+        guard !athlete.isDeleted, athlete.modelContext != nil else { return false }
         // Deletions first ("Delete twin" made offline), so they can't come back.
         for key in deletesWaiting(for: athlete) {
-            if (try? await apiClient.deleteState(key, sessionToken: token)) != nil {
+            let deleted = (try? await apiClient.deleteState(key, sessionToken: token)) != nil
+            guard !athlete.isDeleted, athlete.modelContext != nil else { return false }
+            if deleted {
                 pendingDeletes.removeAll { $0 == key }
             } else if key == "meals" {
                 // The retired meal log: best effort, tried again next time —
@@ -188,8 +192,15 @@ public enum CloudSync {
             let hash = digest(local)
             var known = meta[key]
             // Our last upload arrived, only its answer got lost: the server's copy is this phone's own.
-            if let sent = sending[key], let server, abs(server.updatedAt.timeIntervalSince(sent.updatedAt)) < 0.002 {
-                known = Meta(hash: sent.hash, updatedAt: server.updatedAt)
+            // Or another phone wrote after it: then only what was typed here since is an edit. Older than ours: it never arrived,
+            // and what was known before still counts.
+            if let sent = sending[key], let server {
+                let ahead = server.updatedAt.timeIntervalSince(sent.updatedAt)
+                if abs(ahead) < 0.002 {
+                    known = Meta(hash: sent.hash, updatedAt: server.updatedAt)
+                } else if ahead > 0 || known == nil {
+                    known = sent
+                }
             }
             var localStamp: Date? = known.map { $0.hash == hash ? $0.updatedAt : now }
             // Edited on top of the very copy the server has: newer, whatever this phone's clock says. Nobody else wrote since.
@@ -222,7 +233,10 @@ public enum CloudSync {
         var outgoing: [String: APIClient.SyncedDoc] = [:]
         for (key, doc) in toPush {
             if CloudSeal.isSealed(documentKey: key, onServer: remote[key]?.json) {
-                guard let sealKey = CloudSeal.key(createIfMissing: false), let sealed = CloudSeal.seal(doc.json, key: sealKey) else { continue }
+                guard let sealKey = CloudSeal.key(createIfMissing: false), let sealed = CloudSeal.seal(doc.json, key: sealKey) else {
+                    leftOut.insert(key)
+                    continue
+                }
                 outgoing[key] = .init(json: sealed, updatedAt: doc.updatedAt)
             } else {
                 outgoing[key] = doc
@@ -258,8 +272,11 @@ public enum CloudSync {
             }
             if winner.updatedAt.timeIntervalSince(sent.updatedAt) > 0.001 {
                 // A guest's copy that isn't merged yet: the next sync merges with the newer one.
-                if let guest, !guest.done.contains(key) { continue }
-                if waiting.contains(key), meta[key] == nil { continue }
+                let unmerged = guest.map { !$0.done.contains(key) } ?? false
+                if unmerged || (waiting.contains(key) && meta[key] == nil) {
+                    leftOut.insert(key)
+                    continue
+                }
                 // Another phone wrote a newer copy between our pull and push.
                 apply(key, winner.json, athlete: athlete, context: context, now: now)
                 meta[key] = Meta(hash: digest(export(key, athlete: athlete, now: now)), updatedAt: winner.updatedAt)

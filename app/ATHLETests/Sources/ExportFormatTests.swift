@@ -19,6 +19,14 @@ final class ExportFormatTests: XCTestCase {
         XCTAssertTrue(JSONSerialization.isValidJSONObject(out))
     }
 
+    func testAPrivateCalendarLinkStaysOut() throws {
+        let feeds = Data(#"[{"id":"f1","url":"https://calendar.example/secret.ics","name":"Team","role":"team"}]"#.utf8)
+        let out = ExportFormat.grouped(["calendar.feeds": feeds])
+        let feed = try XCTUnwrap(((out["calendar"] as? [String: Any])?["feeds"] as? [[String: Any]])?.first)
+        XCTAssertEqual(feed["name"] as? String, "Team")
+        XCTAssertNil(feed["url"])
+    }
+
     func testTheFileNameCarriesTheDay() {
         var calendar = Calendar(identifier: .gregorian)
         calendar.timeZone = TimeZone(identifier: "UTC")!
