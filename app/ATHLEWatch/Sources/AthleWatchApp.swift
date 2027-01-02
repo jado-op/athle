@@ -45,8 +45,13 @@ enum WatchSync {
 enum WatchPushUps {
     static let key = "watch.pushUpTaps"
 
-    static func taps(on day: String) -> Int {
-        (UserDefaults.standard.dictionary(forKey: key) as? [String: Int])?[day] ?? 0
+    static func taps(on day: String, _ payload: WatchTodayPayload?) -> Int {
+        PushUpStore.watchTotal(own: (UserDefaults.standard.dictionary(forKey: key) as? [String: Int])?[day], countedByPhone: counted(payload))
+    }
+
+    /// How many of this Watch's taps today the phone's count already has.
+    private static func counted(_ payload: WatchTodayPayload?) -> Int {
+        payload?.isForToday == true ? payload?.pushUpsFromWatch ?? 0 : 0
     }
 
     static func set(_ total: Int, on day: String) {
@@ -59,11 +64,8 @@ enum WatchPushUps {
 
     /// Today's push-ups: the phone's count plus the Watch taps it hasn't counted yet.
     static func shown(_ payload: WatchTodayPayload?, now: Date = .now) -> Int {
-        let day = PushUpStore.today(now)
-        let today = payload?.isForToday == true
-        let phone = today ? payload?.pushUpsToday ?? 0 : 0
-        let counted = today ? payload?.pushUpsFromWatch ?? 0 : 0
-        return max(0, phone + taps(on: day) - counted)
+        let phone = payload?.isForToday == true ? payload?.pushUpsToday ?? 0 : 0
+        return PushUpStore.watchShows(phone: phone, total: taps(on: PushUpStore.today(now), payload), countedByPhone: counted(payload))
     }
 }
 
@@ -232,7 +234,7 @@ struct WatchRootView: View {
                 let day = PushUpStore.today()
                 // B227: -10 works on the phone's count too (the total is a signed running difference); never below 0 shown.
                 guard WatchPushUps.shown(payload) + change >= 0 else { return }
-                let taps = WatchPushUps.taps(on: day) + change
+                let taps = WatchPushUps.taps(on: day, payload) + change
                 WatchPushUps.set(taps, on: day)
                 pushUps = WatchPushUps.shown(payload)
                 PhoneWatchBridge.shared.sendToPhone(day: day, pushUpsTotal: taps)

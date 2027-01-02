@@ -35,6 +35,41 @@ final class PushUpWatchTests: XCTestCase {
         XCTAssertEqual(PushUpStore.load(d).count(on: "2026-12-11"), 40)
     }
 
+    func testTakeBackOnTheWatchReachesWhatThePhoneCounted() {
+        let d = defaults()
+        let day = "2026-12-11"
+        var log = PushUpLog()
+        log.add(20, on: day)  // tapped on the phone
+        PushUpStore.save(log, d)
+        func watch(_ total: Int) -> Int {
+            PushUpStore.watchShows(phone: PushUpStore.load(d).count(on: day), total: total, countedByPhone: PushUpStore.watchTaps(on: day, d))
+        }
+        // -10 on the Watch: its running total goes below zero, and both show 10.
+        XCTAssertEqual(watch(-10), 10)
+        PushUpStore.applyWatch(total: -10, on: day, d)
+        XCTAssertEqual(PushUpStore.load(d).count(on: day), 10)
+        XCTAssertEqual(PushUpStore.watchTaps(on: day, d), -10)
+        XCTAssertEqual(watch(-10), 10)
+        // The same message again changes nothing; the next +10 counts.
+        PushUpStore.applyWatch(total: -10, on: day, d)
+        XCTAssertEqual(PushUpStore.load(d).count(on: day), 10)
+        PushUpStore.applyWatch(total: 0, on: day, d)
+        XCTAssertEqual(PushUpStore.load(d).count(on: day), 20)
+        XCTAssertEqual(watch(0), 20)
+    }
+
+    func testAWatchThatStartsOverGoesOnFromThePhonesCount() {
+        let d = defaults()
+        let day = "2026-12-11"
+        PushUpStore.applyWatch(total: 20, on: day, d)
+        // The Watch app was installed again: nothing of its own, the phone already has 20 from it.
+        let total = PushUpStore.watchTotal(own: nil, countedByPhone: PushUpStore.watchTaps(on: day, d))
+        XCTAssertEqual(PushUpStore.watchShows(phone: 20, total: total, countedByPhone: 20), 20)
+        PushUpStore.applyWatch(total: total + 10, on: day, d)
+        XCTAssertEqual(PushUpStore.load(d).count(on: day), 30)
+        XCTAssertEqual(PushUpStore.watchTotal(own: 0, countedByPhone: 20), 0, "its own count wins")
+    }
+
     func testDaysAreKeptApart() {
         let d = defaults()
         PushUpStore.applyWatch(total: 10, on: "2026-12-10", d)

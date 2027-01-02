@@ -134,18 +134,27 @@ public enum PushUpStore {
     }
 
     /// The Watch sends its running total for a day (taps and take-backs): the phone counts only the difference, so a
-    /// message that arrives twice or late never counts push-ups twice.
+    /// message that arrives twice or late never counts push-ups twice. The total goes below zero when a "-10" on the Watch
+    /// takes back what was counted on the phone (B227), and it is kept that way: the next "+10" is a difference to it.
     public static func applyWatch(total: Int, on day: String, _ defaults: UserDefaults = .standard) {
         var taps = defaults.dictionary(forKey: watchKey) as? [String: Int] ?? [:]
-        let delta = max(0, total) - (taps[day] ?? 0)
+        let delta = total - (taps[day] ?? 0)
         guard delta != 0 else { return }
         var log = load(defaults)
         if delta > 0 { log.add(delta, on: day) } else { log.remove(-delta, on: day) }
         save(log, defaults)
-        taps[day] = max(0, total)
+        taps[day] = total
         if taps.count > 40 { taps = Dictionary(uniqueKeysWithValues: taps.sorted { $0.key > $1.key }.prefix(30).map { ($0.key, $0.value) }) }
         defaults.set(taps, forKey: watchKey)
     }
+
+    /// The Watch's own running total for a day. `own`: what it has counted itself; nil when it starts over (the app was
+    /// installed again, or the athlete logged out and back in), and then it goes on from what the phone already counted from
+    /// it, never from 0: the phone would read the next "+10" as push-ups taken back.
+    public static func watchTotal(own: Int?, countedByPhone: Int) -> Int { own ?? countedByPhone }
+
+    /// Today's push-ups on the Watch: the phone's count plus the Watch taps it hasn't counted yet.
+    public static func watchShows(phone: Int, total: Int, countedByPhone: Int) -> Int { max(0, phone + total - countedByPhone) }
 
     /// A push-up set logged in a workout: into the counter, on the workout's day.
     public static func addWorkoutSet(id: String, slug: String, reps: Int?, setIndex: Int, date: Date,
