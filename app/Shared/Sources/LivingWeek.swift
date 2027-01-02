@@ -611,7 +611,7 @@ public struct LivingReading: Equatable, Sendable {
         out.asks = result.asks.filter {
             switch $0 {
             case .painPlace, .headHit: true
-            case .tiredPlace, .gameDay, .seasonDay, .lessToday: false
+            case .tiredPlace, .gameDay, .finals, .seasonDay, .lessToday: false
             }
         }
         let maybes = result.maybes.filter { if case .practice = $0 { true } else { false } }.count

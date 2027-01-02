@@ -247,8 +247,18 @@ enum TellModelReader {
             // The words leave the day open ("a game next week"): a model that names one has guessed it.
             case .gameDay(_, _, _, _, let among): !among.isEmpty || !seen.contains { if case .competition = $0 { true } else { false } }
             case .seasonDay: !seen.contains { if case .season = $0 { true } else { false } }
-            case .headHit: true
+            case .headHit, .finals: true
             case .lessToday: !seen.contains { switch $0 { case .time, .busy, .dayStatus, .headKnock, .fatigue, .focus: true; default: false } }
+            }
+        }
+        // School or sport is the athlete's to say: neither is taken from the model.
+        for case .finals(let days, _, _, _) in result.asks {
+            result.proposals.removeAll {
+                switch $0 {
+                case .competition(let date, _, _, _): days.contains { calendar.isDate($0, inSameDayAs: date) }
+                case .examWeek: true
+                default: false
+                }
             }
         }
         for case .gameDay(_, _, _, _, let among) in result.asks where !among.isEmpty {

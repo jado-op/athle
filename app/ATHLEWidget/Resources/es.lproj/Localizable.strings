@@ -670,6 +670,7 @@
 "A few sharp reps of your sport's skill to feel ready for tomorrow." = "Unas pocas repeticiones nítidas de la habilidad de tu deporte para sentirte listo para mañana.";
 "A few short routines have been tested on thousands of real athletes. They work — if you do them all season." = "Unas pocas rutinas cortas se han probado con miles de deportistas reales. Funcionan, si las haces toda la temporada.";
 "A few words at a time." = "Unas pocas palabras cada vez.";
+"A final in my sport" = "Una final de mi deporte";
 "A flexible hamstring can be stretched far by a partner. Mobility is being able to reach that range on your own, under control, in the movements your sport uses." = "Un isquio flexible se puede estirar mucho con ayuda de un compañero. La movilidad es poder llegar a ese rango por ti mismo, con control, en los movimientos que usa tu deporte.";
 "A floor that doesn't slip and enough height above you to land a jump." = "Un suelo que no resbale y altura suficiente sobre ti para aterrizar un salto.";
 "A full ingredient list with amounts" = "Una lista completa de ingredientes con cantidades";
@@ -2416,6 +2417,7 @@
 "Example: Tomorrow: Strength · 40 min" = "Ejemplo: Mañana: fuerza · 40 min";
 "Exams" = "Exámenes";
 "Exams are over" = "Exámenes terminados";
+"Exams at school" = "Exámenes en el instituto";
 "Exams next week" = "Exámenes la semana que viene";
 "Exams or a busy school week: two shorter gym sessions at most, and the twin won't compare that week's sleep with your usual." = "Exámenes o una semana de colegio muy ocupada: como mucho dos sesiones de gimnasio más cortas, y el Twin no comparará el sueño de esa semana con tu habitual.";
 "Exams or busy with school" = "Exámenes o muy ocupado con el colegio";
@@ -5774,6 +5776,7 @@
 "School ends" = "Salida del colegio";
 "School hours" = "Horario escolar";
 "School or league website" = "Web del colegio o de la liga";
+"School or sport?" = "¿Del instituto o del deporte?";
 "School stress and recovery" = "Estrés escolar y recuperación";
 "School stress and short sleep add to the same fatigue as training." = "El estrés escolar y el sueño corto se suman a la misma fatiga que el entrenamiento.";
 "School stress and training stress add up." = "El estrés escolar y el del entrenamiento se suman.";

@@ -73,6 +73,8 @@ public enum TellParser {
         /// "We have a game": which day? The time and opponent already said are kept.
         /// `among`: the days the words leave open ("a game next week"), empty when they named no time at all.
         case gameDay(kind: CompetitionWord, note: String?, hour: Int?, minute: Int?, among: [Date] = [])
+        /// "I have finals on Friday": exams at school or a final in their sport? One makes the week lighter, the other is a game.
+        case finals(days: [Date], kind: CompetitionWord, hour: Int?, minute: Int?)
         /// "Season is over", "pre-season starts soon": when?
         case seasonDay(String)
         /// A headache, or "I don't know if I have a concussion": was there a hit to the head?
@@ -589,7 +591,12 @@ public enum TellParser {
                                                 rating: playedRating(words, sentence)))
                 understood = true
             }
-            if let kind = competition, let range, case let open = openDays(range, kind: kind, sentence, words), open.count > 1 {
+            let finals = competition == nil || !TellGuard.mayBeSchoolFinals(sentence) ? []
+                : range.map { range in (0..<range.days).compactMap { calendar.date(byAdding: .day, value: $0, to: range.from) } } ?? ahead
+            if let kind = competition, !finals.isEmpty, (time?.0 ?? 0) < 17, !finals.contains(where: calendar.isDateInWeekend) {
+                // No school has its finals on a weekend or in the evening.
+                ask(.finals(days: finals, kind: kind, hour: time?.0, minute: time?.1))
+            } else if let kind = competition, let range, case let open = openDays(range, kind: kind, sentence, words), open.count > 1 {
                 // "A game next week", "this weekend": one game, and the words don't say on which day.
                 ask(.gameDay(kind: kind, note: opponent(sentence), hour: time?.0, minute: time?.1, among: open))
             } else if let kind = competition, let range, range.days > 1, range.days <= 4 {
@@ -2062,7 +2069,7 @@ public enum TellParser {
     static let competitionWords = ["tournament", "tourney", "turnier", "cup", "championship", "championships", "meisterschaft", "meisterschaften",
         "invitational", "regionals", "sectionals", "districts", "state finals", "state meet", "state championship", "nationals", "conference",
         "jamboree", "showcase", "combine", "pokal", "race", "regatta", "rennen", "wettkampf", "competition", "contest", "wettbewerb", "horse show",
-        "time trial", "heats", "qualifier", "qualifiers", "marathon", "half marathon", "triathlon", "game", "match", "bout", "final", "finals",
+        "time trial", "heats", "prelims", "preliminaries", "qualifier", "qualifiers", "marathon", "half marathon", "triathlon", "game", "match", "bout", "final", "finals",
         "playoff", "playoffs", "semifinal", "semifinals", "semis", "quarterfinal", "quarterfinals", "derby", "double header", "doubleheader", "double-header", "doppelspieltag", "spiel", "finale", "halbfinale",
         "viertelfinale", "tryout", "tryouts", "probetraining", "friendly", "home game", "away game", "league game", "testspiel",
         "freundschaftsspiel", "ligaspiel", "punktspiel", "pokalspiel", "heimspiel", "auswärtsspiel", "dual meet", "duals", "recital"]
@@ -2206,7 +2213,7 @@ public enum TellParser {
         // "meet with my coach", "meet up": not a competition.
         let socialMeet = sentence.contains("meet with") || sentence.contains("meet up") || sentence.contains("meet my") || sentence.contains("to meet")
         if containsAny(words, sentence, list("meet", ["race", "regatta", "rennen", "wettkampf", "competition", "lauf", "contest", "wettbewerb", "horse show",
-                                         "time trial", "heats", "qualifier", "qualifiers", "marathon", "half marathon", "triathlon", "state meet",
+                                         "time trial", "heats", "prelims", "preliminaries", "qualifier", "qualifiers", "marathon", "half marathon", "triathlon", "state meet",
                                          "dual meet", "duals", "recital", "combine"]))
             || (!socialMeet && containsAny(words, sentence, ["meet"])) { return .meet }
         // "Finals" at school are exams, not a final.
@@ -2290,7 +2297,8 @@ public enum TellParser {
         }
         // "We play Central on Saturday", "playing the Hawks tomorrow" (a sport's name is no opponent).
         if let match = sentence.range(of: #"\b(we play|we're playing|we are playing|^play|^playing) (the )?"#, options: .regularExpression) {
-            let sports = ["soccer", "football", "basketball", "volleyball", "tennis", "hockey", "baseball", "softball", "rugby", "lacrosse", "golf", "handball", "a", "our", "again", "twice", "two", "it", "them"]
+            let sports = ["soccer", "football", "basketball", "volleyball", "tennis", "hockey", "baseball", "softball", "rugby", "lacrosse", "golf", "handball", "a", "our", "again", "twice", "two", "it", "them",
+                          "final", "finals", "semis", "semifinal", "semifinals", "playoffs", "prelims", "quarterfinals"]
             let rest = String(sentence[match.upperBound...])
             if let first = tokens(rest).first, !sports.contains(first), !first.isEmpty, !weekdays.contains(where: { $0.names.contains(first) }) { return opponent("vs " + rest) }
         }

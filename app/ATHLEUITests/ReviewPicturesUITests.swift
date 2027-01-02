@@ -314,7 +314,7 @@ final class ReviewPicturesUITests: XCTestCase {
                   ("trained", "I already trained today."), ("maybe", "Practice might be cancelled today."), ("forget", "Forget the last change."),
                   ("talk", "I have no motivation to live"), ("less", "I don’t feel like training"),
                   ("nerves", "I’m so nervous"), ("nervesGame", "I’m nervous about tomorrow’s game"), ("hard", "I got benched today"),
-                  ("gameWeek", "I have a game next week"), ("gym", "I joined a gym"), ("days", "I want to train 3 days a week"), ("burpees", "I hate burpees")]
+                  ("gameWeek", "I have a game next week"), ("finals", "I have finals on Friday"), ("gym", "I joined a gym"), ("days", "I want to train 3 days a week"), ("burpees", "I hate burpees")]
         }
     }
 

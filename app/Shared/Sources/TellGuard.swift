@@ -736,6 +736,13 @@ public enum TellGuard {
             || matches(sentence, #"\b(have|got|taking|my|with) (\w+ )?finals\b"#) && !matches(sentence, #"\b(today|tonight|tomorrow|this weekend|at \d)\b|\b"# + weekday + #"\b"#)
     }
 
+    /// "I have finals on Friday", "a final tomorrow": school or sport, the words don't say. Anything that names the sport ("the
+    /// finals", "swim finals", "we", an opponent) is a game.
+    static func mayBeSchoolFinals(_ sentence: String) -> Bool {
+        matches(sentence, #"(?:(?:^|\band )finals|\b(?:have|got|my|a) finals?)(?=$| (?:on|is|are|today|tomorrow|at|and|this|next|from|"# + weekday + #")\b)"#)
+            && !matches(sentence, #"\b(we|us|our|team|play|playing|game|match|meet|heats?|prelims?|race|swim|bracket|opponent|against|vs|coach|cup|league|tournament|playoffs?|semis?|semifinals?|championships?|tonight|evening)\b"#)
+    }
+
     /// "Exams are over", "I'm done with finals", "Prüfungen sind geschafft": school is lighter from now on. Never "until exams are over".
     static func examsAreOver(_ sentence: String) -> Bool {
         guard !matches(sentence, #"\b(until|till|til|when|once|if|after|before|almost|nearly|soon|not|aren't|will|tomorrow|next|bis|wenn|sobald|nach|fast|bald|nicht|noch|morgen|nächste\w*|the finals)\b|\b"# + weekday + #"\b"#) else { return false }
@@ -932,7 +939,7 @@ public enum TellGuard {
             // "Dry land was brutal and I have 20 minutes left": what somebody has left is always its own thing.
             // "Game tomorrow, no legs today", "20 minutes and no legs": what the workout should train is its own thing.
             let wish = wishes && (focusWish(left) != nil || focusWish(right) != nil)
-            guard namesOwnThing(left) && namesOwnThing(right) || twoWorkouts(left, right) || saysTimeLeft(right) || wish || trainedInstead(left, right), !isOneLength(left, rest), !sharesTheDay(left, right),
+            guard namesOwnThing(left) && namesOwnThing(right) || finalsApart(left, right) || twoWorkouts(left, right) || saysTimeLeft(right) || wish || trainedInstead(left, right), !isOneLength(left, rest), !sharesTheDay(left, right),
                   !(TellParser.mentionsNoGym(left) && saysADay(left) && !saysADay(right) && matches(right, #"\b(on holiday|on vacation|vacation|away|travell?ing|traveling|urlaub|verreist|unterwegs)\b"#)) else { continue }
             joins.append(text.substring(with: match.range))
             parts.append(left)
@@ -949,6 +956,8 @@ public enum TellGuard {
             let before = out[index - 1]
             // "Did upper body on Sunday and legs on Monday": the second is a workout too.
             if twoWorkouts(before, out[index]), !matches(out[index], #"\b(did|trained|hit|gemacht|trainiert)\b"#) { out[index] = "did " + out[index] }
+            // "Prelims Thursday and finals Friday": the finals of that competition, never school's.
+            if matches(out[index], #"^finals?\b"#), matches(before, #"\b(prelims?|preliminaries|heats|semis|semifinals?|quarterfinals?|meet|race|tournament)\b"#) { out[index] = "the " + out[index] }
             // "Exams next week, then a tournament on Saturday": the Saturday of that week.
             if matches(joins[index - 1], #"\b(then|dann|danach|after that)\b"#), let week = before.range(of: #"\b(next week|nächste woche|nächsten woche|kommende woche)\b"#, options: .regularExpression), matches(out[index], "\\b" + weekday + "\\b") { out[index] = before[week] + " " + out[index] }
             // "Good game yesterday, we won 2-0": won yesterday.
@@ -969,6 +978,13 @@ public enum TellGuard {
 
     static func saysADay(_ text: String) -> Bool {
         matches(text, #"\b(\#(weekday)s?|sat|sun|mon|tue|wed|thu|fri|today|tonight|tomorrow|yesterday|weekend|week|heute|morgen|übermorgen|gestern|vorgestern|wochenende|woche|january|february|march|april|june|july|august|september|october|november|december|jan|feb|aug|sep|oct|nov|dec|januar|februar|märz|mai|juni|juli|oktober|dezember)\b|\b\d{1,2}[./]\d{1,2}\b|\bin \d+ (days?|weeks?|tagen|wochen)\b"#)
+    }
+
+    /// "Finals tomorrow and a game on Saturday", "prelims on Friday and finals on Saturday": each on its own day.
+    private static func finalsApart(_ left: String, _ right: String) -> Bool {
+        let round = #"\b(finals?|midterms?|prelims?|preliminaries|heats|semis|semifinals?|quarterfinals?)\b"#
+        guard saysADay(left), saysADay(right), matches(left, round) || matches(right, round) else { return false }
+        return (matches(left, round) || namesOwnThing(left)) && (matches(right, round) || namesOwnThing(right))
     }
 
     private static func twoWorkouts(_ left: String, _ right: String) -> Bool {

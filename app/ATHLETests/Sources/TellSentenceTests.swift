@@ -632,6 +632,28 @@ final class TellSentenceTests: XCTestCase {
             ("I have finals and my knee hurts", "pain knee some | exams 12-16"),
             ("Ich habe diese Woche viel Schulstress", "exams 12-16"),
             ("The finals are on Saturday", "game 12-19"),
+            // Nobody can tell from the words: one question.
+            ("I have my finals on Friday", "ask school or sport 12-18"),
+            ("I have a final on Friday at 9", "ask school or sport 12-18 9h"),
+            ("finals tomorrow", "ask school or sport 12-17"),
+            ("I've got finals tomorrow and Friday", "ask school or sport 12-17 12-18"),
+            ("I have finals on Friday and my knee hurts", "pain knee some | ask school or sport 12-18"),
+            ("I have my math final on Friday", "exams 12-18"),
+            ("The finals are on Friday", "game 12-18"),
+            ("We have finals on Friday", "game 12-18"),
+            ("I have swim finals on Friday", "game 12-18"),
+            ("I have the state finals on Friday", "tournament 12-18"),
+            ("I have a final against Central on Friday", "game 12-18 vs. Central"),
+            ("I have finals on Saturday", "game 12-19"),
+            ("My final game is on Friday", "game 12-18"),
+            ("Finale am Freitag", "game 12-18"),
+            ("We play the finals on Friday", "game 12-18"),
+            ("I have finals tomorrow and a game on Saturday", "game 12-19 | ask school or sport 12-17"),
+            ("I have a game on Saturday and finals on Friday", "game 12-19 | ask school or sport 12-18"),
+            ("I have midterms tomorrow and a game on Saturday", "exams 12-17 | game 12-19"),
+            ("We have prelims on Friday and finals on Saturday", "meet 12-18 | game 12-19"),
+            ("prelims are Thursday and finals are Friday", "meet 12-17 | game 12-18"),
+            ("race prelims and finals on Saturday", "meet 12-19"),
             ("We have finals on Saturday against Central", "game 12-19 vs. Central"),
             ("I have swim finals tonight", "game 12-16"),
             ("We're in the finals next week", "not used"),
@@ -661,9 +683,9 @@ final class TellSentenceTests: XCTestCase {
             ("Exams next week", "exams 12-21"),
             ("I failed my exams", "not used"),
             ("Training fertig, Klausuren nächste Woche", "exams 12-21"),
-            ("I have finals on Friday", "game 12-18"),
-            ("My finals are on Friday", "game 12-18"),
-            ("I have finals tomorrow", "game 12-17"),
+            ("I have finals on Friday", "ask school or sport 12-18"),
+            ("My finals are on Friday", "ask school or sport 12-18"),
+            ("I have finals tomorrow", "ask school or sport 12-17"),
         ])
     }
 
@@ -795,6 +817,7 @@ final class TellSentenceTests: XCTestCase {
             case .gameDay(let kind, let note, let hour, _, let among): return "ask which day \(kind.rawValue)" + (note.map { " " + $0 } ?? "") + (hour.map { " \($0)h" } ?? "") + (among.isEmpty ? "" : " of \(d(among[0])) x\(among.count)")
             case .seasonDay(let part): return "ask when season \(part)"
             case .headHit: return "ask head hit"
+            case .finals(let days, _, let hour, _): return "ask school or sport " + days.map { d($0) }.joined(separator: " ") + (hour.map { " \($0)h" } ?? "")
             case .lessToday(let day): return "ask what would help \(d(day))"
             }
         }

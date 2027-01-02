@@ -6,6 +6,7 @@ enum TellQuestion: Hashable, Identifiable {
     case practice(day: Date)
     case tired(day: Date)
     case game(kind: TellParser.CompetitionWord, note: String?, hour: Int?, minute: Int?, among: [Date] = [])
+    case finals(days: [Date], kind: TellParser.CompetitionWord, hour: Int?, minute: Int?)
     case gameMoved(kind: TellParser.CompetitionWord, from: Date?)
     case minutes(day: Date)
     case less(day: Date, choices: [TellPage.Less])
@@ -25,6 +26,7 @@ enum TellQuestion: Hashable, Identifiable {
         case .painPlace(let level): self = .pain(level: level == "some" ? nil : level)
         case .tiredPlace(let day, _): self = .tired(day: day)
         case .gameDay(let kind, let note, let hour, let minute, let among): self = .game(kind: kind, note: note, hour: hour, minute: minute, among: among)
+        case .finals(let days, let kind, let hour, let minute): self = .finals(days: days, kind: kind, hour: hour, minute: minute)
         case .seasonDay(let part): self = .season(part)
         case .headHit: self = .headHit
         case .lessToday(let day): self = .less(day: day, choices: TellPage.lessChoices(planned: nil))
@@ -84,6 +86,7 @@ struct TellQuestionView: View {
             case .practice(let day): practice(day)
             case .tired(let day): tired(day)
             case .game: game
+            case .finals(let days, let kind, let hour, let minute): finals(days, kind, hour, minute)
             case .gameMoved: QuestionTitle("Which day is it now?"); whenPicker
             case .minutes(let day):
                 QuestionTitle("How long can you train?", hint: words.When(day))
@@ -125,8 +128,9 @@ struct TellQuestionView: View {
     }
 
     private var isLess: Bool { if case .less = question { true } else { false } }
+    private var isFinals: Bool { if case .finals = question { true } else { false } }
     private var isMinutes: Bool { if case .minutes = question { true } else { false } }
-    private var answersInOneTap: Bool { question == .headHit || isLess }
+    private var answersInOneTap: Bool { question == .headHit || isLess || isFinals }
 
     private func startWithWhatWasSaid() {
         switch question {
@@ -243,6 +247,18 @@ struct TellQuestionView: View {
         }
     }
 
+    @ViewBuilder private func finals(_ days: [Date], _ kind: TellParser.CompetitionWord, _ hour: Int?, _ minute: Int?) -> some View {
+        QuestionTitle("School or sport?", hint: days.first.map(words.When))
+        VStack(spacing: Space.xs) {
+            Button { onAnswer(TellAnswer(proposals: days.prefix(1).map { .examWeek($0) })) } label: { Text("Exams at school").frame(maxWidth: .infinity) }
+                .buttonStyle(.secondary)
+            Button {
+                onAnswer(TellAnswer(proposals: days.map { TellPage.game(day: $0, kind: kind, note: nil, hour: hour, minute: minute) }))
+            } label: { Text("A final in my sport").frame(maxWidth: .infinity) }
+                .buttonStyle(.secondary)
+        }
+    }
+
     @ViewBuilder private var sick: some View {
         QuestionTitle("How long?", hint: "I'm sick")
         chips([(1, "Just today"), (3, "3 days"), (7, "A week")], selection: $length)
@@ -333,7 +349,7 @@ struct TellQuestionView: View {
         case .pain: head || chest || (!areas.isEmpty && painLevel != nil)
         case .sick: length != nil
         case .exams: week != nil
-        case .season, .headHit, .less: true
+        case .season, .headHit, .less, .finals: true
         }
     }
 
@@ -368,7 +384,7 @@ struct TellQuestionView: View {
         case .sick: answer.proposals = [.dayStatus("sick", from: today, days: length ?? 1)]
         case .exams: answer.proposals = [.examWeek(calendar.date(byAdding: .day, value: 7 * (week ?? 0), to: today) ?? today)]
         case .season(let part): answer.proposals = [.season(part, from: calendar.startOfDay(for: picked))]
-        case .headHit, .less: break
+        case .headHit, .less, .finals: break
         }
         onAnswer(answer)
     }

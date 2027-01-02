@@ -535,6 +535,18 @@ The athlete sees it there and saves it there; the words alone change nothing. An
 - Found on the way: "Change my workout to 20 minutes" was saved as a finished workout. It is now today's time.
 - Tests: 24 sentences in `TellSentenceTests`, `TellPageTests.testALastingChangeIsSentToItsPage`. Not seen on a phone yet.
 
+### "I have finals on Friday": school or sport? (2 January 2027)
+
+Tell ATHLE booked a game for that sentence. For a student it usually means exams, which make the week lighter; a game does something else. The words
+don't say, so one question does: "School or sport?", answered with one tap. Skip changes nothing.
+
+- Asked only when it is open. "My math final", "finals next week" are exams; "the finals", "swim finals", "we have finals", an opponent, a
+  weekend or an evening are a competition.
+- Found on the way: "I have finals tomorrow and a game on Saturday" put a game on tomorrow and lost Saturday. Both days now stay. "Prelims on
+  Friday and finals on Saturday" are two competition days (Saturday was lost), and "we play the finals" no longer names "Finals" as the opponent.
+- Known limit: exams that run over a weekend mark only the first week.
+- Tests: 21 sentences in `TellSentenceTests`. Not seen on a phone yet, and English only.
+
 ## Finish is the end, not the answer after it (1 January 2027)
 
 After Finish comes "How hard was the workout?". Until now the workout was only saved with the answer (or Skip). Whoever put the phone into the
