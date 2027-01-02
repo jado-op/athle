@@ -27,6 +27,13 @@ enum WatchClear {
         return [stampKey: stamp, keepsUnsentKey: defaults.bool(forKey: savedKeepsKey)]
     }
 
+    /// A Watch with the app may still have to upload with this phone's sign-in. Not known yet counts as yes.
+    static var mayNeedSignIn: Bool {
+        guard WCSession.isSupported() else { return false }
+        let session = WCSession.default
+        return session.activationState != .activated || (session.isPaired && session.isWatchAppInstalled)
+    }
+
     /// Called once the phone is empty. `keepsUnsent`: after a log out the Watch first uploads workouts the server
     /// doesn't have; after Delete account there is nothing left to keep.
     static func announce(keepsUnsent: Bool, now: Date = .now) {

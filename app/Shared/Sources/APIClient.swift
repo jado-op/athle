@@ -145,6 +145,8 @@ public struct APIClient: Sendable {
         // The phone's region (a setting, not a location; never stored): the server checks the
         // parent's yes for under-16s in the EU/EEA/CH itself.
         if let region = Locale.current.region?.identifier { body["region"] = region }
+        // For the list of signed-in devices: "iPhone" or "iPad", never the name its owner gave it.
+        body["device"] = DeviceSessions.deviceWord
         // A guest signing in keeps their id when the account is new.
         if let athleteId { body["athleteId"] = athleteId }
         if let rawNonce { body["rawNonce"] = rawNonce }
