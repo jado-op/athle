@@ -85,7 +85,8 @@ The last line is the price. Showing the devices list in the app should therefore
 
 The kind of day now travels with the sealed private notes, in the `safety` document (Jacob, 2 January 2027).
 
-- The first backup after the update replaces the earlier copy in the general settings. A head-injury pause in an older copy is always taken over, never cleared.
+- The first backup after the update replaces the earlier copy in the general settings, but only once the sealed one can take its place: a phone still waiting for the iCloud Keychain key leaves it alone, and its general settings wait too.
+- A head-injury pause in any earlier copy is always taken over, never cleared. A copy from a build that leaves the day status out is no word about it.
 - **Order:** this app build first, then the sentence in the privacy policy (`task/day-status-policy`).
 - **Two iPhones, one not updated:** the old one no longer finds the day status in the backup and forgets it, **a head-injury pause too**. The updated phone
   keeps it. Update both, and say so in the release notes.

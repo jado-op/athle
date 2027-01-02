@@ -813,4 +813,140 @@ final class RealSyncTests: XCTestCase {
         await sync()
         XCTAssertEqual(learnedHere, ["mine"])
     }
+
+    // MARK: Found by the second reading
+
+
+    private func open(_ key: String) -> [String: Any] {
+        guard let d = server.states[key]?.json else { return [:] }
+        let plain = CloudSeal.isEnvelope(d) ? CloudSeal.open(d, key: CloudSeal.key()!)! : d
+        return (try? JSONSerialization.jsonObject(with: plain)) as? [String: Any] ?? [:]
+    }
+    private func sport(_ slug: String) { context.insert(AthleteSport(id: "p-" + slug, sportSlug: slug, positionSlug: nil, formatSlug: nil, seasonStart: now, seasonEnd: now, isPrimary: true, athlete: athlete)) }
+    private let account = Data(#"[{"formatSlug":null,"id":"a-soccer","isPrimary":true,"positionSlug":null,"seasonEnd":1798761600,"seasonStart":1788220800,"sportSlug":"soccer"}]"#.utf8)
+
+    func testANewPhoneDoesNotSendBackWhatItTook() async {
+        server.states["sports"] = .init(json: account, updatedAt: now.addingTimeInterval(-500))
+        let before = server.states["sports"]!.updatedAt
+        await sync()
+        XCTAssertEqual(server.states["sports"]!.updatedAt, before, "pushed back")
+    }
+    func testSetUpAgainOnANewPhoneTakesTheAccountsSports() async {
+        server.states["sports"] = .init(json: account, updatedAt: now.addingTimeInterval(-500))
+        sport("golf")
+        await sync()
+        XCTAssertEqual(athlete.sports.map(\.id), ["a-soccer"])
+    }
+    func testAnEarlierBuildsCopyNeverEndsAPause() async {
+        setDay("concussion")
+        await sync()
+        // What an earlier build keeps of it: every safety. key, nothing of dayStatus.
+        var old = open("settings.safety").filter { !$0.key.hasPrefix("dayStatus") }
+        old["safety.note"] = ["string": "morning"]
+        server.now += 60
+        let d = try! JSONSerialization.data(withJSONObject: old)
+        server.states["settings.safety"] = .init(json: CloudSeal.seal(d, key: CloudSeal.key()!)!, updatedAt: now)
+        // Something else written here in between: joined with that copy, and still nobody said the pause is over.
+        UserDefaults.standard.set("evening", forKey: "safety.other")
+        server.now += 60
+        await sync()
+        XCTAssertEqual(dayStatus, "concussion")
+        server.now += 60
+        await sync()
+        XCTAssertNotNil(open("settings.safety")["dayStatus.v1"], "and the next phone finds it")
+        XCTAssertNotNil(open("settings.safety")["safety.note"])
+    }
+    func testAJoinWhoseUploadFailedIsNotLost() async {
+        server.states["competitions"] = .init(json: Data("[]".utf8), updatedAt: now.addingTimeInterval(-500))
+        game("mine")
+        server.before = { if $0 == "pushState" { throw APIClient.APIError.transport(underlying: URLError(.timedOut)) } }
+        await sync()
+        XCTAssertEqual(games, ["mine"])
+        server.before = { _ in }
+        server.now += 60
+        await sync()
+        XCTAssertEqual(games, ["mine"])
+    }
+    private func resetDuringFetch(deleteFails: Bool) async {
+        learn("old")
+        await sync()
+        server.now += 60
+        var tapped = false
+        server.before = { [self] name in
+            if name == "deleteState", deleteFails { throw APIClient.APIError.transport(underlying: URLError(.timedOut)) }
+        }
+        // The server has answered; the reset is tapped before the phone reads the answer.
+        server.afterFetch = { [self] in if !tapped { tapped = true; await resetCampus() } }
+        await sync()
+        server.before = { _ in }
+        server.afterFetch = {}
+        for _ in 0..<2 { server.now += 60; await sync() }
+        XCTAssertEqual(learnedHere, [])
+        XCTAssertNil(open("settings.campus")["campus.learned"])
+    }
+    func testAResetDuringTheAnswerHoldsWithoutConnection() async { server.resets = [CloudSync.campusKey: 0, CloudSync.twinKey: 0]; await resetDuringFetch(deleteFails: true) }
+    func testAResetDuringTheAnswerHoldsOnTodaysServer() async { await resetDuringFetch(deleteFails: false) }
+    func testAResetDuringTheAnswerHolds() async { server.resets = [CloudSync.campusKey: 0, CloudSync.twinKey: 0]; await resetDuringFetch(deleteFails: false) }
+    func testThePauseIsInABackupAtEveryMoment() async {
+        server.states["settings.app"] = .init(json: olderApp("concussion", "kg"), updatedAt: now.addingTimeInterval(-60))
+        await sync()
+        XCTAssertTrue(open("settings.safety")["dayStatus.v1"] != nil || open("settings.app")["dayStatus.v1"] != nil, "in no backup")
+    }
+    func testAnEarlierBuildsPauseCountsUnderAnEditHere() async {
+        UserDefaults.standard.set("kg", forKey: "weightUnit")
+        let old = Data(#"{"weightUnit":{"string":"kg"}}"#.utf8)
+        UserDefaults.standard.set(try? JSONEncoder().encode(["settings.app": CloudSync.Meta(hash: CloudSync.digest(old), updatedAt: now)]), forKey: "cloud.meta")
+        server.states["settings.app"] = .init(json: olderApp("concussion", "kg"), updatedAt: now.addingTimeInterval(30))
+        UserDefaults.standard.set("lb", forKey: "weightUnit")
+        server.now += 60
+        await sync(); server.now += 60; await sync()
+        XCTAssertEqual(dayStatus, "concussion")
+    }
+    func testWithoutTheKeyTheEarlierCopyStays() async {
+        CloudSeal.keychain = SymmetricKey(size: .bits256)
+        server.states["settings.mindset"] = .init(json: CloudSeal.seal(Data("{}".utf8), key: CloudSeal.key()!)!, updatedAt: now.addingTimeInterval(-60))
+        server.states["settings.app"] = .init(json: olderApp("concussion", "kg"), updatedAt: now.addingTimeInterval(-60))
+        CloudSeal.keychain = nil
+        await sync(); server.now += 60; await sync()
+        XCTAssertTrue(readable("dayStatus") || server.states["settings.safety"] != nil, "in no backup")
+    }
+    func testAPhoneUpdatedLaterLearnsOfThePause() async {
+        // The old build took the safety document (marker kept, status ignored), then the app is updated.
+        setDay("concussion"); await sync()
+        for name in ["dayStatus.v1", "dayStatus.here", "cloud.dayStatusCompared"] { UserDefaults.standard.removeObject(forKey: name) }
+        var meta = try! JSONDecoder().decode([String: CloudSync.Meta].self, from: UserDefaults.standard.data(forKey: "cloud.meta")!)
+        meta["settings.safety"]!.hash = CloudSync.digest(CloudSync.export("settings.safety", athlete: athlete, now: now))
+        UserDefaults.standard.set(try? JSONEncoder().encode(meta), forKey: "cloud.meta")
+        for _ in 0..<2 { server.now += 60; await sync() }
+        XCTAssertEqual(dayStatus, "concussion")
+    }
+
+    func testNotesWrittenWithoutTheKeySurviveAFailedUpload() async {
+        let key = SymmetricKey(size: .bits256)
+        server.states["settings.safety"] = .init(json: CloudSeal.seal(Data(#"{"safety.note":{"string":"old"}}"#.utf8), key: key)!, updatedAt: now.addingTimeInterval(-500))
+        UserDefaults.standard.set("pain", forKey: "safety.mine")
+        await sync()
+        CloudSeal.keychain = key
+        server.before = { if $0 == "pushState" { throw APIClient.APIError.transport(underlying: URLError(.timedOut)) } }
+        server.now += 60; await sync()
+        server.before = { _ in }
+        server.now += 60; await sync()
+        XCTAssertEqual(UserDefaults.standard.string(forKey: "safety.mine"), "pain")
+    }
+    /// Updated with a "normal" day from before: the pause in the sealed copy counts, and it stays there.
+    func testAPhoneUpdatedWithItsOwnNormalDayTakesThePause() async {
+        setDay("concussion"); await sync()
+        setDay("normal")
+        UserDefaults.standard.removeObject(forKey: "dayStatus.here")
+        UserDefaults.standard.removeObject(forKey: "cloud.dayStatusCompared")
+        for _ in 0..<2 { server.now += 60; await sync() }
+        XCTAssertEqual(dayStatus, "concussion")
+        newPhone()
+        await sync()
+        XCTAssertEqual(dayStatus, "concussion")
+        // Ended here by the athlete: that counts from now on.
+        setDay("normal")
+        for _ in 0..<2 { server.now += 60; await sync() }
+        XCTAssertEqual(dayStatus, "normal")
+    }
 }

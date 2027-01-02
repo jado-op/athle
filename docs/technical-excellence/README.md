@@ -18,10 +18,14 @@ The rest of this page describes phase 1. Since then, on branches, nothing live:
 | Parent page against the mail, deletion coverage, bugs 1 and 2 prepared | tables, tests, sentences to approve | `task/parent-and-safety-check` |
 | What ATHLE Intelligence needs underneath | [INTELLIGENCE-FOUNDATION.md](INTELLIGENCE-FOUNDATION.md) | recommendations only |
 
+**Second reading (2 January 2027):** an independent reading reproduced six faults in this work with the app's own sync code, one of them critical (a phone
+that isn't updated could end a head-injury pause on an updated one). All are corrected and have a test in `tools/data-lifecycle/swift/RealSyncTests.swift`.
+
 **Order of release:** server with reset numbers, then the app build, then the policy sentence. Each step is Jacob's decision.
 
 **Still open:** two phones that upload in the same seconds can still lose an entry; that needs the server to refuse an upload based on an old
-copy. Told workouts aren't backed up (B170). After a server restore, workouts already sent don't go up again (O5).
+copy. A reset made by an updated app before its
+first sync has no number yet and can come back from another phone, as today. Told workouts aren't backed up (B170). After a server restore, workouts already sent don't go up again (O5).
 
 ## In short
 

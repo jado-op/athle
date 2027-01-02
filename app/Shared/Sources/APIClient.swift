@@ -377,7 +377,9 @@ public struct APIClient: Sendable {
         let (data, response) = try await perform(request)
         guard let http = response as? HTTPURLResponse, http.statusCode == 200 else { throw apiError(from: response, data: data) }
         struct Resets: Decodable { let resets: [String: Int]? }
-        return (try Self.decodeStates(data), (try? JSONDecoder().decode(Resets.self, from: data))?.resets)
+        // An answer that can't be read comes from the server: not "no connection".
+        guard let states = try? Self.decodeStates(data) else { throw APIError.decoding }
+        return (states, (try? JSONDecoder().decode(Resets.self, from: data))?.resets)
     }
 
     /// PUT /sync/state — the server keeps whichever copy is newer and returns

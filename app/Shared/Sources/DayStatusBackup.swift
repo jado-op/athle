@@ -8,12 +8,15 @@ enum DayStatusBackup {
     static let documentKey = "settings.safety"
     private static let key = "dayStatus.v1"
     /// "This copy knows about the day status": without it, a missing status would read as "cleared".
-    static let marker = "safety.dayStatusHere"
+    /// Outside `safety.`, which earlier builds carry on without knowing it: their copy must not claim to know.
+    static let marker = "dayStatus.here"
+    /// Phone only: what the sealed copy says was compared with what this phone had from an earlier build.
+    private static let comparedKey = "cloud.dayStatusCompared"
 
     /// Whether this phone has one, or ever had one since it is kept here.
     static func isHere(_ defaults: UserDefaults = .standard) -> Bool {
         if defaults.bool(forKey: marker) { return true }
-        guard defaults.dictionaryRepresentation().keys.contains(where: { $0.hasPrefix(CloudSync.dayStatusPrefix) }) else { return false }
+        guard defaults.dictionaryRepresentation().keys.contains(where: CloudSync.isDayStatus) else { return false }
         defaults.set(true, forKey: marker)
         return true
     }
@@ -25,6 +28,16 @@ enum DayStatusBackup {
         guard !isHere(defaults) || (isPause(data) && !(defaults.data(forKey: key).map(isPause) ?? false)) else { return }
         defaults.set(data, forKey: key)
         defaults.set(true, forKey: marker)
+    }
+
+    /// Once per phone, before its own copy is compared as the athlete's edit: an earlier build took the sealed document
+    /// without its day status, so this phone may not know of a pause that is in there.
+    static func takeOver(sealed settings: [String: CloudSync.SettingValue]?, _ defaults: UserDefaults = .standard) {
+        guard !defaults.bool(forKey: comparedKey) else { return }
+        defaults.set(true, forKey: comparedKey)
+        guard let settings else { return }
+        adopt(fromOlderCopy: settings, defaults)
+        for (name, value) in settings where CloudSync.isDayStatus(name) && defaults.object(forKey: name) == nil { defaults.set(value.object, forKey: name) }
     }
 
     private static func isPause(_ data: Data) -> Bool {

@@ -10,7 +10,7 @@ final class SignInAgainTests: XCTestCase {
 
     private func clear() {
         StubURLProtocol.handler = nil
-        for key in [BackupHealth.key, "cloud.meta", "cloud.sending", "cloud.waitingForKey", "dayStatus.v1", DayStatusBackup.marker] {
+        for key in [BackupHealth.key, "cloud.meta", "cloud.sending", "cloud.waitingForKey", "dayStatus.v1", DayStatusBackup.marker, "cloud.dayStatusCompared"] {
             UserDefaults.standard.removeObject(forKey: key)
         }
     }

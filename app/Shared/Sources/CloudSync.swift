@@ -34,7 +34,7 @@ public enum CloudSync {
     static let settingsPrefixes = ["campus.", "schedule.", "plans.", "progress.", "profile.", "tip.", "mindset.", "benchmark.", "calendar.", "safety.", "league.", "academyTwin.", "detail."]
     /// The kind of day (sick, training paused after a head injury, away): health, so it travels with the sealed `safety.` group
     /// (Jacob, 2027-01-02). Builds before that kept it in the group "app"; see `DayStatusBackup`.
-    nonisolated static let dayStatusPrefix = "dayStatus."
+    nonisolated static func isDayStatus(_ key: String) -> Bool { key.split(separator: ".").first == "dayStatus" && key != "dayStatus" }
     /// Keys of cut features (season goals, off-season program, training
     /// together): no longer backed up or restored, and cleared from this phone.
     static let retiredKeys: Set<String> = ["mindset.goals", "mindset.focusDone", "plans.program", "league.partnerNickname"]
@@ -52,7 +52,7 @@ public enum CloudSync {
     /// another both survive.
     static func settingGroup(of key: String) -> String? {
         if retiredKeys.contains(key) || phoneOnlyKeys.contains(key) { return nil }
-        if key.hasPrefix(dayStatusPrefix) { return DayStatusBackup.group }
+        if isDayStatus(key) { return DayStatusBackup.group }
         if let prefix = settingsPrefixes.first(where: { key.hasPrefix($0) }) { return String(prefix.dropLast()) }
         return settingsKeys.contains(key) ? "app" : nil
     }
@@ -62,6 +62,8 @@ public enum CloudSync {
     private nonisolated static let metaKey = "cloud.meta"
     /// What the last upload carried, until its answer is here.
     private nonisolated static let sendingKey = "cloud.sending"
+    /// Deletions asked for since the app started: a sync on its way then must not put the document back.
+    private static var deletions: [String: Int] = [:]
     private static let lastRowPullKey = "cloud.lastRowPull"
     /// Private groups this phone has never been able to open (no key yet). What the athlete writes meanwhile is joined
     /// with the backup once the key is here.
@@ -130,6 +132,7 @@ public enum CloudSync {
             // This phone's own deletion is done here already; what was made since belongs to a new twin.
             twinMarkerDone = max(twinMarkerDone ?? .distantPast, deletedAt)
         }
+        let deletionsBefore = deletions
         guard let backup = await asked({ try await apiClient.fetchBackup(sessionToken: token) }) else { return false }
         var remote = backup.states
         // The fetch suspended; the athlete may have logged out meanwhile.
@@ -187,6 +190,7 @@ public enum CloudSync {
             if meta[key] == nil { waiting.insert(key) }
             if local != Data("{}".utf8), meta[key]?.hash != digest(local) { missed.insert(key) }
         }
+        let sealedDayStatus = takeOverDayStatus(remote, appKnown: meta["settings.app"]?.updatedAt)
         for (key, local) in exportAll(athlete: athlete, now: now) {
             // Private groups go up sealed (CloudSeal); without a key they stay on this phone.
             let seals = CloudSeal.isSealed(documentKey: key, onServer: remote[key]?.json)
@@ -211,6 +215,8 @@ public enum CloudSync {
             }
             // "Delete twin" tapped while the server was answering: what it sent is the deleted twin, not a backup.
             if key == twinKey, let stored = server, stored.updatedAt <= twinGoneSince { server = nil }
+            // The same for any document deleted since the server was asked.
+            if deletions[key] != deletionsBefore[key] { server = nil }
             // Nothing private to keep: don't create an (empty) backup.
             if sealKey != nil, server == nil, local == Data("{}".utf8) { meta[key] = nil; continue }
             // A guest signed in to an account that has this too: both together, never one over the other (B181).
@@ -223,10 +229,12 @@ public enum CloudSync {
                 continue
             }
             // Written here while the key was missing, or before the first sync on a new phone got through: joined the same way,
-            // never replaced by the backup.
-            if meta[key] == nil, sending[key] == nil, local != Data("{}".utf8), let stored = server,
+            // never replaced by the backup. Sports and profile are what setting up asked again: there the account's copy counts.
+            if meta[key] == nil, sending[key] == nil, waiting.contains(key) || !["sports", "profile"].contains(key), ![Data("{}".utf8), Data("[]".utf8)].contains(local), let stored = server,
                let both = GuestMerge.merged(key, phone: local, account: stored.json) {
                 apply(key, both, athlete: athlete, context: context, now: now)
+                // The server's copy is in here now: an upload that fails leaves the rest an edit.
+                meta[key] = joined(key, stored)
                 toPush[key] = .init(json: export(key, athlete: athlete, now: now),
                                     updatedAt: max(now, stored.updatedAt.addingTimeInterval(0.01)))
                 continue
@@ -281,6 +289,8 @@ public enum CloudSync {
                                     updatedAt: max(now, stored.updatedAt.addingTimeInterval(0.01)))
             }
         }
+        // The earlier copy of the day status stays where it is until the sealed one can take its place.
+        if !sealedDayStatus, toPush.removeValue(forKey: "settings.app") != nil { missed.insert("settings.app") }
         try? context.save()
         saveMeta(meta)
         // Settled above: an upload noted once must not speak for a later copy.
@@ -415,6 +425,25 @@ public enum CloudSync {
         let here = export(key, athlete: athlete, now: now)
         SyncBase.remember(key, here)
         return Meta(hash: kept ? "" : digest(here), updatedAt: doc.updatedAt)
+    }
+
+    /// What both documents say about the day status, before anything of this phone is compared with them. False: it is still
+    /// in the general settings there and can't be sealed yet, because the key isn't on this phone.
+    private static func takeOverDayStatus(_ remote: [String: APIClient.SyncedDoc], appKnown: Date?) -> Bool {
+        func values(_ json: Data) -> [String: SettingValue] { (try? JSONDecoder().decode([String: SettingValue].self, from: json)) ?? [:] }
+        let key = CloudSeal.key(createIfMissing: false)
+        if let safety = remote[DayStatusBackup.documentKey] {
+            if CloudSeal.isEnvelope(safety.json) {
+                if let key, let plain = CloudSeal.open(safety.json, key: key) { DayStatusBackup.takeOver(sealed: values(plain)) }
+            } else {
+                DayStatusBackup.takeOver(sealed: values(safety.json))
+            }
+        } else {
+            DayStatusBackup.takeOver(sealed: nil)
+        }
+        guard let app = remote["settings.app"], DayStatusBackup.isIn(app.json) else { return true }
+        if app.updatedAt.timeIntervalSince(appKnown ?? .distantPast) > 0.001 { DayStatusBackup.adopt(fromOlderCopy: values(app.json)) }
+        return key != nil || !remote.values.contains { CloudSeal.isEnvelope($0.json) }
     }
 
     /// The server's copy as the one the next edit is compared with.
@@ -807,7 +836,7 @@ public enum CloudSync {
         let saysDayStatus = settings[DayStatusBackup.marker] != nil
         for key in defaults.dictionaryRepresentation().keys where settingGroup(of: key) == group && settings[key] == nil {
             // A copy from a build that kept the day status elsewhere says nothing about it: a pause after a head injury stays.
-            if !saysDayStatus, key.hasPrefix(dayStatusPrefix) || key == DayStatusBackup.marker { continue }
+            if !saysDayStatus, isDayStatus(key) || key == DayStatusBackup.marker { continue }
             // Dictionaries (practice kinds, push-up sets) aren't in copies from older apps: missing isn't deleted.
             if let value = defaults.object(forKey: key), SettingValue(value) == nil { continue }
             defaults.removeObject(forKey: key)
@@ -848,6 +877,7 @@ public enum CloudSync {
         saveMeta(meta)
         waitingForKey.remove(key)
         SyncBase.forget(key)
+        deletions[key, default: 0] += 1
         if resettable.contains(key) { ResetNumbers.raise(key) }
         var sending = loadMeta(sendingKey)
         sending[key] = nil

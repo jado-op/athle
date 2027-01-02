@@ -116,6 +116,8 @@ public final class SetLog: Row {
     var refuses: Set<String> = []
     var calls: [String] = []
     var signedOut: [String] = []
+    /// The server has answered, the phone has not read it yet.
+    var afterFetch: () async -> Void = {}
     /// nil: a server from before reset numbers.
     var resets: [String: Int]?
     var since: [Date?] = []
@@ -155,7 +157,7 @@ public struct APIClient: Sendable {
     public static func parseTimestamp(_ s: String) -> Date? { let f = ISO8601DateFormatter(); f.formatOptions = [.withInternetDateTime, .withFractionalSeconds]; return f.date(from: s) }
 
     @MainActor public func fetchState(sessionToken: String) async throws -> [String: SyncedDoc] { try await server.request("fetchState"); return server.states }
-    @MainActor public func fetchBackup(sessionToken: String) async throws -> (states: [String: SyncedDoc], resets: [String: Int]?) { try await server.request("fetchState"); return (server.states, server.resets) }
+    @MainActor public func fetchBackup(sessionToken: String) async throws -> (states: [String: SyncedDoc], resets: [String: Int]?) { try await server.request("fetchState"); let answer = (server.states, server.resets); await server.afterFetch(); return answer }
     @MainActor public func pushState(_ docs: [String: SyncedDoc], sessionToken: String) async throws -> [String: SyncedDoc] {
         var outdated: Set<String> = []
         try await server.request(docs.keys.contains("deleted.academyTwin") ? "pushMarker" : "pushState") {
