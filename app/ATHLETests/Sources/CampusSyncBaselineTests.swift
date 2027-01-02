@@ -21,7 +21,7 @@ final class CampusSyncBaselineTests: XCTestCase {
     private func clear() {
         let defaults = UserDefaults.standard
         for key in defaults.dictionaryRepresentation().keys
-        where ["cloud.meta", "cloud.pendingDeletes", "cloud.mealsRetired"].contains(key) || key.hasPrefix("campus.") || key.hasPrefix("benchmark.") {
+        where ["cloud.meta", "cloud.sending", "cloud.waitingForKey", "cloud.pendingDeletes", "cloud.mealsRetired"].contains(key) || key.hasPrefix("campus.") || key.hasPrefix("benchmark.") {
             defaults.removeObject(forKey: key)
         }
     }

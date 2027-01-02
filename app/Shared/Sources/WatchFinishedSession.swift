@@ -46,8 +46,9 @@ extension WatchSessionInbox {
         let added = Set(fresh.map(\.clientId))
         for arrived in all where athletes.contains(arrived.athleteId) && !added.contains(arrived.clientId) {
             guard let here = athlete.sessions.first(where: { $0.clientId == arrived.clientId }) else { continue }
-            let kept = Set(here.sets.map(\.clientId))
-            for set in arrived.sets where kept.contains(set.clientId) {
+            let theirs = Set(arrived.sets.map(\.clientId))
+            // As the workout says now: it may have been corrected here already.
+            for set in here.sets where theirs.contains(set.clientId) {
                 PushUpStore.addWorkoutSet(id: set.clientId, slug: set.itemSlug, reps: set.reps, setIndex: set.setIndex, date: arrived.startedAt, defaults)
             }
         }

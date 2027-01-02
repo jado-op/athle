@@ -20,7 +20,7 @@ final class DevicesAPITests: XCTestCase {
         answer(200, """
         {"devices": [
           {"id": "a", "kind": "app", "device": "iPhone", "signedInAt": "2027-01-02T10:00:00.000Z", "lastUsedOn": "2027-01-03", "current": true},
-          {"id": "b", "kind": "browser", "device": "Safari on Mac", "signedInAt": "2027-01-01T10:00:00.000Z", "lastUsedOn": null, "current": false},
+          {"id": "b", "kind": "dashboard", "device": "Safari on Mac", "signedInAt": "2027-01-01T10:00:00.000Z", "lastUsedOn": null, "current": false},
           {"id": "c", "kind": "watch", "device": "Watch", "signedInAt": "2027-01-01T10:00:00.000Z", "lastUsedOn": "2027-01-03T08:00:00.000Z", "current": false}
         ], "olderSignIns": true}
         """)

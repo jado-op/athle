@@ -10,7 +10,7 @@ enum SessionRemoval {
     /// Two sheets and a pushed page need this long to go.
     private static let delay: Duration = .milliseconds(900)
 
-    static func isLeaving(_ note: Notification, _ clientId: String) -> Bool { note.object as? String == clientId }
+    nonisolated static func isLeaving(_ note: Notification, _ clientId: String) -> Bool { note.object as? String == clientId }
 
     /// Deleted already, or no longer in the store.
     static func isGone(_ session: Session) -> Bool { session.isDeleted || session.modelContext == nil }

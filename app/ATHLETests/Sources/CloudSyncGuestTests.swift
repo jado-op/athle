@@ -4,7 +4,7 @@ import XCTest
 /// Signing in to an account that has data (B181), and "Delete twin" while a sync is under way.
 @MainActor
 final class CloudSyncGuestTests: XCTestCase {
-    private let keys = ["cloud.meta", "cloud.lastRowPull", "cloud.guestMerge", "cloud.pendingDeletes", "cloud.twinDeletedAt", "cloud.twinMarkerDone", "cloud.twinDeletionKept"]
+    private let keys = ["cloud.meta", "cloud.sending", "cloud.waitingForKey", "cloud.lastRowPull", "cloud.guestMerge", "cloud.pendingDeletes", "cloud.twinDeletedAt", "cloud.twinMarkerDone", "cloud.twinDeletionKept"]
 
     override func setUp() {
         super.setUp()

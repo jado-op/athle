@@ -107,6 +107,44 @@ final class RealSyncTests: XCTestCase {
         XCTAssertEqual(games, ["a", "b"])
     }
 
+    /// Answer lost, a quiet sync, then two writes from another phone.
+    func testAnUploadNotedOnceNeverSpeaksForALaterCopy() async {
+        game("a")
+        await sync()
+        game("b")
+        server.now += 60
+        server.answerLost = ["pushState"]
+        await sync()
+        server.answerLost = []
+        server.now += 60
+        await sync()
+        let two = server.states["competitions"]!.json
+        server.now += 60
+        server.states["competitions"] = .init(json: Data("[]".utf8), updatedAt: now)
+        server.now += 60
+        await sync()
+        XCTAssertEqual(games, [])
+        server.now += 60
+        server.states["competitions"] = .init(json: two, updatedAt: now)
+        server.now += 60
+        await sync()
+        XCTAssertEqual(games, ["a", "b"], "an untouched phone takes the newer copy")
+        XCTAssertEqual(server.states["competitions"]!.json, two, "and never overwrites it")
+    }
+
+    func testAnUntouchedFirstUploadWithAClockAheadYields() async {
+        game("a")
+        server.answerLost = ["pushState"]
+        await sync(now.addingTimeInterval(day))
+        server.answerLost = []
+        server.states["competitions"]?.updatedAt = now
+        server.now += 60
+        server.states["competitions"] = .init(json: Data("[]".utf8), updatedAt: now)
+        server.now += 60
+        await sync(now.addingTimeInterval(day))
+        XCTAssertEqual(games, [], "another phone's newer copy stays")
+    }
+
     /// "Log out anyway" while a workout's deletion is still on its way: the deleted athlete is never read again.
     func testALogOutDuringAWorkoutDeletionStopsTheSync() async {
         game("a")

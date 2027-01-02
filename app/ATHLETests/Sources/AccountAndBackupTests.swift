@@ -8,7 +8,7 @@ import XCTest
 final class AccountAndBackupTests: XCTestCase {
     override func tearDown() {
         StubURLProtocol.handler = nil
-        for key in ["cloud.meta", "cloud.lastRowPull", "plans.deletedSkillPlanDates", "plans.variant"] {
+        for key in ["cloud.meta", "cloud.sending", "cloud.waitingForKey", "cloud.sessionDeletes", "cloud.lastRowPull", "plans.deletedSkillPlanDates", "plans.variant"] {
             UserDefaults.standard.removeObject(forKey: key)
         }
         super.tearDown()

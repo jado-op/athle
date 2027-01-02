@@ -198,7 +198,7 @@ public enum CloudSync {
                 let ahead = server.updatedAt.timeIntervalSince(sent.updatedAt)
                 if abs(ahead) < 0.002 {
                     known = Meta(hash: sent.hash, updatedAt: server.updatedAt)
-                } else if ahead > 0 || known == nil {
+                } else if ahead > 0 || (known == nil && sent.hash != hash) {
                     known = sent
                 }
             }
@@ -224,6 +224,8 @@ public enum CloudSync {
         }
         try? context.save()
         saveMeta(meta)
+        // Settled above: an upload noted once must not speak for a later copy.
+        saveMeta(sending.filter { missed.contains($0.key) }, sendingKey)
         waitingForKey = waiting.subtracting(meta.keys)
         // Kept until every document is up: a lost connection merges again, it never replaces.
         if let guest, GuestMerge.pending() != nil { GuestMerge.setPending(guest) }

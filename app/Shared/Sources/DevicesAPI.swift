@@ -4,9 +4,9 @@ import Foundation
 /// docs/technical-excellence/DEVICES.md). No screen here: this is what one needs.
 public extension APIClient {
     struct SignedInDevice: Decodable, Sendable, Equatable, Identifiable {
-        public enum Kind: String, Sendable { case app, browser }
+        public enum Kind: String, Sendable { case app, browser = "dashboard" }
         public let id: String
-        /// "app" or "browser"; a kind added later reads as nil and is still shown and logged out like the others.
+        /// The server's word is "app" or "dashboard" (a browser); a kind added later reads as nil and is still shown and logged out like the others.
         public var kind: Kind? { Kind(rawValue: kindWord) }
         let kindWord: String
         /// "iPhone", or the browser's name. Never the name its owner gave the phone.
