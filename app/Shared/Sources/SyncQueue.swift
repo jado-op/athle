@@ -58,6 +58,7 @@ public struct SyncQueue {
         for session in pending {
             // Deleted while an earlier one was on its way (history, log out): skip it.
             guard !session.isDeleted, session.modelContext != nil else { continue }
+            if let owner = session.athlete?.id, !SignInToken.belongs(token, to: owner) { continue }
             let sent = request(for: session)
             do {
                 try await apiClient.syncSession(sent, sessionToken: token)
@@ -67,6 +68,12 @@ public struct SyncQueue {
                 succeeded += 1
             } catch {
                 failed += 1
+                BackupHealth.note(error, sentWith: token, tokenStore: tokenStore)
+                // The sign-in ended: the rest would get the same answer. Everything stays pending.
+                if BackupProblem(error)?.needsSignIn == true {
+                    failed = pending.count - succeeded
+                    break
+                }
             }
         }
 
@@ -95,6 +102,7 @@ public struct SyncQueue {
         }
         for checkIn in pending {
             guard !checkIn.isDeleted, checkIn.modelContext != nil else { continue }
+            if let owner = checkIn.athlete?.id, !SignInToken.belongs(token, to: owner) { continue }
             let sent = payload(for: checkIn)
             do {
                 try await apiClient.syncCheckIn(sent, sessionToken: token)
@@ -103,6 +111,12 @@ public struct SyncQueue {
                 succeeded += 1
             } catch {
                 failed += 1
+                BackupHealth.note(error, sentWith: token, tokenStore: tokenStore)
+                // The sign-in ended: the rest would get the same answer. Everything stays pending.
+                if BackupProblem(error)?.needsSignIn == true {
+                    failed = pending.count - succeeded
+                    break
+                }
             }
         }
         try? modelContext.save()

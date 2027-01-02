@@ -6,6 +6,7 @@ import SwiftData
 func CFGetTypeID(_ n: NSNumber) -> Int { String(cString: n.objCType) == "c" ? 1 : 0 }
 func CFBooleanGetTypeID() -> Int { 1 }
 
+enum ParentConsentStore { static func recordAccountApproval() {} }
 enum DemoData { static let isEnabled = false }
 public enum AppConfig { public static let backendBaseURL = URL(string: "https://example.invalid")! }
 enum DecisionTraceStore { static let key = "progress.decisionTraces" }
@@ -41,8 +42,9 @@ public enum SessionSource: String { case phone = "PHONE", watch = "WATCH" }
 
 public class Row: PersistentModel { public var isDeleted = false; public var modelContext: ModelContext? }
 public final class Athlete: Row {
-    var id = "account", displayName: String?, birthDate = Date(timeIntervalSince1970: 0), unitSystem = UnitSystem.metric, trainsUnderCoach = false
+    var id = "account", appleUserId = "apple", displayName: String?, birthDate = Date(timeIntervalSince1970: 0), unitSystem = UnitSystem.metric, trainsUnderCoach = false
     var equipmentAvailable: [String] = [], createdAt = Date(timeIntervalSince1970: 0)
+    var isGuest: Bool { appleUserId.hasPrefix("guest-") }
     private func all<T: PersistentModel>(_ type: T.Type) -> [T] { (try? modelContext?.fetch(FetchDescriptor<T>())) ?? [] }
     var sports: [AthleteSport] { all(AthleteSport.self) }
     var activeSport: AthleteSport? { sports.first }
@@ -71,21 +73,25 @@ final class SkillBlock: Row {
 }
 public final class CheckIn: Row {
     public var date: Date, sleepQuality: Int, sleepHours: Double?, soreness: Int, sorenessAreas: [String], energy, stress: Int
+    var athlete: Athlete?
     public var readinessBand: ReadinessBand?, readinessZ: Double?, clientId: String, syncedAt: Date?
     init(date: Date, sleepQuality: Int, sleepHours: Double?, soreness: Int, sorenessAreas: [String], energy: Int, stress: Int,
          readinessBand: ReadinessBand?, readinessZ: Double?, clientId: String, athlete: Athlete?) {
         (self.date, self.sleepQuality, self.sleepHours, self.soreness, self.sorenessAreas) = (date, sleepQuality, sleepHours, soreness, sorenessAreas)
+        self.athlete = athlete
         (self.energy, self.stress, self.readinessBand, self.readinessZ, self.clientId) = (energy, stress, readinessBand, readinessZ, clientId)
     }
 }
 public struct Planned { public var id: String }
 public final class Session: Row {
     public var startedAt: Date, endedAt: Date?, sessionRPE: Int?, minutes: Int, source: SessionSource, healthKitWorkoutId, notes: String?
+    var athlete: Athlete?
     public var clientId: String, syncedAt: Date?, plannedSession: Planned?
     public var sets: [SetLog] { ((try? modelContext?.fetch(FetchDescriptor<SetLog>())) ?? []).filter { $0.session === self } }
     init(startedAt: Date, endedAt: Date?, sessionRPE: Int?, minutes: Int, source: SessionSource, healthKitWorkoutId: String?, notes: String?,
          clientId: String, syncedAt: Date?, athlete: Athlete?) {
         (self.startedAt, self.endedAt, self.sessionRPE, self.minutes, self.source) = (startedAt, endedAt, sessionRPE, minutes, source)
+        self.athlete = athlete
         (self.healthKitWorkoutId, self.notes, self.clientId, self.syncedAt) = (healthKitWorkoutId, notes, clientId, syncedAt)
     }
 }
@@ -109,6 +115,9 @@ public final class SetLog: Row {
     /// Documents the server leaves out (too large): named in `errors`, missing in the answer.
     var refuses: Set<String> = []
     var calls: [String] = []
+    var signedOut: [String] = []
+    /// nil: a server from before reset numbers.
+    var resets: [String: Int]?
     var since: [Date?] = []
 
     func request(_ name: String, _ work: () -> Void = {}) async throws {
@@ -120,8 +129,13 @@ public final class SetLog: Row {
 }
 
 public struct APIClient: Sendable {
-    public enum APIError: Error { case http(status: Int, code: String?) }
-    public struct SyncedDoc: Sendable, Equatable { public var json: Data; public var updatedAt: Date; public init(json: Data, updatedAt: Date) { self.json = json; self.updatedAt = updatedAt } }
+    public enum APIError: Error { case http(status: Int, code: String?), decoding, transport(underlying: Error) }
+    public struct AuthResponse: Sendable {
+        public struct AthleteSummary: Sendable { public var id, appleUserId: String }
+        public var sessionToken: String, athlete: AthleteSummary, parentConsentApproved = false
+    }
+    @MainActor public func signOutThisDevice(sessionToken: String) async throws { try await server.request("signOut") { server.signedOut.append(sessionToken) } }
+    public struct SyncedDoc: Sendable, Equatable { public var json: Data; public var updatedAt: Date; public var reset: Int?; public init(json: Data, updatedAt: Date, reset: Int? = nil) { self.json = json; self.updatedAt = updatedAt; self.reset = reset } }
     public struct SyncSessionRequest: Sendable {
         public struct SessionPayload: Sendable { var clientId: String, startedAt: Date, endedAt: Date?, sessionRPE: Int?, minutes: Int, source: String, plannedSessionId, healthKitWorkoutId: String? }
         public struct SetPayload: Sendable { var clientId, itemSlug: String, setIndex: Int, reps: Int?, weightKg: Double?, seconds: Int?, distanceM: Double?, contacts: Int?, side: String? }
@@ -141,9 +155,12 @@ public struct APIClient: Sendable {
     public static func parseTimestamp(_ s: String) -> Date? { let f = ISO8601DateFormatter(); f.formatOptions = [.withInternetDateTime, .withFractionalSeconds]; return f.date(from: s) }
 
     @MainActor public func fetchState(sessionToken: String) async throws -> [String: SyncedDoc] { try await server.request("fetchState"); return server.states }
+    @MainActor public func fetchBackup(sessionToken: String) async throws -> (states: [String: SyncedDoc], resets: [String: Int]?) { try await server.request("fetchState"); return (server.states, server.resets) }
     @MainActor public func pushState(_ docs: [String: SyncedDoc], sessionToken: String) async throws -> [String: SyncedDoc] {
+        var outdated: Set<String> = []
         try await server.request(docs.keys.contains("deleted.academyTwin") ? "pushMarker" : "pushState") {
             for (key, doc) in docs where !server.refuses.contains(key) {
+                if let current = server.resets?[key], current > 0 || doc.reset != nil, (doc.reset ?? 0) != current { outdated.insert(key); continue }
                 // To the millisecond, like the real one. A time in the future becomes the server's own.
                 let claimed = Self.parseTimestamp(Self.iso(doc.updatedAt))!, latest = server.now.addingTimeInterval(120)
                 let at = claimed > latest ? server.now : claimed
@@ -151,9 +168,15 @@ public struct APIClient: Sendable {
                 server.states[key] = .init(json: doc.json, updatedAt: at)
             }
         }
-        return server.states.filter { docs[$0.key] != nil && !server.refuses.contains($0.key) }
+        return server.states.filter { docs[$0.key] != nil && !server.refuses.contains($0.key) && !outdated.contains($0.key) }
     }
-    @MainActor public func deleteState(_ key: String, sessionToken: String) async throws { try await server.request("deleteState") { server.states[key] = nil } }
+    @MainActor @discardableResult public func deleteState(_ key: String, reset: Int? = nil, sessionToken: String) async throws -> Int? {
+        try await server.request("deleteState") {
+            guard let reset, let current = server.resets?[key] else { server.states[key] = nil; return }
+            if reset > current { server.resets![key] = reset; server.states[key] = nil }
+        }
+        return reset == nil ? nil : server.resets?[key]
+    }
     @MainActor public func deleteSession(clientId: String, sessionToken: String) async throws { try await server.request("deleteSession") { server.sessions[clientId] = nil } }
     @MainActor public func syncSession(_ r: SyncSessionRequest, sessionToken: String) async throws { try await server.request("syncSession") { server.sessions[r.session.clientId] = r } }
     @MainActor public func syncCheckIn(_ c: CheckInPayload, sessionToken: String) async throws { try await server.request("syncCheckIn") }

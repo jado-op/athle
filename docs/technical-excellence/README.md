@@ -3,6 +3,26 @@
 2 January 2027, for Dominik and Jacob. Tracking: [issue #46](https://github.com/jado-op/athle/issues/46).
 Nothing of this is live. `master`, Dominik's branch, TestFlight and the server are unchanged.
 
+## Phase 2 (2 January 2027, evening)
+
+The rest of this page describes phase 1. Since then, on branches, nothing live:
+
+| Was open | Now | Where |
+|---|---|---|
+| A backup that stops silently | the app knows why and can sign the same athlete in again without losing anything. **The screen is Dominik's:** [SIGN-IN.md](SIGN-IN.md) | `task/signin-and-backup` |
+| Two phones overwrite each other (#25) | both changes are kept: three copies are compared on the phone | `task/signin-and-backup` (includes `task/two-phones-merge`) |
+| A reset comes back from another phone (#24) | a number per reset, kept by the server. Works once server **and** app are out | `task/reset-generation`, app half in `task/signin-and-backup` |
+| The kind of day wasn't part of the sealed private notes | now it is | `task/signin-and-backup`, policy sentence in `task/day-status-policy` |
+| A second phone could end a head-injury pause by saving something else | no longer, with two updated phones | `task/signin-and-backup` |
+| Entries made on a new phone before its first sync got through were replaced | both are kept | `task/signin-and-backup` |
+| Parent page against the mail, deletion coverage, bugs 1 and 2 prepared | tables, tests, sentences to approve | `task/parent-and-safety-check` |
+| What ATHLE Intelligence needs underneath | [INTELLIGENCE-FOUNDATION.md](INTELLIGENCE-FOUNDATION.md) | recommendations only |
+
+**Order of release:** server with reset numbers, then the app build, then the policy sentence. Each step is Jacob's decision.
+
+**Still open:** two phones that upload in the same seconds can still lose an entry; that needs the server to refuse an upload based on an old
+copy. Told workouts aren't backed up (B170). After a server restore, workouts already sent don't go up again (O5).
+
 ## In short
 
 - **The base is sound, but saving had real faults.** With two phones at the same moment the older copy could win, a half-saved workout could reach

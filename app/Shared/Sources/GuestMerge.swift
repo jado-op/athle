@@ -209,16 +209,21 @@ enum GuestMerge {
 
     /// One report a day: every area, the higher level.
     private static func pain(_ phone: JSON, _ account: JSON) -> JSON {
-        let levels = ["little", "some", "lot"]
         var out = account.items
         for report in phone.items {
             guard let index = out.firstIndex(where: { $0["day"] == report["day"] }) else { out.append(report); continue }
-            let both = out[index]
-            let areas = (both["areas"]?.items ?? []) + (report["areas"]?.items ?? []).filter { !(both["areas"]?.items ?? []).contains($0) }
-            let level = max(levels.firstIndex(of: both["level"]?.text ?? "") ?? 0, levels.firstIndex(of: report["level"]?.text ?? "") ?? 0)
-            out[index] = both.setting("areas", .array(areas)).setting("level", .string(levels[level]))
+            out[index] = painReport(out[index], report)
         }
         return .array(out.sorted { ($0["day"]?.text ?? "") < ($1["day"]?.text ?? "") })
+    }
+
+    /// Pain said twice for one day: every area, the higher level. A level only a newer app knows counts as the highest.
+    static func painReport(_ one: JSON, _ other: JSON) -> JSON {
+        func rank(_ report: JSON) -> Int { report["level"]?.text.map { ["little", "some", "lot"].firstIndex(of: $0) ?? 3 } ?? -1 }
+        let areas = one["areas"]?.items ?? []
+        let higher = rank(other) > rank(one) ? other : one
+        return one.setting("areas", .array(areas + (other["areas"]?.items ?? []).filter { !areas.contains($0) }))
+            .setting("level", higher["level"] ?? .string("little"))
     }
 
     /// Objects: every key of both, the account's where both have one (`deep`: joined further down). Lists: every item
@@ -273,7 +278,7 @@ enum GuestMerge {
         return .array(out)
     }
 
-    private static func isDay(_ text: String) -> Bool {
+    static func isDay(_ text: String) -> Bool {
         let parts = text.split(separator: "-", omittingEmptySubsequences: false)
         return parts.count == 3 && parts.map(\.count) == [4, 2, 2] && parts.allSatisfy { $0.allSatisfy(\.isNumber) }
     }
@@ -281,7 +286,7 @@ enum GuestMerge {
     // MARK: JSON
 
     /// JSON as a value. Whole numbers stay whole, true and false stay themselves.
-    enum JSON: Codable, Equatable {
+    enum JSON: Codable, Hashable {
         case null, bool(Bool), int(Int), double(Double), string(String), array([JSON]), object([String: JSON])
 
         init?(_ data: Data) {

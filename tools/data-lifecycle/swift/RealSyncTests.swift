@@ -291,4 +291,526 @@ final class RealSyncTests: XCTestCase {
         XCTAssertFalse(reached)
         XCTAssertNil(CloudSync.twinMarkerDone, "nothing of the last athlete is written after the log out")
     }
+
+    // MARK: The sign-in ends (phase 2)
+
+    private final class Store: TokenStore, @unchecked Sendable {
+        var token: String?
+        init(_ token: String?) { self.token = token }
+        func save(_ t: String) { token = t }
+        func read() -> String? { token }
+        func delete() { token = nil }
+    }
+
+    /// A token of the server's shape for an account.
+    private func token(_ account: String, _ n: Int = 1) -> String {
+        Data("{\"sub\":\"\(account)\",\"iat\":\(n)}".utf8).base64EncodedString().replacingOccurrences(of: "=", with: "") + ".signature"
+    }
+
+    private func sync(with store: Store) async -> Bool {
+        await CloudSync.sync(athlete: athlete, context: context, apiClient: APIClient(server), tokenStore: store, now: now)
+    }
+
+    private func status(_ store: Store) -> BackupStatus { CloudSync.status(athlete: athlete, tokenStore: store, now: now) }
+
+    private func refuse(_ code: String?, _ http: Int = 401) { server.before = { _ in throw APIClient.APIError.http(status: http, code: code) } }
+
+    func testEveryWayABackupStopsIsToldApart() async {
+        let store = Store(token("account"))
+        game("a")
+        XCTAssertEqual(status(store), .waiting(lastComplete: nil))
+        _ = await sync(with: store)
+        XCTAssertEqual(status(store), .saved(now))
+        let saved = now
+        for (code, http, problem) in [("signed_out", 401, BackupProblem.signedOut), ("account_gone", 401, .accountGone), ("expired", 401, .signInExpired),
+                                      ("bad_signature", 401, .signInExpired), ("parent_consent_needed", 451, .parentNeeded), ("oops", 503, .server)] {
+            BackupHealth.reached(complete: true, now: saved)
+            refuse(code, http)
+            let reached = await sync(with: store)
+            XCTAssertFalse(reached)
+            XCTAssertEqual(status(store), .stopped(problem, since: now, lastComplete: saved), code)
+        }
+        BackupHealth.reached(complete: true, now: saved)
+        server.before = { _ in throw APIClient.APIError.transport(underlying: URLError(.notConnectedToInternet)) }
+        _ = await sync(with: store)
+        XCTAssertEqual(status(store), .stopped(.offline, since: now, lastComplete: saved))
+        // A request that was only cancelled says nothing.
+        BackupHealth.reached(complete: true, now: saved)
+        server.before = { _ in throw APIClient.APIError.transport(underlying: URLError(.cancelled)) }
+        _ = await sync(with: store)
+        XCTAssertEqual(status(store), .saved(saved))
+    }
+
+    func testNoConnectionNeverHidesAnEndedSignInAndSuccessEndsIt() async {
+        let store = Store(token("account"))
+        refuse("signed_out")
+        _ = await sync(with: store)
+        server.before = { _ in throw APIClient.APIError.transport(underlying: URLError(.notConnectedToInternet)) }
+        _ = await sync(with: store)
+        XCTAssertEqual(BackupHealth.load().problem, .signedOut)
+        server.before = { _ in }
+        _ = await sync(with: store)
+        XCTAssertNil(BackupHealth.load().problem)
+    }
+
+    /// "Saved" is never said while something waits: a workout, an edit, a document the server left out.
+    func testNothingIsCalledSavedWhileSomethingWaits() async {
+        let store = Store(token("account"))
+        _ = await sync(with: store)
+        let saved = now
+        XCTAssertEqual(status(store), .saved(saved))
+        game("a")
+        XCTAssertEqual(status(store), .waiting(lastComplete: saved))
+        server.refuses = ["competitions"]
+        _ = await sync(with: store)
+        XCTAssertEqual(status(store), .waiting(lastComplete: saved))
+        server.refuses = []
+        _ = await sync(with: store)
+        XCTAssertEqual(status(store), .saved(saved))
+        _ = workout("w")
+        XCTAssertEqual(status(store), .waiting(lastComplete: saved))
+        store.token = nil
+        XCTAssertEqual(status(store), .stopped(.signInExpired, since: now, lastComplete: saved))
+    }
+
+    private func signInAgain(_ store: Store, account: String = "account", apple: String = "apple", token new: String) async -> SignInAgain.Outcome {
+        await SignInAgain.finish(athlete: athlete, context: context, apiClient: APIClient(server), tokenStore: store, now: now) {
+            .init(sessionToken: new, athlete: .init(id: account, appleUserId: apple))
+        }
+    }
+
+    /// Logged out from another device with work on the phone; part of it had arrived before its answer got lost.
+    func testSigningInAgainBringsEverythingUpOnce() async {
+        let store = Store(token("account"))
+        game("a")
+        _ = await sync(with: store)
+        game("b")
+        let queue = SyncQueue(apiClient: APIClient(server), tokenStore: store, modelContext: context)
+        _ = workout("arrived")
+        server.answerLost = ["syncSession", "pushState"]
+        _ = await queue.drainPendingSessions()
+        _ = await sync(with: store)
+        server.answerLost = []
+        for id in ["w1", "w2", "w3"] { _ = workout(id) }
+        refuse("signed_out")
+        server.calls = []
+        let drained = await queue.drainPendingSessions()
+        XCTAssertEqual(drained.failed, 4, "all of them wait")
+        XCTAssertEqual(server.calls.count, 1, "and the server isn't asked again for each")
+        _ = await sync(with: store)
+        server.before = { _ in }
+        server.now += 60
+        let outcome = await signInAgain(store, token: token("account", 2))
+        XCTAssertEqual(outcome, .resumed(saved: true))
+        XCTAssertEqual(store.token, token("account", 2))
+        XCTAssertEqual(server.sessions.keys.sorted(), ["arrived", "w1", "w2", "w3"])
+        XCTAssertEqual(games, ["a", "b"])
+        XCTAssertEqual(athlete.sessions.count, 4)
+        XCTAssertEqual(status(store), .saved(now))
+    }
+
+    func testAnotherAccountGetsNothingAndChangesNothing() async {
+        let store = Store(token("account"))
+        game("a")
+        refuse("expired")
+        _ = await sync(with: store)
+        server.before = { _ in }
+        server.calls = []
+        for (id, apple) in [("other", "other-apple"), ("other", "apple"), ("account", "other-apple")] {
+            let outcome = await signInAgain(store, account: id, apple: apple, token: token(id, 9))
+            XCTAssertEqual(outcome, .otherAccount)
+        }
+        XCTAssertEqual(store.token, token("account"), "the other sign-in isn't kept")
+        XCTAssertEqual(server.signedOut.count, 3, "and ends at once")
+        XCTAssertEqual(Set(server.calls), ["signOut"])
+        XCTAssertEqual(games, ["a"])
+        XCTAssertEqual(BackupHealth.load().problem, .signInExpired)
+    }
+
+    func testADeletedAccountIsNeverMadeAnew() async {
+        let store = Store(token("account"))
+        game("a")
+        let outcome = await SignInAgain.finish(athlete: athlete, context: context, apiClient: APIClient(server), tokenStore: store, now: now) {
+            throw APIClient.APIError.http(status: 400, code: "missing_birth_date")
+        }
+        XCTAssertEqual(outcome, .noAccount)
+        XCTAssertEqual(games, ["a"])
+        XCTAssertEqual(server.calls, [])
+    }
+
+    /// Even if a foreign sign-in were stored: nothing of this athlete goes up with it, nothing comes down.
+    func testAForeignSignInSendsNothing() async {
+        let store = Store(token("other"))
+        game("a")
+        _ = workout("w")
+        let queue = SyncQueue(apiClient: APIClient(server), tokenStore: store, modelContext: context)
+        _ = await queue.drainPendingSessions()
+        let reached = await sync(with: store)
+        await CloudSync.restoreRows(athlete: athlete, context: context, apiClient: APIClient(server), full: true, tokenStore: store, now: now)
+        XCTAssertFalse(reached)
+        XCTAssertEqual(server.calls, [])
+        XCTAssertEqual(BackupHealth.load().problem, .otherAccount)
+    }
+
+    /// A sync is under way; the athlete logs out and someone else signs in on this phone before each of its answers comes.
+    func testALateAnswerNeverTouchesTheNextAccount() async {
+        for request in ["fetchState", "pushState", "deleteState", "pushMarker", "fetchSessions"] {
+            for failing in [false, true] {
+                newPhone()
+                server = FakeServer()
+                server.states["competitions"] = .init(json: Data("[]".utf8), updatedAt: now.addingTimeInterval(-60))
+                let store = Store(token("account"))
+                game("old")
+                if request == "deleteState" { CloudSync.pendingDeletes = ["settings.campus"] }
+                if request == "pushMarker" { CloudSync.twinDeletedAt = now }
+                let old = athlete, oldContext = context
+                var switched = false
+                server.before = { [self] name in
+                    guard name == request, !switched else { return }
+                    switched = true
+                    old.isDeleted = true
+                    old.modelContext = nil
+                    newPhone()
+                    athlete.id = "next"
+                    athlete.appleUserId = "next-apple"
+                    store.token = token("next")
+                    if failing { throw APIClient.APIError.http(status: 401, code: "signed_out") }
+                }
+                let client = APIClient(server)
+                _ = await CloudSync.sync(athlete: old, context: oldContext, apiClient: client, tokenStore: store, now: now)
+                await CloudSync.restoreRows(athlete: old, context: oldContext, apiClient: client, full: true, tokenStore: store, now: now)
+                if request == "fetchSessions", !switched {
+                    await CloudSync.restoreRows(athlete: old, context: oldContext, apiClient: client, full: true, tokenStore: Store(token("account")), now: now)
+                }
+                XCTAssertTrue(switched, request)
+                XCTAssertEqual(games, [], request)
+                XCTAssertNil(BackupHealth.load().problem, "\(request): the old answer says nothing about the new sign-in")
+                XCTAssertNil(BackupHealth.load().lastComplete, request)
+                XCTAssertNil(UserDefaults.standard.data(forKey: "cloud.meta"), request)
+            }
+        }
+    }
+
+    // MARK: The day status is sealed
+
+    private func setDay(_ status: String?) { UserDefaults.standard.set(status.map { Data("{\"status\":\"\($0)\",\"from\":1}".utf8) }, forKey: "dayStatus.v1") }
+    private var dayStatus: String? {
+        UserDefaults.standard.data(forKey: "dayStatus.v1").flatMap { (try? JSONSerialization.jsonObject(with: $0)) as? [String: Any] }?["status"] as? String
+    }
+    private func readable(_ text: String) -> Bool { server.states.values.contains { String(decoding: $0.json, as: UTF8.self).contains(text) } }
+    private let olderApp = { (status: String, unit: String) in
+        Data("{\"dayStatus.v1\":{\"data\":\"\(Data("{\"status\":\"\(status)\",\"from\":1}".utf8).base64EncodedString())\"},\"weightUnit\":{\"string\":\"\(unit)\"}}".utf8)
+    }
+
+    func testTheDayStatusIsNeverReadableOnTheServerAndReachesASecondPhone() async {
+        for status in ["sick", "concussion"] {
+            newPhone()
+            server.states = [:]
+            setDay(status)
+            UserDefaults.standard.set("x", forKey: "dayStatus.planned.v1")
+            await sync()
+            XCTAssertFalse(readable("dayStatus"))
+            newPhone()
+            server.now += 60
+            await sync()
+            XCTAssertEqual(dayStatus, status)
+            XCTAssertEqual(UserDefaults.standard.string(forKey: "dayStatus.planned.v1"), "x")
+            // Cleared here: gone everywhere, and it doesn't come back.
+            setDay(nil)
+            server.now += 60
+            await sync()
+            newPhone()
+            await sync()
+            XCTAssertNil(dayStatus)
+        }
+    }
+
+    /// A new phone finds only the readable copy of an older build: the pause comes along, and the copy is replaced.
+    func testAnOlderCopyIsTakenOverAndCleaned() async {
+        server.states["settings.app"] = .init(json: olderApp("concussion", "kg"), updatedAt: now.addingTimeInterval(-60))
+        await sync()
+        XCTAssertEqual(dayStatus, "concussion")
+        XCTAssertEqual(UserDefaults.standard.string(forKey: "weightUnit"), "kg")
+        XCTAssertFalse(readable("dayStatus"))
+        server.now += 60
+        await sync()
+        newPhone()
+        server.now += 60
+        await sync()
+        XCTAssertEqual(dayStatus, "concussion")
+    }
+
+    /// The update itself is no edit: another phone's newer setting stays, and so does this phone's pause.
+    func testUpdatingTheAppLosesNothing() async {
+        setDay("concussion")
+        UserDefaults.standard.set("kg", forKey: "weightUnit")
+        let at = now
+        let before = olderApp("concussion", "kg")
+        server.states["settings.app"] = .init(json: olderApp("concussion", "lb"), updatedAt: at.addingTimeInterval(30))
+        server.states["settings.safety"] = nil
+        let meta = ["settings.app": CloudSync.Meta(hash: CloudSync.digest(before), updatedAt: at)]
+        UserDefaults.standard.set(try? JSONEncoder().encode(meta), forKey: "cloud.meta")
+        server.now += 60
+        await sync()
+        XCTAssertEqual(UserDefaults.standard.string(forKey: "weightUnit"), "lb")
+        XCTAssertEqual(dayStatus, "concussion")
+        XCTAssertFalse(readable("dayStatus"))
+    }
+
+    /// A sealed copy from an older build knows nothing of the day status: taking it must not clear a pause, and the pause goes up.
+    func testAnOlderSealedCopyNeverClearsAPause() async throws {
+        await sync()
+        UserDefaults.standard.set("old", forKey: "safety.note")
+        server.now += 60
+        await sync()
+        let sealed = try XCTUnwrap(server.states["settings.safety"])
+        setDay("concussion")
+        server.now += 60
+        let key = try XCTUnwrap(CloudSeal.key())
+        let other = try XCTUnwrap(CloudSeal.seal(Data("{\"safety.note\":{\"string\":\"new\"}}".utf8), key: key))
+        server.states["settings.safety"] = .init(json: other, updatedAt: now.addingTimeInterval(90))
+        XCTAssertNotEqual(sealed.json, other)
+        await sync()
+        XCTAssertEqual(dayStatus, "concussion")
+        server.now += 120
+        await sync()
+        newPhone()
+        server.now += 60
+        await sync()
+        XCTAssertEqual(dayStatus, "concussion")
+        XCTAssertEqual(UserDefaults.standard.string(forKey: "safety.note"), "new")
+    }
+
+    /// A guest signs in to an account that still has an older build's readable copy: joined, and not written back readable.
+    func testAGuestMergeNeverWritesTheDayStatusBackReadable() async {
+        for (here, there, expected) in [(nil, "concussion", "concussion"), ("sick", "concussion", "concussion"), ("concussion", "sick", "concussion"), (nil, "sick", "sick")] as [(String?, String, String)] {
+            newPhone()
+            server.states = ["settings.app": .init(json: olderApp(there, "kg"), updatedAt: now.addingTimeInterval(-60))]
+            setDay(here)
+            GuestMerge.begin()
+            await sync()
+            server.now += 60
+            await sync()
+            XCTAssertEqual(dayStatus, expected, "\(here ?? "nothing") and \(there)")
+            XCTAssertFalse(readable("dayStatus"), "\(here ?? "nothing") and \(there)")
+        }
+    }
+
+    /// Two phones, one not updated yet: its readable copies can add a head-injury pause here, never clear one.
+    func testAPhoneThatIsNotUpdatedNeverClearsAPauseHere() async {
+        setDay("concussion")
+        await sync()
+        for (n, status) in ["sick", "travel", "concussion"].enumerated() {
+            server.now += 60
+            server.states["settings.app"] = .init(json: olderApp(status, "u\(n)"), updatedAt: now)
+            server.now += 60
+            await sync()
+            XCTAssertEqual(dayStatus, "concussion")
+            XCTAssertEqual(UserDefaults.standard.string(forKey: "weightUnit"), "u\(n)")
+            XCTAssertFalse(readable("dayStatus"))
+        }
+        server.now += 60
+        server.states["settings.app"] = .init(json: Data("{\"weightUnit\":{\"string\":\"kg\"}}".utf8), updatedAt: now)
+        server.now += 60
+        await sync()
+        XCTAssertEqual(dayStatus, "concussion")
+    }
+
+    // MARK: Two phones, one account (the three-way merge in the real sync)
+
+    private final class Phone {
+        var values: [String: Any] = [:], context = ModelContext(), athlete = Athlete(), skew: TimeInterval = 0
+    }
+
+    private func put(_ values: [String: Any]) {
+        for key in UserDefaults.standard.dictionaryRepresentation().keys { UserDefaults.standard.removeObject(forKey: key) }
+        for (key, value) in values { UserDefaults.standard.set(value, forKey: key) }
+    }
+
+    private func on(_ phone: Phone, _ work: () async -> Void) async {
+        put(phone.values)
+        (context, athlete) = (phone.context, phone.athlete)
+        await work()
+        phone.values = UserDefaults.standard.dictionaryRepresentation()
+    }
+
+    private func newPair() -> [Phone] {
+        (0..<2).map { _ in
+            newPhone()
+            let phone = Phone()
+            (phone.context, phone.athlete, phone.values) = (context, athlete, UserDefaults.standard.dictionaryRepresentation())
+            return phone
+        }
+    }
+
+    private func delete(_ id: String) { athlete.competitions.filter { $0.id == id }.forEach { context.delete($0) } }
+
+    func testTwoPhonesThatBothChangedTheGamesKeepBoth() async {
+        let phones = newPair()
+        await on(phones[0]) { game("a"); game("b"); await sync() }
+        await on(phones[1]) { await sync(); game("second"); delete("a") }
+        server.now += 60
+        await on(phones[0]) { game("first"); await sync() }
+        server.now += 60
+        await on(phones[1]) { await sync(); XCTAssertEqual(games, ["b", "first", "second"]) }
+        await on(phones[0]) { await sync(); XCTAssertEqual(games, ["b", "first", "second"]) }
+    }
+
+    /// Hundreds of histories: offline stretches, lost answers, a wrong clock, the other phone writing in the middle of an upload.
+    func testRandomHistoriesOfTwoPhonesLoseNothing() async {
+        struct Dice: RandomNumberGenerator { var s: UInt64; mutating func next() -> UInt64 { s = s &* 6364136223846793005 &+ 1442695040888963407; return s ^ (s >> 29) } }
+        var merges = 0
+        for seed in 1...120 {
+            var dice = Dice(s: UInt64(seed) &* 7919)
+            server = FakeServer()
+            CloudSeal.keychain = nil
+            let phones = newPair()
+            phones[1].skew = [0, 0, -7200, 90][Int.random(in: 0..<4, using: &dice)]
+            var added: Set<String> = [], removed: Set<String> = [], learned: Set<String> = []
+            for step in 0..<14 {
+                server.now += Double.random(in: 1...5000, using: &dice)
+                let who = Int.random(in: 0..<2, using: &dice), phone = phones[who]
+                let id = "\(who)-\(step)", what = Int.random(in: 0..<8, using: &dice), pick = Int.random(in: 0..<100, using: &dice)
+                let trouble = Int.random(in: 0..<6, using: &dice)
+                await on(phone) {
+                    switch what {
+                    case 0...2: game(id); added.insert(id)
+                    case 3: if !games.isEmpty { let gone = games[pick % games.count]; delete(gone); removed.insert(gone) }
+                    case 4:
+                        let all = (UserDefaults.standard.string(forKey: "campus.learned") ?? "").split(separator: ",").map(String.init) + [id]
+                        UserDefaults.standard.set(all.joined(separator: ","), forKey: "campus.learned")
+                        learned.insert(id)
+                    default:
+                        if trouble == 0 { server.answerLost = ["pushState"] }
+                        if trouble == 1 { server.before = { _ in throw APIClient.APIError.transport(underlying: URLError(.timedOut)) } }
+                        await sync(now.addingTimeInterval(phone.skew))
+                        server.answerLost = []
+                        server.before = { _ in }
+                        merges += 1
+                    }
+                }
+            }
+            for _ in 0..<3 { for phone in phones { server.now += 60; await on(phone) { await sync(now.addingTimeInterval(phone.skew)) } } }
+            for phone in phones {
+                await on(phone) {
+                    XCTAssertEqual(Set(games), added.subtracting(removed), "history \(seed)")
+                    XCTAssertEqual(Set((UserDefaults.standard.string(forKey: "campus.learned") ?? "").split(separator: ",").map(String.init)), learned, "history \(seed)")
+                }
+            }
+        }
+        XCTAssertGreaterThan(merges, 300)
+    }
+
+    /// A pause after a head injury said on one phone outlives whatever the other phone saves that didn't know of it (kg to lb, a pain note).
+    func testASecondPhoneNeverEndsAHeadInjuryPause() async {
+        for other in ["weightUnit", "safety.note"] {
+            server.states = [:]
+            let phones = newPair()
+            for phone in phones { await on(phone) { UserDefaults.standard.set("old", forKey: other); await sync() }; server.now += 60 }
+            await on(phones[0]) { setDay("concussion") }
+            await on(phones[1]) { UserDefaults.standard.set("new", forKey: other); await sync() }
+            for _ in 0..<2 {
+                for phone in phones {
+                    server.now += 60
+                    await on(phone) { await sync(); XCTAssertEqual(UserDefaults.standard.string(forKey: other), "new") }
+                }
+            }
+            for phone in phones { await on(phone) { XCTAssertEqual(dayStatus, "concussion", other) } }
+            // Ended by the athlete on the phone that knows of it: ended on both.
+            await on(phones[1]) { setDay(nil); server.now += 60; await sync() }
+            await on(phones[0]) { server.now += 60; await sync(); XCTAssertNil(dayStatus, other) }
+        }
+    }
+
+    // MARK: A reset stays a reset (#24)
+
+    private func learn(_ id: String) {
+        UserDefaults.standard.set(((UserDefaults.standard.string(forKey: "campus.learned") ?? "").split(separator: ",").map(String.init) + [id]).joined(separator: ","), forKey: "campus.learned")
+    }
+    private var learnedHere: Set<String> { Set((UserDefaults.standard.string(forKey: "campus.learned") ?? "").split(separator: ",").map(String.init)) }
+    private func resetCampus() async {
+        for key in UserDefaults.standard.dictionaryRepresentation().keys where key.hasPrefix("campus.") { UserDefaults.standard.removeObject(forKey: key) }
+        await CloudSync.deleteBackup(CloudSync.campusKey, apiClient: APIClient(server), tokenStore: KeychainTokenStore())
+    }
+
+    /// Also when a phone that was away uploads later, when answers get lost, when two phones reset, and when it is tapped in the middle of a sync.
+    func testRandomHistoriesNeverBringBackWhatWasReset() async {
+        struct Dice: RandomNumberGenerator { var s: UInt64; mutating func next() -> UInt64 { s = s &* 6364136223846793005 &+ 1442695040888963407; return s ^ (s >> 29) } }
+        var resets = 0
+        for seed in 1...150 {
+            var dice = Dice(s: UInt64(seed) &* 104729)
+            server = FakeServer()
+            server.resets = [CloudSync.campusKey: 0, CloudSync.twinKey: 0]
+            CloudSeal.keychain = nil
+            let phones = newPair()
+            for phone in phones { server.now += 60; await on(phone) { await sync() } }
+            /// What a phone had learned or seen when it reset: none of it may ever be anywhere again.
+            var gone: Set<String> = []
+            for step in 0..<14 {
+                server.now += Double.random(in: 1...5000, using: &dice)
+                let who = Int.random(in: 0..<2, using: &dice), what = Int.random(in: 0..<9, using: &dice), trouble = Int.random(in: 0..<8, using: &dice)
+                await on(phones[who]) {
+                    let fails: (String) async throws -> Void = { _ in throw APIClient.APIError.transport(underlying: URLError(.timedOut)) }
+                    if trouble == 0 { server.before = fails }
+                    if trouble == 1 { server.answerLost = ["deleteState"] }
+                    if trouble == 2 { server.answerLost = ["pushState"] }
+                    switch what {
+                    case 0...3: learn("\(who)-\(step)")
+                    case 4: gone.formUnion(learnedHere); resets += 1; await resetCampus()
+                    case 5:
+                        // Tapped while a sync is on its way.
+                        var tapped = false
+                        let at = trouble % 2 == 0 ? "fetchState" : "pushState"
+                        let usual = server.before
+                        server.before = { [self] name in
+                            if name == at, !tapped { tapped = true; gone.formUnion(learnedHere); resets += 1; await resetCampus() }
+                            try await usual(name)
+                        }
+                        await sync()
+                    default: await sync()
+                    }
+                    server.before = { _ in }
+                    server.answerLost = []
+                }
+            }
+            for _ in 0..<4 { for phone in phones { server.now += 60; await on(phone) { await sync() } } }
+            var ends: [Set<String>] = []
+            for phone in phones { await on(phone) { ends.append(learnedHere) } }
+            XCTAssertTrue(ends[0].isDisjoint(with: gone) && ends[1].isDisjoint(with: gone), "came back in history \(seed): \(ends[0].union(ends[1]).intersection(gone))")
+            XCTAssertEqual(ends[0], ends[1], "history \(seed)")
+        }
+        XCTAssertGreaterThan(resets, 200)
+    }
+
+    func testAServerRestoredFromAnOlderBackupHearsOfTheResetAgain() async {
+        server.resets = [CloudSync.campusKey: 0, CloudSync.twinKey: 0]
+        learn("old")
+        await sync()
+        let before = server.states
+        server.now += 60
+        await resetCampus()
+        learn("new")
+        await sync()
+        (server.states, server.resets) = (before, [CloudSync.campusKey: 0, CloudSync.twinKey: 0])
+        server.now += 60
+        await sync()
+        XCTAssertEqual(learnedHere, ["new"])
+        XCTAssertEqual(server.resets?[CloudSync.campusKey], 1)
+        newPhone()
+        await sync()
+        XCTAssertEqual(learnedHere, ["new"])
+    }
+
+    func testWhatAGuestMadeIsNotWhatWasReset() async {
+        server.resets = [CloudSync.campusKey: 3, CloudSync.twinKey: 0]
+        learn("mine")
+        GuestMerge.begin()
+        await sync()
+        server.now += 60
+        await sync()
+        XCTAssertEqual(learnedHere, ["mine"])
+        newPhone()
+        await sync()
+        XCTAssertEqual(learnedHere, ["mine"])
+    }
 }

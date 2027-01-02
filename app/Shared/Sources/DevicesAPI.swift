@@ -93,23 +93,6 @@ public extension APIClient {
     }
 }
 
-/// Why the server no longer takes this phone's sign-in. Nothing on the phone is lost by it: what wasn't backed up waits
-/// until the athlete signs in again, and is never wiped because of an answer like this.
-public enum SessionEnd: String, Sendable, Equatable {
-    /// Logged out from another device.
-    case signedOut = "signed_out"
-    /// The account was deleted.
-    case accountGone = "account_gone"
-    /// Too old.
-    case expired
-
-    /// nil for every other failure: no connection, a server fault, a missing parent's OK.
-    public init?(_ error: Error) {
-        guard case APIClient.APIError.http(status: 401, let code?) = error, let end = SessionEnd(rawValue: code) else { return nil }
-        self = end
-    }
-}
-
 public enum DeviceSessions {
     /// What this phone calls itself: the kind of device, never the name its owner gave it ("Sam's iPhone").
     public static let deviceWord: String = {

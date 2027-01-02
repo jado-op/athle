@@ -74,7 +74,7 @@ B098|linux|PracticeLogDraftTests.testChangingTheMoodKeepsEverythingElse
 B132|none|read in the code: the lesson colours follow light and dark
 B150|linux|CorrectedBugsTests.testB150NothingOnTheDayLiftsAHeadInjuryPause
 B150|mac|SafetyGateTests.testAHeadInjuryHoldsUntilItIsLiftedAndThenLetsGo
-B151|none|read in the code: games stay while a linked calendar can't be read
+B151|mac|CalendarSyncTodayTests.testACalendarThatCantBeReadKeepsItsGames
 B170|open|only announced: log out still deletes told and Health workouts. LogOutNoticeTests check a text the app never shows
 B171|none|read in the code (AddSportSheet.save). DataKeepingTests checks SportChange, which the app never calls
 B172|mac|AccountAndBackupTests.testTheWipeLeavesNothingBehind

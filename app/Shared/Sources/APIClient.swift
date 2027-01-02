@@ -360,16 +360,24 @@ public struct APIClient: Sendable {
     public struct SyncedDoc: Sendable, Equatable {
         public var json: Data
         public var updatedAt: Date
-        public init(json: Data, updatedAt: Date) { self.json = json; self.updatedAt = updatedAt }
+        /// The reset number this copy belongs to (`ResetNumbers`); only for the documents that have one.
+        public var reset: Int?
+        public init(json: Data, updatedAt: Date, reset: Int? = nil) { self.json = json; self.updatedAt = updatedAt; self.reset = reset }
     }
 
     /// GET /sync/state — every backed-up document, keyed by name.
     public func fetchState(sessionToken: String) async throws -> [String: SyncedDoc] {
+        try await fetchBackup(sessionToken: sessionToken).states
+    }
+
+    /// The documents and the reset numbers; nil from a server that doesn't keep them.
+    public func fetchBackup(sessionToken: String) async throws -> (states: [String: SyncedDoc], resets: [String: Int]?) {
         var request = URLRequest(url: baseURL.appending(path: "sync/state"))
         request.setValue("Bearer \(sessionToken)", forHTTPHeaderField: "Authorization")
         let (data, response) = try await perform(request)
         guard let http = response as? HTTPURLResponse, http.statusCode == 200 else { throw apiError(from: response, data: data) }
-        return try Self.decodeStates(data)
+        struct Resets: Decodable { let resets: [String: Int]? }
+        return (try Self.decodeStates(data), (try? JSONDecoder().decode(Resets.self, from: data))?.resets)
     }
 
     /// PUT /sync/state — the server keeps whichever copy is newer and returns
@@ -382,7 +390,9 @@ public struct APIClient: Sendable {
         var body: [String: Any] = [:]
         for (key, doc) in states {
             let value = try JSONSerialization.jsonObject(with: doc.json, options: [.fragmentsAllowed])
-            body[key] = ["value": value, "updatedAt": Self.iso8601Fractional(doc.updatedAt)]
+            var entry: [String: Any] = ["value": value, "updatedAt": Self.iso8601Fractional(doc.updatedAt)]
+            if let reset = doc.reset { entry["reset"] = reset }
+            body[key] = entry
         }
         request.httpBody = try JSONSerialization.data(withJSONObject: ["states": body])
         let (data, response) = try await perform(request)
@@ -400,12 +410,19 @@ public struct APIClient: Sendable {
         guard let http = response as? HTTPURLResponse, http.statusCode == 204 else { throw apiError(from: response, data: data) }
     }
 
-    public func deleteState(_ key: String, sessionToken: String) async throws {
-        var request = URLRequest(url: baseURL.appending(path: "sync/state/\(key)"))
+    /// With `reset`, the account's number is raised to it, once however often this is sent; the answer is the number now.
+    /// nil: nothing was numbered.
+    @discardableResult
+    public func deleteState(_ key: String, reset: Int? = nil, sessionToken: String) async throws -> Int? {
+        var url = baseURL.appending(path: "sync/state/\(key)")
+        if let reset { url.append(queryItems: [URLQueryItem(name: "reset", value: String(reset))]) }
+        var request = URLRequest(url: url)
         request.httpMethod = "DELETE"
         request.setValue("Bearer \(sessionToken)", forHTTPHeaderField: "Authorization")
         let (data, response) = try await perform(request)
-        guard let http = response as? HTTPURLResponse, http.statusCode == 204 else { throw apiError(from: response, data: data) }
+        guard let http = response as? HTTPURLResponse, http.statusCode == 204 || http.statusCode == 200 else { throw apiError(from: response, data: data) }
+        struct Answer: Decodable { let reset: Int? }
+        return (try? JSONDecoder().decode(Answer.self, from: data))?.reset
     }
 
     /// A check-in as the server stores it (restoring onto a new device).

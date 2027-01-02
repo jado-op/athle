@@ -21,8 +21,11 @@ enum HealthOutboxSender {
             do {
                 try await apiClient.postHealthNote(day: note.day, kind: note.kind, areas: note.areas, level: note.level, sessionToken: token)
                 HealthOutbox.removeFirst(note)
-            } catch APIClient.APIError.http(let status, _) {
-                guard HealthOutbox.answer(status: status) == .refused else { return }
+            } catch let error as APIClient.APIError {
+                guard case .http(let status, _) = error, HealthOutbox.answer(status: status) == .refused else {
+                    BackupHealth.note(error, sentWith: token, tokenStore: KeychainTokenStore())
+                    return
+                }
                 HealthOutbox.removeFirst(note)
             } catch {
                 return

@@ -29,25 +29,9 @@ should told workouts be backed up? Until then, use `LogOutNotice` in `MeSettings
 **B171, change sport: fixed, but the test checks something else.** `AddSportSheet.save` removes only the active sport (read). The Mac test checks
 `SportChange.replaceActive`, which the app never calls. *Recommended:* call it from `save()`, then the test counts.
 
-**B151, games deleted while a calendar can't be read: fixed, no test** (possible data loss, so the first one to add). What is left: a calendar
-picked from one phone can never be read on a second phone. There `removeMissing` stays false for good, so games cancelled in *other* linked calendars stay too, and
-links are downloaded on every check. Proposed Mac test for `AthleteJourneyTests`, **not compiled**:
-
-```swift
-func testACalendarThatCantBeReadKeepsItsGames() throws {
-    let context = try makeContext(), athlete = athlete(context, sport: "soccer")
-    let before = ScheduleStore.feeds
-    defer { ScheduleStore.feeds = before }
-    // Two connected calendars; build them as CalendarFeed is built elsewhere in the tests, with the ids "a" and "b".
-    ScheduleStore.feeds = [feed("a"), feed("b")]
-    let game = ScheduleEvent(id: "b-1", title: "Game vs. Tigers", start: .now.addingTimeInterval(3 * 86_400), kind: .game)
-    CalendarSync.applyGames(ImportedSchedule(byFeed: ["a": [], "b": [game]]), athlete: athlete, context: context)
-    CalendarSync.applyGames(ImportedSchedule(byFeed: ["a": []]), athlete: athlete, context: context)
-    XCTAssertEqual(athlete.competitions.count, 1, "calendar b was not read, its game is gone")
-    CalendarSync.applyGames(ImportedSchedule(byFeed: ["a": [], "b": []]), athlete: athlete, context: context)
-    XCTAssertEqual(athlete.competitions.count, 0, "read and empty: the game really is off")
-}
-```
+**B151, games deleted while a calendar can't be read: fixed, test added** (`CalendarSyncTodayTests.testACalendarThatCantBeReadKeepsItsGames`, Mac only). What is
+left: a calendar picked from one phone can never be read on a second phone. There `removeMissing` stays false for good, so games cancelled in *other* linked
+calendars stay too, and links are downloaded on every check.
 
 ## Run it
 
@@ -88,7 +72,7 @@ Last run, 2027-01-02: exit 0. 1,350 engine tests passed, 38 checks in the list p
 | B098 Editing a practice log silently drops data and adds invented numbers | Linux | `PracticeLogDraftTests.testChangingTheMoodKeepsEverythingElse` | yes |
 | B132 Dark mode: lesson text and the "Not quite" panel are dark on dark | Read | `CampusView`, uses the scheme | |
 | B150 Day chip lifts a head-injury training pause with one Save | Linux + Mac | `CorrectedBugsTests.testB150…` (new: nothing offers it); that the store refuses: Mac `SafetyGateTests` | yes |
-| B151 New phone: all upcoming games from a phone calendar are deleted, then also on the old phone | Read | `CalendarSync.applyGames`, see above | |
+| B151 New phone: all upcoming games from a phone calendar are deleted, then also on the old phone | Mac only | `CalendarSyncTodayTests.testACalendarThatCantBeReadKeepsItsGames` | |
 | B170 Logging out permanently deletes every workout from Apple Health and every workout told to ATHLE, although the dialog promises to bring everything back | **Not fixed** | see above | |
 | B171 'Change sport' deletes all of a Pro athlete's other sports without warning | Read | `AddSportSheet.save`, see above | |
 | B172 Delete account and Log out leave the emergency card, the old plan and the Fitbit sign-in on the phone | Mac, in part | `AccountAndBackupTests.testTheWipeLeavesNothingBehind` (rows, settings, token). Emergency card, plan, Google: read | not run |
@@ -122,5 +106,5 @@ Not tried this way: the Mac tests and the server test.
 ## Still to do
 
 1. B170 (Jacob's side), then B171's one-line call.
-2. The B151 test on a Mac.
+2. ~~The B151 test on a Mac.~~ Added on `task/signin-and-backup`.
 3. When a new test is added to the list in `tools/regression-suite.sh`, check first that the app calls what it tests.

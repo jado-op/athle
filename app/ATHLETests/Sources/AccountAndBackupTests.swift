@@ -206,7 +206,8 @@ final class AccountAndBackupTests: XCTestCase {
 
     func testSettingsGroupsKeepUnrelatedKeysOut() {
         XCTAssertEqual(CloudSync.settingGroup(of: "campus.xp"), "campus")
-        XCTAssertEqual(CloudSync.settingGroup(of: "dayStatus.v1"), "app")
+        XCTAssertEqual(CloudSync.settingGroup(of: "dayStatus.v1"), "safety", "sealed with the private notes")
+        XCTAssertEqual(CloudSync.settingGroup(of: "weightUnit"), "app")
         XCTAssertNil(CloudSync.settingGroup(of: "cloud.meta"), "sync bookkeeping never syncs itself")
         XCTAssertNil(CloudSync.settingGroup(of: "healthPermissionAsked"), "per-device permission prompts stay per device")
         XCTAssertNil(CloudSync.settingGroup(of: "mindset.goals"), "cut features (season goals) are no longer backed up")

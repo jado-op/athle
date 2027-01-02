@@ -26,12 +26,15 @@ public enum CloudSync {
 
     /// UserDefaults keys that belong to the athlete (not to this device).
     static let settingsKeys: Set<String> = [
-        "dayStatus.v1", "reminderSettings", "home.introSeen", "appTourSeen",
+        "reminderSettings", "home.introSeen", "appTourSeen",
         "libraryOpened", "gameStartMinutes", "weightUnit",
         "freeSportSwitchDates", "season.preSeasonStart",
     ]
     /// Whole families of athlete keys, including ones later features add.
     static let settingsPrefixes = ["campus.", "schedule.", "plans.", "progress.", "profile.", "tip.", "mindset.", "benchmark.", "calendar.", "safety.", "league.", "academyTwin.", "detail."]
+    /// The kind of day (sick, training paused after a head injury, away): health, so it travels with the sealed `safety.` group
+    /// (Jacob, 2027-01-02). Builds before that kept it in the group "app"; see `DayStatusBackup`.
+    nonisolated static let dayStatusPrefix = "dayStatus."
     /// Keys of cut features (season goals, off-season program, training
     /// together): no longer backed up or restored, and cleared from this phone.
     static let retiredKeys: Set<String> = ["mindset.goals", "mindset.focusDone", "plans.program", "league.partnerNickname"]
@@ -49,6 +52,7 @@ public enum CloudSync {
     /// another both survive.
     static func settingGroup(of key: String) -> String? {
         if retiredKeys.contains(key) || phoneOnlyKeys.contains(key) { return nil }
+        if key.hasPrefix(dayStatusPrefix) { return DayStatusBackup.group }
         if let prefix = settingsPrefixes.first(where: { key.hasPrefix($0) }) { return String(prefix.dropLast()) }
         return settingsKeys.contains(key) ? "app" : nil
     }
@@ -81,17 +85,31 @@ public enum CloudSync {
         athlete: Athlete, context: ModelContext, apiClient: APIClient,
         tokenStore: any TokenStore = KeychainTokenStore(), now: Date = .now
     ) async -> Bool {
-        guard !DemoData.isEnabled, let token = try? tokenStore.read() else { return false }
+        guard !DemoData.isEnabled, let token = try? tokenStore.read(), isStill(athlete, token) else { return false }
+        /// nil when the request failed; why is noted for `status`.
+        func asked<T: Sendable>(_ request: () async throws -> T) async -> T? {
+            do { return try await request() } catch {
+                BackupHealth.note(error, sentWith: token, tokenStore: tokenStore, now: now)
+                return nil
+            }
+        }
         retireMealsBackupOnce()
         let workoutsDeleted = await sendSessionDeletes(apiClient: apiClient, tokenStore: tokenStore)
         // Each request suspends: the athlete may have logged out meanwhile, and a deleted one must not be read.
         guard !athlete.isDeleted, athlete.modelContext != nil else { return false }
         // Deletions first ("Delete twin" made offline), so they can't come back.
         for key in deletesWaiting(for: athlete) {
-            let deleted = (try? await apiClient.deleteState(key, sessionToken: token)) != nil
+            let sentReset = ResetNumbers.own(key).flatMap { $0 > 0 ? $0 : nil }
+            let answer: Int?? = await asked { try await apiClient.deleteState(key, reset: sentReset, sessionToken: token) }
             guard !athlete.isDeleted, athlete.modelContext != nil else { return false }
-            if deleted {
-                pendingDeletes.removeAll { $0 == key }
+            if let current = answer {
+                // Reset again while this one was on its way: that one still goes.
+                if ResetNumbers.own(key) == sentReset { pendingDeletes.removeAll { $0 == key } }
+                // Another phone reset it more often: what was made here belongs to a number that is over.
+                if let current, let sentReset, current > sentReset, ResetNumbers.own(key) == sentReset {
+                    clear(key)
+                    ResetNumbers.adopt(current, key)
+                }
             } else if key == "meals" {
                 // The retired meal log: best effort, tried again next time —
                 // it never holds up the rest of the backup.
@@ -104,7 +122,7 @@ public enum CloudSync {
         // phones delete their copy too instead of pushing it back.
         if let deletedAt = twinDeletedAt {
             let marker = try? JSONSerialization.data(withJSONObject: ["at": deletedAt.timeIntervalSince1970])
-            guard let marker, (try? await apiClient.pushState([twinMarkerKey: .init(json: marker, updatedAt: deletedAt)], sessionToken: token)) != nil
+            guard let marker, await asked({ try await apiClient.pushState([twinMarkerKey: .init(json: marker, updatedAt: deletedAt)], sessionToken: token) }) != nil
             else { return false }
             // Logged out meanwhile: this account's deletion must not count for the next one on this phone.
             guard !athlete.isDeleted, athlete.modelContext != nil else { return false }
@@ -112,7 +130,8 @@ public enum CloudSync {
             // This phone's own deletion is done here already; what was made since belongs to a new twin.
             twinMarkerDone = max(twinMarkerDone ?? .distantPast, deletedAt)
         }
-        guard let remote = try? await apiClient.fetchState(sessionToken: token) else { return false }
+        guard let backup = await asked({ try await apiClient.fetchBackup(sessionToken: token) }) else { return false }
+        var remote = backup.states
         // The fetch suspended; the athlete may have logged out meanwhile.
         guard !athlete.isDeleted, athlete.modelContext != nil else { return false }
 
@@ -128,8 +147,30 @@ public enum CloudSync {
             if guest?.done.contains(twinKey) ?? true, (meta[twinKey]?.updatedAt ?? .distantPast) < marker.updatedAt {
                 AcademyStore.delete()
                 meta[twinKey] = nil
+                SyncBase.forget(twinKey)
             }
             twinMarkerDone = marker.updatedAt
+        }
+        for (key, current) in backup.resets ?? [:] where resettable.contains(key) && !pendingDeletes.contains(key) {
+            let own = ResetNumbers.own(key)
+            if let own, own > current {
+                // The server came back from an older backup and forgot a reset: it hears of it again, then this phone's copy goes up.
+                guard let answer = await asked({ try await apiClient.deleteState(key, reset: own, sessionToken: token) }),
+                      !athlete.isDeleted, athlete.modelContext != nil else { return false }
+                guard answer == own else { return false }
+                remote[key] = nil
+                meta[key] = nil
+            } else if current > (own ?? 0) {
+                // Reset on another phone. What a guest made, or what never was in this backup, isn't what was reset.
+                let mine = own == nil && (guest.map { !$0.done.contains(key) } ?? false || meta[key] == nil)
+                if !mine {
+                    clear(key)
+                    meta[key] = nil
+                }
+                ResetNumbers.adopt(current, key)
+            } else if own == nil {
+                ResetNumbers.adopt(current, key)
+            }
         }
         if guest?.gameIDs.isEmpty == true, let theirs = remote["competitions"] {
             guest?.gameIDs = GuestMerge.sameGames(phone: export("competitions", athlete: athlete, now: now), account: theirs.json)
@@ -181,8 +222,9 @@ public enum CloudSync {
                                     updatedAt: max(now, stored.updatedAt.addingTimeInterval(0.01)))
                 continue
             }
-            // Written here while the key was missing: joined the same way, never replaced by the backup.
-            if waiting.contains(key), meta[key] == nil, local != Data("{}".utf8), let stored = server,
+            // Written here while the key was missing, or before the first sync on a new phone got through: joined the same way,
+            // never replaced by the backup.
+            if meta[key] == nil, sending[key] == nil, local != Data("{}".utf8), let stored = server,
                let both = GuestMerge.merged(key, phone: local, account: stored.json) {
                 apply(key, both, athlete: athlete, context: context, now: now)
                 toPush[key] = .init(json: export(key, athlete: athlete, now: now),
@@ -191,6 +233,12 @@ public enum CloudSync {
             }
             let hash = digest(local)
             var known = meta[key]
+            if key == "settings.app", let stored = server, DayStatusBackup.isIn(stored.json) {
+                // From before the day status was sealed. That it isn't in this document any more is no edit of the athlete's, and the
+                // earlier copy is replaced now.
+                if let old = known, old.hash != hash, old.hash == digest(DayStatusBackup.olderCopy(of: local)) { known = Meta(hash: hash, updatedAt: old.updatedAt) }
+                serverIsPlain = true
+            }
             // Our last upload arrived, only its answer got lost: the server's copy is this phone's own.
             // Or another phone wrote after it: then only what was typed here since is an edit. Older than ours: it never arrived,
             // and what was known before still counts.
@@ -202,6 +250,16 @@ public enum CloudSync {
                     known = sent
                 }
             }
+            // Edited here and on another phone since both were the same: both edits, not the later copy.
+            if let known, known.hash != hash, let server, server.updatedAt.timeIntervalSince(known.updatedAt) > 0.001,
+               let base = SyncBase.copy(key, digest: known.hash), let both = ThreeWayMerge.merged(key: key, base: base, mine: local, theirs: server.json) {
+                apply(key, both, athlete: athlete, context: context, now: now)
+                // The server's copy is in here now; what is more than that goes up.
+                meta[key] = joined(key, server)
+                toPush[key] = .init(json: export(key, athlete: athlete, now: now),
+                                    updatedAt: max(now, server.updatedAt.addingTimeInterval(0.01)))
+                continue
+            }
             var localStamp: Date? = known.map { $0.hash == hash ? $0.updatedAt : now }
             // Edited on top of the very copy the server has: newer, whatever this phone's clock says. Nobody else wrote since.
             if let known, known.hash != hash, let server, server.updatedAt.timeIntervalSince(known.updatedAt) < 0.001 {
@@ -210,11 +268,12 @@ public enum CloudSync {
             if let server, localStamp.map({ server.updatedAt > $0 }) ?? true {
                 // A new phone, or another phone saved a newer copy: take it.
                 apply(key, server.json, athlete: athlete, context: context, now: now)
-                meta[key] = Meta(hash: digest(export(key, athlete: athlete, now: now)), updatedAt: server.updatedAt)
+                meta[key] = settled(key, server, athlete: athlete, now: now)
             } else if let stamp = localStamp ?? (server == nil ? now : nil), server.map({ stamp > $0.updatedAt }) ?? true {
                 toPush[key] = .init(json: local, updatedAt: stamp)
             } else if let localStamp {
                 meta[key] = Meta(hash: hash, updatedAt: localStamp)
+                SyncBase.remember(key, local)
             }
             if serverIsPlain, toPush[key] == nil, let stored = server {
                 // Backed up before sealing existed: replace it with a sealed copy.
@@ -231,22 +290,29 @@ public enum CloudSync {
         if let guest, GuestMerge.pending() != nil { GuestMerge.setPending(guest) }
 
         leftOut = missed
-        guard !toPush.isEmpty else { finishGuestMerge(meta, remote: remote); return true }
+        guard !toPush.isEmpty else {
+            finishGuestMerge(meta, remote: remote)
+            BackupHealth.reached(complete: leftOut.isEmpty && !rowsWait(athlete), now: now)
+            return true
+        }
         var outgoing: [String: APIClient.SyncedDoc] = [:]
-        for (key, doc) in toPush {
+        for (key, value) in toPush {
+            var doc = value
+            if backup.resets != nil { doc.reset = ResetNumbers.own(key) }
             if CloudSeal.isSealed(documentKey: key, onServer: remote[key]?.json) {
                 guard let sealKey = CloudSeal.key(createIfMissing: false), let sealed = CloudSeal.seal(doc.json, key: sealKey) else {
                     leftOut.insert(key)
                     continue
                 }
-                outgoing[key] = .init(json: sealed, updatedAt: doc.updatedAt)
+                outgoing[key] = .init(json: sealed, updatedAt: doc.updatedAt, reset: doc.reset)
             } else {
                 outgoing[key] = doc
             }
         }
         // Noted before it goes: if the answer never comes, the next sync knows its own upload.
         saveMeta(toPush.filter { outgoing[$0.key] != nil }.mapValues { Meta(hash: digest($0.json), updatedAt: $0.updatedAt) }, sendingKey)
-        guard let returned = try? await apiClient.pushState(outgoing, sessionToken: token) else { return false }
+        for (key, doc) in toPush where outgoing[key] != nil { SyncBase.noteSent(key, doc.json) }
+        guard let returned = await asked({ try await apiClient.pushState(outgoing, sessionToken: token) }) else { return false }
         guard !athlete.isDeleted, athlete.modelContext != nil else { return false }
         var winners: [String: APIClient.SyncedDoc] = [:]
         for (key, doc) in returned {
@@ -265,9 +331,15 @@ public enum CloudSync {
             // Deleted while this upload was on its way: it may have put the twin back, so it is deleted again.
             toPush[twinKey] = nil
             meta[twinKey] = nil
+            SyncBase.forget(twinKey)
             if !pendingDeletes.contains(twinKey) { pendingDeletes.append(twinKey) }
         }
         for (key, sent) in toPush where outgoing[key] != nil {
+            // Reset while this was on its way: the deletion waiting takes care of what arrived, and nothing of it comes back here.
+            if pendingDeletes.contains(key) || outgoing[key]?.reset.map({ $0 != ResetNumbers.own(key) }) ?? false {
+                meta[key] = nil
+                continue
+            }
             guard let winner = winners[key] else {
                 leftOut.insert(key)
                 continue
@@ -280,12 +352,20 @@ public enum CloudSync {
                     continue
                 }
                 // Another phone wrote a newer copy between our pull and push.
+                let local = export(key, athlete: athlete, now: now)
+                if let known = meta[key], known.hash != digest(local), let base = SyncBase.copy(key, digest: known.hash),
+                   let both = ThreeWayMerge.merged(key: key, base: base, mine: local, theirs: winner.json) {
+                    apply(key, both, athlete: athlete, context: context, now: now)
+                    meta[key] = joined(key, winner)
+                    continue
+                }
                 apply(key, winner.json, athlete: athlete, context: context, now: now)
-                meta[key] = Meta(hash: digest(export(key, athlete: athlete, now: now)), updatedAt: winner.updatedAt)
+                meta[key] = settled(key, winner, athlete: athlete, now: now)
             } else {
                 // Ours won. Remember the server's own timestamp (it keeps
                 // milliseconds), so the next sync sees the two as equal.
                 meta[key] = Meta(hash: digest(sent.json), updatedAt: winner.updatedAt)
+                SyncBase.remember(key, sent.json)
             }
         }
         finishGuestMerge(meta, remote: remote)
@@ -293,7 +373,54 @@ public enum CloudSync {
         saveMeta(meta)
         saveMeta([:], sendingKey)
         waitingForKey = waiting.subtracting(meta.keys)
+        BackupHealth.reached(complete: leftOut.isEmpty && !rowsWait(athlete), now: now)
         return true
+    }
+
+    /// This phone's athlete is still here, and the sign-in is theirs. One of another account sends and brings nothing.
+    private static func isStill(_ athlete: Athlete, _ token: String) -> Bool {
+        guard !athlete.isDeleted, athlete.modelContext != nil else { return false }
+        guard SignInToken.belongs(token, to: athlete.id) else {
+            BackupHealth.note(.otherAccount)
+            return false
+        }
+        return true
+    }
+
+    /// What the athlete can be told about the backup. Compares everything on the phone with what was last saved, so it is
+    /// for a page that opens, not for every redraw.
+    public static func status(athlete: Athlete, tokenStore: any TokenStore = KeychainTokenStore(), now: Date = .now) -> BackupStatus {
+        guard !athlete.isGuest else { return .noAccount }
+        return .read(.load(), hasAccount: true, hasSignIn: (try? tokenStore.read()) != nil, unsent: hasUnsent(athlete, now: now), now: now)
+    }
+
+    private static func rowsWait(_ athlete: Athlete) -> Bool {
+        athlete.sessions.contains { $0.syncedAt == nil && $0.endedAt != nil } || athlete.checkIns.contains { $0.syncedAt == nil }
+    }
+
+    /// Something here isn't on the server yet: a workout, a check-in, a deletion, or a document edited since.
+    static func hasUnsent(_ athlete: Athlete, now: Date = .now) -> Bool {
+        if !leftOut.isEmpty || !sessionDeletes.isEmpty || pendingDeletes.contains(where: { $0 != "meals" }) || twinDeletedAt != nil { return true }
+        if rowsWait(athlete) { return true }
+        let meta = loadMeta()
+        // "summary" is worked out from the rest and changes by itself every Monday.
+        return exportAll(athlete: athlete, now: now).contains { key, local in
+            key != "summary" && meta[key]?.hash != digest(local) && !(meta[key] == nil && local == Data("{}".utf8))
+        }
+    }
+
+    /// What this phone holds after taking `doc`. When it kept a day status the copy didn't know, that is an edit: it goes up next.
+    private static func settled(_ key: String, _ doc: APIClient.SyncedDoc, athlete: Athlete, now: Date) -> Meta {
+        let kept = key == DayStatusBackup.documentKey && DayStatusBackup.isHere() && !DayStatusBackup.isIn(doc.json)
+        let here = export(key, athlete: athlete, now: now)
+        SyncBase.remember(key, here)
+        return Meta(hash: kept ? "" : digest(here), updatedAt: doc.updatedAt)
+    }
+
+    /// The server's copy as the one the next edit is compared with.
+    private static func joined(_ key: String, _ doc: APIClient.SyncedDoc) -> Meta {
+        SyncBase.remember(key, doc.json)
+        return Meta(hash: digest(doc.json), updatedAt: doc.updatedAt)
     }
 
     /// Documents both sides now agree on are merged for good; the rest (a sealed one whose key isn't here yet) wait.
@@ -313,7 +440,7 @@ public enum CloudSync {
         athlete: Athlete, context: ModelContext, apiClient: APIClient, full: Bool,
         tokenStore: any TokenStore = KeychainTokenStore(), now: Date = .now
     ) async {
-        guard !DemoData.isEnabled, let token = try? tokenStore.read() else { return }
+        guard !DemoData.isEnabled, let token = try? tokenStore.read(), isStill(athlete, token) else { return }
         let defaults = UserDefaults.standard
         let last = defaults.object(forKey: lastRowPullKey) as? Date
         // A time ahead of now is from a clock that was wrong: it doesn't count.
@@ -606,6 +733,7 @@ public enum CloudSync {
             if let setting = SettingValue(value) { out[key] = setting }
         }
         if let pack = BackupDictionaries.pack(stored) { out[BackupDictionaries.key(group: group)] = .data(pack) }
+        if group == DayStatusBackup.group, DayStatusBackup.isHere(defaults) { out[DayStatusBackup.marker] = .bool(true) }
         return out
     }
 
@@ -675,7 +803,11 @@ public enum CloudSync {
     }
 
     static func applySettings(_ settings: [String: SettingValue], group: String, to defaults: UserDefaults = .standard) {
+        if group == "app" { DayStatusBackup.adopt(fromOlderCopy: settings, defaults) }
+        let saysDayStatus = settings[DayStatusBackup.marker] != nil
         for key in defaults.dictionaryRepresentation().keys where settingGroup(of: key) == group && settings[key] == nil {
+            // A copy from a build that kept the day status elsewhere says nothing about it: a pause after a head injury stays.
+            if !saysDayStatus, key.hasPrefix(dayStatusPrefix) || key == DayStatusBackup.marker { continue }
             // Dictionaries (practice kinds, push-up sets) aren't in copies from older apps: missing isn't deleted.
             if let value = defaults.object(forKey: key), SettingValue(value) == nil { continue }
             defaults.removeObject(forKey: key)
@@ -715,14 +847,38 @@ public enum CloudSync {
         meta[key] = nil
         saveMeta(meta)
         waitingForKey.remove(key)
+        SyncBase.forget(key)
+        if resettable.contains(key) { ResetNumbers.raise(key) }
         var sending = loadMeta(sendingKey)
         sending[key] = nil
         saveMeta(sending, sendingKey)
         if !pendingDeletes.contains(key) { pendingDeletes.append(key) }
+        let reset = ResetNumbers.own(key).flatMap { $0 > 0 ? $0 : nil }
         guard !DemoData.isEnabled, let token = try? tokenStore.read(),
-              (try? await apiClient.deleteState(key, sessionToken: token)) != nil else { return false }
+              let answer = try? await apiClient.deleteState(key, reset: reset, sessionToken: token) as Int?? else { return false }
+        // Another phone is further on, or it was reset again meanwhile: the next sync settles it.
+        guard ResetNumbers.own(key) == reset, answer == nil || answer == .some(reset) else { return false }
         pendingDeletes.removeAll { $0 == key }
         return true
+    }
+
+    /// The documents a reset empties for good.
+    private static let resettable: Set<String> = [campusKey, twinKey]
+
+    /// This phone's copy of a document that was reset elsewhere.
+    private static func clear(_ key: String) {
+        if key == twinKey { AcademyStore.delete() }
+        if key == campusKey { clearCampus() }
+        SyncBase.forget(key)
+        for name in [metaKey, sendingKey] {
+            var notes = loadMeta(name)
+            notes[key] = nil
+            saveMeta(notes, name)
+        }
+    }
+
+    private static func clearCampus(_ defaults: UserDefaults = .standard) {
+        for key in defaults.dictionaryRepresentation().keys where key.hasPrefix("campus.") { defaults.removeObject(forKey: key) }
     }
 
     /// Food logging was retired: the old "meals" backup is deleted on the
@@ -750,9 +906,7 @@ public enum CloudSync {
     /// Campus's interview answers are part of the twin and go with "Delete twin".
     @discardableResult
     public static func resetCampus(defaults: UserDefaults = .standard) async -> Bool {
-        for key in defaults.dictionaryRepresentation().keys where key.hasPrefix("campus.") {
-            defaults.removeObject(forKey: key)
-        }
+        clearCampus(defaults)
         return await deleteBackup(campusKey)
     }
 
@@ -803,7 +957,7 @@ public enum CloudSync {
         var updatedAt: Date
     }
 
-    static func digest(_ data: Data) -> String {
+    nonisolated static func digest(_ data: Data) -> String {
         SHA256.hash(data: data).map { String(format: "%02x", $0) }.joined()
     }
 

@@ -142,14 +142,14 @@ They add only notes this phone keeps for itself (`cloud.waitingForKey`, `cloud.s
 
 | | Defect | Severity | Where |
 |---|---|---|---|
-| O1 | After 90 days, or after this phone is logged out elsewhere, backup stops silently. Nothing renews the sign-in. `LogOutNotice.signInAgain` exists and nothing uses it. Log out then says "We couldn't reach the server" and the way back deletes unsent data | **critical** | `sessionToken.js` (90 days), `MeSettingsView.swift:384`, `LogOutNotice.swift:69` |
-| O2 | Two phones replace each other's groups (#25) | high | `CloudSync.swift:151-166` |
-| O3 | Reset Campus returns (#24); Twin has weaker forms of it | high | `CloudSync.swift:632` |
+| O1 | **Corrected on `task/signin-and-backup`, needs the screen.** After 90 days, or after this phone is logged out elsewhere, backup stops silently. Nothing renews the sign-in. `LogOutNotice.signInAgain` exists and nothing uses it. Log out then says "We couldn't reach the server" and the way back deletes unsent data | **critical** | `sessionToken.js` (90 days), `MeSettingsView.swift:384`, `LogOutNotice.swift:69` |
+| O2 | **Corrected on `task/signin-and-backup`**, except uploads in the same seconds. Two phones replace each other's groups (#25) | high | `CloudSync.swift:151-166` |
+| O3 | **Corrected on `task/reset-generation` and `task/signin-and-backup`.** Reset Campus returns (#24); Twin has weaker forms of it | high | `CloudSync.swift:632` |
 | O5 | After a server restore, workouts and check-ins already marked as sent never go up again | high, only then | `SyncQueue.swift` |
 | O6 | Edits and deletions of a workout don't reach another phone | medium | `CloudSync.swift:289` |
 | O7 | Two check-ins for one day: the last to arrive wins, also when it is the older one | low | `sync.js`, `CloudSync.swift:261` |
 | O8 | The edit page accepts up to 99,999 seconds or kg, the server takes 86,400 s and 1,000 kg: such a workout waits forever and blocks a quiet log out | low | `SessionEditView.swift:327, 359, 376` |
-| O9 | Holidays told ahead and the end of the last illness are not backed up | low | `DayStatus.swift:108`, `SeasonPrograms.swift:9` |
+| O9 | Holidays told ahead: **corrected on `task/signin-and-backup`.** Holidays told ahead and the end of the last illness are not backed up | low | `DayStatus.swift:108`, `SeasonPrograms.swift:9` |
 
 ### On the server, already fixed on `task/backend-reliability`
 

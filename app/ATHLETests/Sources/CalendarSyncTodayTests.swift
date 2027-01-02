@@ -125,4 +125,19 @@ final class CalendarSyncTodayTests: XCTestCase {
         XCTAssertEqual(ScheduleStore.imported.fetchedAt, noon, "it is as old as it was, so the next look tries again")
         XCTAssertEqual(lines(athlete, noon), [])
     }
+
+    /// B151: a calendar that couldn't be read says nothing about its games. Only one that was read and no longer has them does.
+    func testACalendarThatCantBeReadKeepsItsGames() throws {
+        let (athlete, context) = try athlete()
+        ScheduleStore.feeds = ["a", "b"].map { CalendarFeed(id: $0, url: "https://calendar.example/\($0).ics", name: $0, role: .team) }
+        let game = ScheduleEvent(id: "b-1", title: "Game vs. Tigers", start: at(18).addingTimeInterval(3 * 86_400), kind: .game)
+        CalendarSync.applyGames(ImportedSchedule(byFeed: ["a": [], "b": [game]]), athlete: athlete, context: context, now: noon)
+        try context.save()
+        CalendarSync.applyGames(ImportedSchedule(byFeed: ["a": []]), athlete: athlete, context: context, now: noon)
+        try context.save()
+        XCTAssertEqual(athlete.competitions.count, 1, "calendar b was not read, its game stays")
+        CalendarSync.applyGames(ImportedSchedule(byFeed: ["a": [], "b": []]), athlete: athlete, context: context, now: noon)
+        try context.save()
+        XCTAssertEqual(athlete.competitions.count, 0, "read and empty: the game really is off")
+    }
 }

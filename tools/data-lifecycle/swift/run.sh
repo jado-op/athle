@@ -11,7 +11,7 @@ SRC=${2:-$(cd "$HERE/../../../app/Shared/Sources" && pwd)}
 W=$1
 mkdir -p "$W/Sources/App" "$W/Sources/SwiftData" "$W/Sources/CryptoKit" "$W/Tests/AppTests"
 rm -f "$W"/Sources/App/* "$W"/Tests/AppTests/*
-for f in CloudSync SyncQueue HealthOutbox GuestMerge BackupDictionaries TwinDeletionKept; do
+for f in CloudSync SyncQueue HealthOutbox GuestMerge BackupDictionaries TwinDeletionKept BackupHealth SignInAgain DayStatusBackup SyncBase ThreeWayMerge ResetNumbers; do
   [ -f "$SRC/$f.swift" ] && cp "$SRC/$f.swift" "$W/Sources/App/"
 done
 # Linux's #Predicate can't read these key paths: the same condition as a closure.
@@ -34,6 +34,9 @@ let package = Package(name: "App", targets: [
 ])
 EOF
 status=0
-nice docker run --rm -v "$W:/w" -w /w swift:6.0 swift test > "$W/log" 2>&1 || status=$?
+# TEST_FILTER=name runs only those tests. An interrupted run takes its container along.
+NAME="athle-sync-$$"
+trap 'docker kill "$NAME" > /dev/null 2>&1 || true' EXIT INT TERM
+nice docker run --rm --name "$NAME" -v "$W:/w" -w /w swift:6.0 swift test ${TEST_FILTER:+--filter "$TEST_FILTER"} > "$W/log" 2>&1 || status=$?
 grep -E "error:|Test Case.*(passed|failed)|Executed .* tests" "$W/log" | sort -u || true
 [ "$status" -eq 0 ] || { echo "FAILED (exit $status), full log: $W/log"; exit "$status"; }
