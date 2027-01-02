@@ -381,7 +381,7 @@ struct MeSettingsView: View {
                 let sessions = await queue.drainPendingSessions()
                 let checkIns = await queue.drainPendingCheckIns()
                 let backedUp = await CloudSync.sync(athlete: athlete, context: context, apiClient: client)
-                guard backedUp, sessions.failed == 0, checkIns.failed == 0 else {
+                guard backedUp, CloudSync.leftOut.isEmpty, sessions.failed == 0, checkIns.failed == 0 else {
                     isLoggingOut = false
                     accountProblem = .notBackedUp
                     return

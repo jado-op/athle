@@ -70,6 +70,10 @@ public enum CloudSync {
 
     // MARK: - Running a sync
 
+    /// What the last sync couldn't bring to the server although it reached it: a document too large, or private and
+    /// without the key, or a deleted workout ("workouts"). Log out asks before it deletes them.
+    private(set) static var leftOut: Set<String> = []
+
     /// Pull, merge and push every document. Quietly does nothing when not
     /// signed in or offline; returns whether it reached the server.
     @discardableResult
@@ -130,12 +134,18 @@ public enum CloudSync {
         var toPush: [String: APIClient.SyncedDoc] = [:]
         var waiting = waitingForKey
         let sending = loadMeta(sendingKey)
+        var missed: Set<String> = []
+        if !workoutsDeleted { missed.insert("workouts") }
+        func notReadable(_ key: String, _ local: Data) {
+            if meta[key] == nil { waiting.insert(key) }
+            if local != Data("{}".utf8), meta[key]?.hash != digest(local) { missed.insert(key) }
+        }
         for (key, local) in exportAll(athlete: athlete, now: now) {
             // Private groups go up sealed (CloudSeal); without a key they stay on this phone.
             let seals = CloudSeal.isSealed(documentKey: key, onServer: remote[key]?.json)
             let sealKey = seals ? CloudSeal.key(createIfMissing: !anySealed) : nil
             if seals, sealKey == nil {
-                if meta[key] == nil { waiting.insert(key) }
+                notReadable(key, local)
                 continue
             }
             var server = remote[key]
@@ -144,7 +154,7 @@ public enum CloudSync {
                 if CloudSeal.isEnvelope(stored.json) {
                     // Sealed with a key this phone doesn't have: leave it alone.
                     guard let plain = CloudSeal.open(stored.json, key: sealKey) else {
-                        if meta[key] == nil { waiting.insert(key) }
+                        notReadable(key, local)
                         continue
                     }
                     server = .init(json: plain, updatedAt: stored.updatedAt)
@@ -205,6 +215,7 @@ public enum CloudSync {
         // Kept until every document is up: a lost connection merges again, it never replaces.
         if let guest, GuestMerge.pending() != nil { GuestMerge.setPending(guest) }
 
+        leftOut = missed
         guard !toPush.isEmpty else { finishGuestMerge(meta, remote: remote); return true }
         var outgoing: [String: APIClient.SyncedDoc] = [:]
         for (key, doc) in toPush {
@@ -239,7 +250,10 @@ public enum CloudSync {
             if !pendingDeletes.contains(twinKey) { pendingDeletes.append(twinKey) }
         }
         for (key, sent) in toPush where outgoing[key] != nil {
-            guard let winner = winners[key] else { continue }
+            guard let winner = winners[key] else {
+                leftOut.insert(key)
+                continue
+            }
             if winner.updatedAt.timeIntervalSince(sent.updatedAt) > 0.001 {
                 // A guest's copy that isn't merged yet: the next sync merges with the newer one.
                 if let guest, !guest.done.contains(key) { continue }
