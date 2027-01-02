@@ -102,6 +102,8 @@ public enum CloudSync {
             let marker = try? JSONSerialization.data(withJSONObject: ["at": deletedAt.timeIntervalSince1970])
             guard let marker, (try? await apiClient.pushState([twinMarkerKey: .init(json: marker, updatedAt: deletedAt)], sessionToken: token)) != nil
             else { return false }
+            // Logged out meanwhile: this account's deletion must not count for the next one on this phone.
+            guard !athlete.isDeleted, athlete.modelContext != nil else { return false }
             twinDeletedAt = nil
             // This phone's own deletion is done here already; what was made since belongs to a new twin.
             twinMarkerDone = max(twinMarkerDone ?? .distantPast, deletedAt)
