@@ -217,7 +217,9 @@ export function renderSummary(s, lang = 'en') {
   const w = parentWords(lang);
   const fmt = (d) => d.toLocaleDateString(w.locale, { weekday: 'short', month: 'short', day: 'numeric', timeZone: 'UTC' });
   const stat = (value, label) => `<div class="stat"><b>${escape(value)}</b><span>${escape(label)}</span></div>`;
-  const hours = s.averageSleepHours == null ? '—' : `${Math.floor(s.averageSleepHours)} h ${Math.round((s.averageSleepHours % 1) * 60)} m`;
+  // Rounded to minutes first: 7.995 hours are 8 h 0 m, never 7 h 60 m.
+  const sleepMinutes = s.averageSleepHours == null ? null : Math.round(s.averageSleepHours * 60);
+  const hours = sleepMinutes == null ? '—' : `${Math.floor(sleepMinutes / 60)} h ${sleepMinutes % 60} m`;
   const parts = [];
   parts.push(`<p class="updated">${escape(fmt(s.from))} – ${escape(fmt(s.to))}</p>`);
   parts.push(`<section><h2>${escape(w.training)}</h2><div class="stats">${stat(s.sessions, w.workouts)}${stat(s.minutes, w.minutes)}${stat(`${s.checkIns}/7`, w.checkIns)}</div></section>`);
