@@ -31,7 +31,7 @@ taken=$(basename "$FILE" | sed -nE 's/^athleteos-([0-9]{4})([0-9]{2})([0-9]{2})T
 age=$(( ($(date +%s) - $(date -d "$taken" +%s)) / 86400 ))
 echo "backup         $(basename "$FILE") ($age days old)"
 if [ -f "$LIST" ]; then
-  echo "deletion list  $(wc -l < "$LIST") entries, last read from the database $(date -u -r "$DIR/.deletions.checked" +%FT%TZ 2>/dev/null || echo unknown)"
+  echo "deletion list  $(grep -vc '^complete_since ' "$LIST" || true) entries, last read from the database $(date -u -r "$DIR/.deletions.checked" +%FT%TZ 2>/dev/null || echo unknown)"
 else
   echo "deletion list  missing"
 fi
@@ -44,10 +44,13 @@ sql() { docker compose exec -T db sh -c 'psql -q -v ON_ERROR_STOP=1 -At -U "$POS
 LIVE=$(docker compose exec -T db sh -c 'printf %s "$POSTGRES_DB"')
 
 # The newest deletions, straight from the live database. Without it (a broken or empty one) the copy has to do.
-[ -f "$LIST" ] || die "no deletion list here. After losing the server, put the remote copy at $LIST first (gpg --decrypt); an empty file says nothing was ever deleted"
-fresh() { sh "$HERE/deletion-list.sh" >/dev/null 2>&1; }
-if ! fresh; then
-  [ "${ACCEPT_LIST_AS_IS:-}" = yes ] || die "the live database can't be read, so the list may miss the last minutes before it broke. Go on with: ACCEPT_LIST_AS_IS=yes"
+[ -f "$LIST" ] || die "no deletion list here. After losing the server, put the remote copy at $LIST first (gpg --decrypt); an empty file says there is none"
+fresh() { sh "$HERE/deletion-list.sh" local >/dev/null 2>&1; }
+fresh || [ "${ACCEPT_LIST_AS_IS:-}" = yes ] \
+  || die "the live database can't be read, so the list may miss the last minutes before it broke. Go on with: ACCEPT_LIST_AS_IS=yes"
+since=$(sed -nE 's/^complete_since - ([0-9T:-]+)\.[0-9]{3}Z$/\1Z/p' "$LIST" | sort | tail -1)
+if [ -z "$since" ] || [ "$(date -d "$taken" +%s)" -lt "$(date -d "$since" +%s)" ]; then
+  [ "${ACCEPT_GAP:-}" = yes ] || die "the backup is from before the deletion list (complete since ${since:-never}): an account deleted in between would return. Take a newer backup, or go on with: ACCEPT_GAP=yes"
 fi
 
 replay() {
@@ -55,33 +58,51 @@ replay() {
     DATABASE_URL=$(printf %s "$DATABASE_URL" | sed -E "s#/[^/?]+(\?|\$)#/$RESTORE_DB\1#"); export DATABASE_URL
     npx prisma migrate deploy </dev/null >/dev/null && node src/scripts/replayDeletions.js' < "$LIST"
 }
-undo() { echo "DROP DATABASE IF EXISTS \"$NEW\" WITH (FORCE);" | sql postgres || true; }
-trap 'undo; die "restore failed; the live database was not changed"' EXIT
+plain=
+stopped=no
+# Runs on any failure, Ctrl-C or a dropped connection, and never stops halfway itself.
+cleanup() {
+  trap - EXIT
+  trap '' INT TERM HUP
+  [ -z "$plain" ] || rm -f "$plain"
+  if [ "$(echo "SELECT 1 FROM pg_database WHERE datname = '$OLD';" | sql postgres 2>/dev/null)" = 1 ]; then
+    why="stopped right after switching: the restored database is live, the old one is $OLD"
+  else
+    echo "DROP DATABASE IF EXISTS \"$NEW\" WITH (FORCE);" | sql postgres >/dev/null 2>&1 || true
+    why="restore failed; the live database was not changed"
+  fi
+  [ "$stopped" = no ] || docker compose up -d --no-build api >/dev/null 2>&1 || why="$why. The API did NOT start: docker compose up -d api"
+  die "$why"
+}
+trap cleanup EXIT
+trap 'exit 130' INT; trap 'exit 143' TERM; trap 'exit 129' HUP
 
 echo "loading the backup into $NEW"
 echo "CREATE DATABASE \"$NEW\";" | sql postgres
 plain=$(mktemp "$DIR/.restore.XXXXXX")
 # Decrypted to disk first: in a pipe, a damaged file would load halfway and still look fine.
-if ! gpg --batch --quiet --decrypt --passphrase-file "$CONF/passphrase" "$FILE" > "$plain" || ! gzip -t "$plain"; then rm -f "$plain"; exit 1; fi
-gunzip -c < "$plain" | docker compose exec -T db sh -c 'psql -q -v ON_ERROR_STOP=1 -U "$POSTGRES_USER" -d "$1"' sh "$NEW" >/dev/null || { rm -f "$plain"; exit 1; }
+gpg --batch --quiet --decrypt --passphrase-file "$CONF/passphrase" "$FILE" > "$plain"
+gzip -t "$plain"
+gunzip -c < "$plain" | docker compose exec -T db sh -c 'psql -q -v ON_ERROR_STOP=1 -U "$POSTGRES_USER" -d "$1"' sh "$NEW" >/dev/null
 rm -f "$plain"
+plain=
 replay
 
 echo "switching"
+stopped=yes
 docker compose stop api >/dev/null 2>&1
-trap 'undo; docker compose up -d --no-build api >/dev/null 2>&1; die "restore failed; the live database was not changed and the API runs again"' EXIT
 # Once more with the API stopped: deletions made while the backup was loading.
 fresh || [ "${ACCEPT_LIST_AS_IS:-}" = yes ] || exit 1
 replay
-sql postgres <<SQL
+sql postgres >/dev/null <<SQL
 SELECT pg_terminate_backend(pid) FROM pg_stat_activity WHERE datname IN ('$LIVE', '$NEW') AND pid <> pg_backend_pid();
 BEGIN;
 ALTER DATABASE "$LIVE" RENAME TO "$OLD";
 ALTER DATABASE "$NEW" RENAME TO "$LIVE";
 COMMIT;
 SQL
+docker compose up -d --no-build --wait api >/dev/null 2>&1 || { trap - EXIT; die "the restored database is in place, but the API doesn't get ready: docker compose logs --tail 80 api. The old database is $OLD"; }
 trap - EXIT
-docker compose up -d --no-build --wait api >/dev/null 2>&1 || die "the restored database is in place, but the API doesn't get ready: docker compose logs --tail 80 api. The old database is $OLD"
 echo "done: the API is ready on the restored database"
 echo "The database from before is kept as $OLD. It still holds accounts deleted since, so drop it once you don't need it:"
 echo "  docker compose exec db sh -c 'psql -U \"\$POSTGRES_USER\" -d postgres -c \"DROP DATABASE $OLD\"'"

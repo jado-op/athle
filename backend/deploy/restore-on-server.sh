@@ -212,10 +212,10 @@ sh "$ROOT/website/deploy.sh"
 
 say "Server jobs"
 add_cron() { crontab -l 2>/dev/null | grep -qF "$2" || { crontab -l 2>/dev/null; echo "$1 $2"; } | crontab -; }
+add_cron "*/5 * * * *" "$ROOT/backend/deploy/deletion-list.sh >> /var/log/fitness-deletion-list.log 2>&1"
 if [ -s /root/.config/fitness-backup/passphrase ]; then
   add_cron "15 3 * * *" "$ROOT/backend/deploy/backup.sh >> /var/log/fitness-backup.log 2>&1"
-  add_cron "*/5 * * * *" "$ROOT/backend/deploy/deletion-list.sh >> /var/log/fitness-deletion-list.log 2>&1"
-  echo "nightly backup and deletion list: on"
+  echo "nightly backup: on"
 else echo "nightly backup: off (/root/.config/fitness-backup/passphrase missing)"; fi
 if [ -s /root/.config/fitness-ops/alert-email ] && [ -x /usr/sbin/sendmail ]; then
   add_cron "*/5 * * * *" "$ROOT/backend/deploy/uptime.sh"

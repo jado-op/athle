@@ -3,7 +3,7 @@ import test from 'node:test';
 
 import { createApp } from '../src/app.js';
 import { idHash, parseList } from '../src/lib/deletionList.js';
-import { forgetAccount } from '../src/lib/requireAuth.js';
+import { forgetAccount, forgetSignIns, tokenProblem } from '../src/lib/requireAuth.js';
 import { signSessionToken, verifySessionToken } from '../src/lib/sessionToken.js';
 import { appDevice, startSignIn } from '../src/lib/signIns.js';
 import { replay } from '../src/scripts/replayDeletions.js';
@@ -33,8 +33,16 @@ function fakeDb(athletes = ['a', 'b']) {
     async deleteMany({ where }) { const hit = rows.filter((r) => matches(r, where)); hit.forEach((r) => rows.splice(rows.indexOf(r), 1)); return { count: hit.length }; },
     async upsert({ where, create, update }) { const row = rows.find((r) => matches(r, where)); if (row) return Object.assign(row, update); rows.push(create); return create; },
   });
-  const db = { $transaction: (ops) => Promise.all(ops) };
+  const db = { $queryRaw: async () => [], $transaction: (work) => (typeof work === 'function' ? work(db) : Promise.all(work)) };
   for (const name of ['signIn', 'pushDevice', 'webLogin', 'deletionRecord', 'rtpEntry', 'report', 'partnerProgress', 'partnerSession']) db[name] = table([]);
+  // Push tokens go with their sign-in (a foreign key with cascade in Postgres).
+  const drop = db.signIn.deleteMany;
+  db.signIn.deleteMany = async (args) => {
+    const done = await drop(args);
+    const left = new Set(db.signIn.rows.map((r) => r.id));
+    db.pushDevice.rows.splice(0, Infinity, ...db.pushDevice.rows.filter((p) => !p.signInId || left.has(p.signInId)));
+    return done;
+  };
   db.athlete = table(athletes.map((id) => ({ id, createdAt: new Date('2026-10-01T00:00:00Z'), signInsValidFrom: null })));
   athletes.forEach(forgetAccount);
   return db;
@@ -42,9 +50,9 @@ function fakeDb(athletes = ['a', 'b']) {
 
 async function withServer(db, run) {
   const server = await new Promise((resolve) => { const s = createApp({ prisma: db, sessionSecret: secret }).listen(0, '127.0.0.1', () => resolve(s)); });
-  const call = async (token, path = '/athlete/devices', method = 'GET', body) => {
+  const call = async (token, path = '/athlete/devices', method = 'GET', body = undefined, headers = {}) => {
     const res = await fetch(`http://127.0.0.1:${server.address().port}${path}`, {
-      method, headers: { authorization: `Bearer ${token}`, 'content-type': 'application/json' }, body: body && JSON.stringify(body), signal: AbortSignal.timeout(3000),
+      method, headers: { authorization: `Bearer ${token}`, 'content-type': 'application/json', ...headers }, body: body && JSON.stringify(body), signal: AbortSignal.timeout(3000),
     });
     return { status: res.status, body: res.status === 204 ? null : await res.json().catch(() => null) };
   };
@@ -159,9 +167,49 @@ test('devices: the day of use is written once a day; the device name is plain te
   assert.equal(appDevice('x'.repeat(100)).length, 40);
 });
 
+test('devices: logging a phone out ends the browsers it approved, signed in or not', async () => {
+  const db = fakeDb();
+  const mine = await phone(db, 'a');
+  const lost = await phone(db, 'a');
+  await withServer(db, async (call) => {
+    const started = async () => (await call('none', '/web-login', 'POST')).body;
+    const poll = (l) => call('none', `/web-login/${l.id}/poll`, 'GET', undefined, { 'x-login-secret': l.secret }).then((r) => r.body);
+    const [used, waiting, late, own] = [await started(), await started(), await started(), await started()];
+    for (const l of [used, waiting, late]) assert.equal((await call(lost.token, `/web-login/${l.id}/approve`, 'POST')).status, 200);
+    const browser = (await poll(used)).token;
+    assert.equal((await call(browser, '/athlete/me')).status, 200);
+    db.webLogin.rows.find((r) => r.id === late.id).expiresAt = new Date(Date.now() - 1000);
+    assert.equal((await poll(late)).status, 'expired', 'an approval runs out too');
+    assert.equal((await call(mine.token, `/athlete/devices/${lost.id}`, 'DELETE')).status, 204);
+    assert.equal((await call(browser, '/athlete/me')).status, 401);
+    assert.notEqual((await poll(waiting)).status, 'approved');
+    assert.equal((await call(mine.token, `/web-login/${own.id}/approve`, 'POST')).status, 200);
+    assert.equal((await poll(own)).status, 'approved', 'the other phone still can');
+  });
+  assert.equal(await startSignIn(db, { athleteId: 'a', kind: 'dashboard', device: 'x', secret, approvedBy: lost.id }), null);
+});
+
+test('devices: a lookup that was under way during the log-out is never remembered', async () => {
+  const db = fakeDb();
+  const lost = await phone(db, 'a');
+  const token = verifySessionToken(lost.token, { secret });
+  const find = db.signIn.findUnique;
+  let release;
+  const held = new Promise((r) => { release = r; });
+  db.signIn.findUnique = async (args) => { const row = await find(args); await held; return row; };
+  const underWay = tokenProblem(db, token);
+  await new Promise((r) => setTimeout(r, 10));
+  db.signIn.rows.length = 0;
+  forgetSignIns([lost.id]);
+  release();
+  await underWay;
+  db.signIn.findUnique = find;
+  assert.equal(await tokenProblem(db, token), 'signed_out');
+});
+
 test('deletion list: the newest time counts, a damaged line stops it', () => {
   const h = idHash('a');
-  const list = parseList(`account ${h} 2027-01-01T00:00:00.000Z\naccount ${h} 2027-01-02T00:00:00.000Z\n`);
+  const list = parseList(`complete_since - 2027-01-01T00:00:00.000Z\naccount ${h} 2027-01-01T00:00:00.000Z\naccount ${h} 2027-01-02T00:00:00.000Z\n`);
   assert.deepEqual(list, [{ kind: 'account', idHash: h, at: new Date('2027-01-02T00:00:00.000Z') }]);
   assert.throws(() => parseList(`account ${h} 2027-01-01T00:00:00.000Z\naccount ${h.slice(0, 20)}`), /line 2/);
   assert.throws(() => parseList(`account ${h} 2027-13-41T00:00:00.000Z`), /line 1/);

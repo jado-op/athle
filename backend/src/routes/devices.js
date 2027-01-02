@@ -2,7 +2,7 @@ import express from 'express';
 
 import { recordDeletion } from '../lib/deletionList.js';
 import { forgetAccount, forgetSignIns, requireAuth } from '../lib/requireAuth.js';
-import { startSignIn } from '../lib/signIns.js';
+import { lockSignIns, startSignIn } from '../lib/signIns.js';
 
 const ID = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/;
 
@@ -15,7 +15,7 @@ const ID = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]
  *   POST   /sign-out-others   log every other one out → { signedOut, sessionToken? }; a new token only for a caller
  *                               from before the list, whose own would stop working too (same end date)
  *
- * Logging out ends the access to the server and the pushes. What is stored on that phone stays there.
+ * Logging out ends the access to the server, the pushes and the browsers that phone approved. What is stored on that phone stays there.
  * A coach-dashboard session may only log itself out.
  */
 export function devicesRouter({ prisma, sessionSecret }) {
@@ -30,13 +30,15 @@ export function devicesRouter({ prisma, sessionSecret }) {
     next();
   });
 
-  async function signOut(athleteId, ids) {
-    await prisma.$transaction([
-      prisma.signIn.deleteMany({ where: { athleteId, id: { in: ids } } }),
-      prisma.pushDevice.deleteMany({ where: { athleteId, signInId: { in: ids } } }),
-      ...ids.map((id) => recordDeletion(prisma, 'sign_in', id)),
-    ]);
-    forgetSignIns(ids);
+  /** Ends these sign-ins and the browsers they approved; pushes go with the row. Inside a transaction that holds the lock. */
+  async function signOut(tx, athleteId, ids) {
+    const browsers = await tx.signIn.findMany({ where: { athleteId, approvedBy: { in: ids } } });
+    const all = [...new Set([...ids, ...browsers.map((r) => r.id)])];
+    await tx.signIn.deleteMany({ where: { athleteId, id: { in: all } } });
+    // A browser approved but not signed in yet.
+    await tx.webLogin.deleteMany({ where: { athleteId } });
+    for (const id of all) await recordDeletion(tx, 'sign_in', id);
+    return all;
   }
 
   router.get('/', async (req, res) => {
@@ -70,7 +72,10 @@ export function devicesRouter({ prisma, sessionSecret }) {
       res.status(404).json({ error: 'not_found' });
       return;
     }
-    await signOut(req.athleteId, [id]);
+    forgetSignIns(await prisma.$transaction(async (tx) => {
+      await lockSignIns(tx, req.athleteId);
+      return signOut(tx, req.athleteId, [id]);
+    }));
     res.status(204).end();
   });
 
@@ -85,18 +90,19 @@ export function devicesRouter({ prisma, sessionSecret }) {
         ttlSeconds: Math.max(1, req.tokenExpiresAt - Math.floor(now.getTime() / 1000)),
       }));
     }
-    const others = (await prisma.signIn.findMany({ where: { athleteId, NOT: { id: keep } } })).map((r) => r.id);
-    await signOut(athleteId, others);
-    await prisma.$transaction([
+    const ended = await prisma.$transaction(async (tx) => {
+      await lockSignIns(tx, athleteId);
+      const others = await tx.signIn.findMany({ where: { athleteId, NOT: { id: keep } } });
+      const ids = await signOut(tx, athleteId, others.map((r) => r.id));
       // Pushes registered without a sign-in belong to older ones; this phone registers again with its token.
-      prisma.pushDevice.deleteMany({ where: { athleteId, OR: [{ signInId: null }, { NOT: { signInId: keep } }] } }),
-      // A browser approved but not yet signed in.
-      prisma.webLogin.deleteMany({ where: { athleteId } }),
-      prisma.athlete.update({ where: { id: athleteId }, data: { signInsValidFrom: now } }),
-      recordDeletion(prisma, 'older_sign_ins', athleteId, now),
-    ]);
+      await tx.pushDevice.deleteMany({ where: { athleteId, signInId: null } });
+      await tx.athlete.update({ where: { id: athleteId }, data: { signInsValidFrom: now } });
+      await recordDeletion(tx, 'older_sign_ins', athleteId, now);
+      return ids;
+    });
+    forgetSignIns(ended);
     forgetAccount(athleteId);
-    res.json({ signedOut: others.length, ...(sessionToken ? { sessionToken } : {}) });
+    res.json({ signedOut: ended.length, ...(sessionToken ? { sessionToken } : {}) });
   });
 
   return router;

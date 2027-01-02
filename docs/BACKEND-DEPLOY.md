@@ -98,7 +98,9 @@ the live database as it was. Never load a dump into the live database by hand: d
   no longer needed: it still holds the deleted accounts.
 - The list covers whole accounts and sign-ins, not single documents ("Delete twin", one workout).
 - Rolling back to a revision without the list (before migration `sign_ins_and_deletion_list`) works, but deletions made
-  while it runs aren't noted.
+  while it runs aren't noted. When the newer version is back, set `complete_since` in `deletions.list` to that moment, so
+  the restore refuses older backups.
+- The same holds for backups from before the list's first run: the script refuses them unless `ACCEPT_GAP=yes`.
 
 ## After
 

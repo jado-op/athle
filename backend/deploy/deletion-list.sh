@@ -1,43 +1,65 @@
 #!/bin/sh
 # Copies the deletion list (src/lib/deletionList.js) out of the database: what a restored backup must not bring
 # back. A hash and a time a line, no names. Entries are only added here, and dropped after 90 days (backups live
-# 30 at most). Beside the backups, and encrypted on the remote when one is configured.
+# 30 at most). Beside the backups, and encrypted on the remote when one is configured. Also clears what has run out.
+#
+#   deletion-list.sh          read, tidy up, send to the remote
+#   deletion-list.sh local    read only (restore-backup.sh): never waits for the remote
+#
 # Cron (root): */5 * * * * /root/fitness/backend/deploy/deletion-list.sh >> /var/log/fitness-deletion-list.log 2>&1
 set -eu
 umask 077
+MODE=${1:-all}
 CONF=${ATHLE_BACKUP_CONF:-/root/.config/fitness-backup}
 DIR=${ATHLE_BACKUP_DIR:-/root/backups/fitness}
 LIST="$DIR/deletions.list"
 KEEP_DAYS=90
 cd "$(dirname "$0")/.."
 mkdir -p "$DIR"
-exec 9> "$DIR/.deletions.lock"
-flock 9
+say() { echo "$(date -u +%FT%TZ) $*"; }
 new=$(mktemp "$DIR/.deletions.XXXXXX")
-trap 'rm -f "$new" "$new.all" "$new.gpg"' EXIT
-docker compose exec -T db sh -c 'psql -v ON_ERROR_STOP=1 -U "$POSTGRES_USER" -d "$POSTGRES_DB" -At' > "$new" <<'SQL'
+trap 'rm -f "$new" "$new.all" "$new.sent" "$new.gpg"' EXIT
+trap 'exit 129' HUP; trap 'exit 130' INT; trap 'exit 143' TERM
+if [ "$MODE" != local ]; then
+  # One cron run at a time: a slow remote never piles them up.
+  exec 8> "$DIR/.deletions.cron.lock"
+  flock -n 8 || exit 0
+fi
+
+# ---- read; a lock of its own, held for seconds
+exec 9> "$DIR/.deletions.lock"
+flock -w 60 9 || { say "the list is locked"; exit 1; }
+timeout 60 docker compose exec -T db sh -c 'psql -v ON_ERROR_STOP=1 -U "$POSTGRES_USER" -d "$POSTGRES_DB" -At' > "$new" <<'SQL'
 SELECT kind || ' ' || "idHash" || ' ' || to_char("at", 'YYYY-MM-DD"T"HH24:MI:SS.MS"Z"') FROM "DeletionRecord";
 SQL
 touch "$LIST"
+# Since when the list is complete: deletions before its first run are in no list, and the restore must know.
+grep -q '^complete_since ' "$LIST" || echo "complete_since - $(date -u +%Y-%m-%dT%H:%M:%S.000Z)" >> "$new"
 oldest=$(date -u -d "-$KEEP_DAYS days" +%Y-%m-%dT%H:%M:%S.000Z)
 # A damaged line stays, so the restore stops on it instead of losing an entry quietly.
-sort -u "$LIST" "$new" | awk -v oldest="$oldest" 'NF != 3 || $3 >= oldest' > "$new.all"
+sort -u "$LIST" "$new" | awk -v oldest="$oldest" 'NF != 3 || $1 == "complete_since" || $3 >= oldest' > "$new.all"
 if ! cmp -s "$new.all" "$LIST"; then
-  cp "$new.all" "$new"
-  mv "$new" "$LIST"
-  echo "$(date -u +%FT%TZ) $(wc -l < "$LIST") entries"
+  mv "$new.all" "$LIST"
+  say "$(grep -vc '^complete_since ' "$LIST" || true) entries"
 fi
 # When the list was last read from the database, for the restore to judge how fresh it is.
 touch "$DIR/.deletions.checked"
-if [ ! -f "$DIR/.deletions.sent" ] || [ "$LIST" -nt "$DIR/.deletions.sent" ]; then
-  if [ -f "$CONF/rclone.conf" ] && rclone listremotes --config "$CONF/rclone.conf" 2>/dev/null | grep -q '^blomp:$'; then
-    REMOTE=$(cat "$CONF/remote" 2>/dev/null || echo blomp:athleteos-backups)
-    gpg --batch --yes --quiet --symmetric --cipher-algo AES256 --passphrase-file "$CONF/passphrase" -o "$new.gpg" "$LIST"
-    touch -r "$LIST" "$new.sent"
-    rclone copyto "$new.gpg" "${REMOTE}-deletions/deletions.list.gpg" --config "$CONF/rclone.conf" >/dev/null
-    mv "$new.sent" "$DIR/.deletions.sent"
-  fi
-fi
-docker compose exec -T db sh -c 'psql -q -v ON_ERROR_STOP=1 -U "$POSTGRES_USER" -d "$POSTGRES_DB"' <<SQL
+cp -p "$LIST" "$new.sent"
+exec 9>&-
+[ "$MODE" != local ] || exit 0
+
+# ---- tidy up: entries older than any backup, and sign-ins that ran out
+timeout 60 docker compose exec -T db sh -c 'psql -q -v ON_ERROR_STOP=1 -U "$POSTGRES_USER" -d "$POSTGRES_DB"' <<SQL
 DELETE FROM "DeletionRecord" WHERE "at" < now() AT TIME ZONE 'UTC' - interval '$KEEP_DAYS days';
+DELETE FROM "SignIn" WHERE "expiresAt" < now() AT TIME ZONE 'UTC';
 SQL
+
+# ---- the remote copy
+if ! cmp -s "$new.sent" "$DIR/.deletions.sent" && [ -f "$CONF/rclone.conf" ] \
+  && timeout 30 rclone listremotes --config "$CONF/rclone.conf" 2>/dev/null | grep -q '^blomp:$'; then
+  REMOTE=$(cat "$CONF/remote" 2>/dev/null || echo blomp:athleteos-backups)
+  gpg --batch --yes --quiet --symmetric --cipher-algo AES256 --passphrase-file "$CONF/passphrase" -o "$new.gpg" "$new.sent"
+  timeout 120 rclone copyto "$new.gpg" "${REMOTE}-deletions/deletions.list.gpg" --config "$CONF/rclone.conf" >/dev/null \
+    || { say "the remote copy failed; the next run tries again"; exit 1; }
+  mv "$new.sent" "$DIR/.deletions.sent"
+fi

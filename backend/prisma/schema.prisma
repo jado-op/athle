@@ -414,6 +414,8 @@ model WebLogin {
   device     String?
   athleteId  String?
   approvedAt DateTime?
+  /// The sign-in of the phone that approved it.
+  approvedBy String?
   deniedAt   DateTime?
   claimedAt  DateTime?
   createdAt  DateTime  @default(now())
@@ -436,6 +438,7 @@ model PushDevice {
   updatedAt DateTime @updatedAt
 
   athlete Athlete @relation(fields: [athleteId], references: [id], onDelete: Cascade)
+  signIn  SignIn? @relation(fields: [signInId], references: [id], onDelete: Cascade)
 
   @@index([athleteId])
 }
@@ -705,6 +708,10 @@ model SignIn {
   createdAt  DateTime @default(now())
   lastUsedOn DateTime @db.Date
   expiresAt  DateTime
+  /// A browser: the sign-in of the phone that approved it. Logging that phone out ends the browser too.
+  approvedBy String?
+
+  pushDevices PushDevice[]
 
   athlete Athlete @relation(fields: [athleteId], references: [id], onDelete: Cascade)
 

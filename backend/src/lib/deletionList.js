@@ -30,11 +30,14 @@ export function recordDeletion(prisma, kind, id, at = new Date()) {
 
 const LINE = /^(account|sign_in|older_sign_ins) ([0-9a-f]{64}) (\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d\.\d{3}Z)$/;
 
+/** The first line deploy/deletion-list.sh writes: since when the list is complete. The restore script reads it. */
+const SINCE = /^complete_since - \d{4}-\d\d-\d\dT\d\d:\d\d:\d\d\.\d{3}Z$/;
+
 /** The copied list ("kind hash time" a line), the newest time per entry. A damaged line stops everything. */
 export function parseList(text) {
   const entries = new Map();
   text.split('\n').forEach((line, i) => {
-    if (!line) return;
+    if (!line || SINCE.test(line)) return;
     const m = LINE.exec(line);
     const at = m ? new Date(m[3]) : null;
     if (!m || Number.isNaN(at.getTime())) throw new Error(`deletion list: line ${i + 1} is damaged`);

@@ -54,6 +54,8 @@ function fakePrisma() {
         return athlete;
       },
     },
+    async $queryRaw() { return []; },
+    async $transaction(run) { return run(this); },
     signIn: {
       async deleteMany() { return { count: 0 }; },
       async create({ data }) { signIns.push(data); return data; },

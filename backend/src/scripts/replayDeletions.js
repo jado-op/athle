@@ -35,7 +35,6 @@ export async function replay(db, entries) {
   const signIns = byKind('sign_in');
   const ended = (await db.signIn.findMany({ select: { id: true } })).map((s) => s.id).filter((id) => signIns.has(idHash(id)));
   if (ended.length) {
-    await db.pushDevice.deleteMany({ where: { signInId: { in: ended } } });
     await db.signIn.deleteMany({ where: { id: { in: ended } } });
     done.signIns = ended.length;
   }

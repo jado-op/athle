@@ -21,20 +21,25 @@ const LIVE_FOR_MS = 60 * 1000;
 const MAX_REMEMBERED = 10000;
 const live = new Map(); // athleteId -> { createdAtS, validFromMs, until }
 const liveSignIns = new Map(); // signInId -> { athleteId, until }
+// Raised by every log-out or deletion. What was read before one is used once, never remembered.
+let changes = 0;
 
 /** Called right after an account is deleted, so not even the minute's memory lets a request through. */
 export function forgetAccount(athleteId) {
+  changes += 1;
   live.delete(athleteId);
 }
 
 /** The same for sign-ins that were just logged out. */
 export function forgetSignIns(ids) {
+  changes += 1;
   for (const id of ids) liveSignIns.delete(id);
 }
 
 async function accountFor(prisma, athleteId, nowMs) {
   const hit = live.get(athleteId);
   if (hit && hit.until > nowMs) return hit;
+  const before = changes;
   const athlete = await prisma.athlete.findUnique({ where: { id: athleteId }, select: { createdAt: true, signInsValidFrom: true } });
   if (!athlete) {
     live.delete(athleteId);
@@ -45,6 +50,7 @@ async function accountFor(prisma, athleteId, nowMs) {
     validFromMs: athlete.signInsValidFrom ? new Date(athlete.signInsValidFrom).getTime() : null,
     until: nowMs + LIVE_FOR_MS,
   };
+  if (before !== changes) return account;
   if (live.size >= MAX_REMEMBERED) live.clear();
   live.set(athleteId, account);
   return account;
@@ -53,13 +59,16 @@ async function accountFor(prisma, athleteId, nowMs) {
 async function signInIsLive(prisma, { signInId, athleteId }, nowMs) {
   const hit = liveSignIns.get(signInId);
   if (hit && hit.until > nowMs) return hit.athleteId === athleteId;
+  const before = changes;
   const row = await prisma.signIn.findUnique({ where: { id: signInId } });
   if (!row || row.athleteId !== athleteId) {
     liveSignIns.delete(signInId);
     return false;
   }
-  if (liveSignIns.size >= MAX_REMEMBERED) liveSignIns.clear();
-  liveSignIns.set(signInId, { athleteId, until: nowMs + LIVE_FOR_MS });
+  if (before === changes) {
+    if (liveSignIns.size >= MAX_REMEMBERED) liveSignIns.clear();
+    liveSignIns.set(signInId, { athleteId, until: nowMs + LIVE_FOR_MS });
+  }
   await noteUse(prisma, row, nowMs);
   return true;
 }

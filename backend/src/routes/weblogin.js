@@ -67,8 +67,8 @@ export function webLoginRouter({ prisma, sessionSecret, now = () => new Date(), 
     if (!row) return 'expired';
     if (row.deniedAt) return 'denied';
     if (row.claimedAt) return 'used';
-    if (row.approvedAt) return 'approved';
     if (row.expiresAt <= now()) return 'expired';
+    if (row.approvedAt) return 'approved';
     return 'pending';
   }
 
@@ -110,10 +110,14 @@ export function webLoginRouter({ prisma, sessionSecret, now = () => new Date(), 
       res.json({ status: 'used' });
       return;
     }
-    const { token } = await startSignIn(prisma, {
-      athleteId: row.athleteId, kind: 'dashboard', device: row.device ?? 'A browser', secret: sessionSecret, ttlSeconds: WEB_SESSION_S,
+    const signIn = await startSignIn(prisma, {
+      athleteId: row.athleteId, approvedBy: row.approvedBy ?? null, kind: 'dashboard', device: row.device ?? 'A browser', secret: sessionSecret, ttlSeconds: WEB_SESSION_S,
     });
-    res.json({ status: 'approved', token, expiresIn: WEB_SESSION_S });
+    if (!signIn) {
+      res.json({ status: 'expired' });
+      return;
+    }
+    res.json({ status: 'approved', token: signIn.token, expiresIn: WEB_SESSION_S });
   });
 
   router.get('/web-login/:id/info', auth, async (req, res) => {
@@ -136,7 +140,7 @@ export function webLoginRouter({ prisma, sessionSecret, now = () => new Date(), 
       }
       await prisma.webLogin.update({
         where: { id },
-        data: action === 'approve' ? { approvedAt: now(), athleteId: req.athleteId } : { deniedAt: now() },
+        data: action === 'approve' ? { approvedAt: now(), athleteId: req.athleteId, approvedBy: req.signInId } : { deniedAt: now() },
       });
       res.json({ ok: true });
     });

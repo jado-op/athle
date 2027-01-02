@@ -6,6 +6,9 @@ ALTER TABLE "Athlete" ADD COLUMN "signInsValidFrom" TIMESTAMP(3);
 -- AlterTable
 ALTER TABLE "PushDevice" ADD COLUMN "signInId" TEXT;
 
+-- AlterTable
+ALTER TABLE "WebLogin" ADD COLUMN "approvedBy" TEXT;
+
 -- CreateTable
 CREATE TABLE "SignIn" (
     "id" TEXT NOT NULL,
@@ -15,6 +18,7 @@ CREATE TABLE "SignIn" (
     "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
     "lastUsedOn" DATE NOT NULL,
     "expiresAt" TIMESTAMP(3) NOT NULL,
+    "approvedBy" TEXT,
 
     CONSTRAINT "SignIn_pkey" PRIMARY KEY ("id")
 );
@@ -36,3 +40,6 @@ CREATE INDEX "DeletionRecord_at_idx" ON "DeletionRecord"("at");
 
 -- AddForeignKey
 ALTER TABLE "SignIn" ADD CONSTRAINT "SignIn_athleteId_fkey" FOREIGN KEY ("athleteId") REFERENCES "Athlete"("id") ON DELETE CASCADE ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE "PushDevice" ADD CONSTRAINT "PushDevice_signInId_fkey" FOREIGN KEY ("signInId") REFERENCES "SignIn"("id") ON DELETE CASCADE ON UPDATE CASCADE;

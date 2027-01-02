@@ -23,11 +23,18 @@ export function pushRouter({ prisma, sessionSecret }) {
     }
     const muted = Array.isArray(req.body?.muted) ? [...new Set(req.body.muted.filter((k) => PUSH_KINDS.includes(k)))] : [];
     // A token belongs to whoever is signed in on that phone now.
-    await prisma.pushDevice.upsert({
-      where: { token },
-      create: { token, athleteId: req.athleteId, muted, signInId: req.signInId },
-      update: { athleteId: req.athleteId, muted, signInId: req.signInId },
-    });
+    try {
+      await prisma.pushDevice.upsert({
+        where: { token },
+        create: { token, athleteId: req.athleteId, muted, signInId: req.signInId },
+        update: { athleteId: req.athleteId, muted, signInId: req.signInId },
+      });
+    } catch (err) {
+      if (err?.code !== 'P2003') throw err;
+      // Logged out while this request was on its way.
+      res.status(401).json({ error: 'signed_out' });
+      return;
+    }
     const mine = await prisma.pushDevice.findMany({ where: { athleteId: req.athleteId }, orderBy: { updatedAt: 'desc' } });
     for (const old of mine.slice(MAX_DEVICES)) await prisma.pushDevice.deleteMany({ where: { token: old.token } });
     res.status(204).end();
