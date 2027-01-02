@@ -158,7 +158,7 @@ public struct SportLanguage: Sendable, Equatable {
         "Off court": ["off court", "off-court"],
         "Off the horse": ["off the horse", "ohne pferd"],
         "Board & strength": ["hangboard", "fingerboard", "kraftraum"],
-        "Team lift": ["team lift", "team lifting", "team lifts", "lift with the team", "lifted with the team", "lifting with the team",
+        "Team lift": ["team lift", "team lifting", "team lifts",
                       "krafttraining mit dem team", "krafttraining mit der mannschaft", "teamkrafttraining"],
     ]
 
@@ -167,7 +167,7 @@ public struct SportLanguage: Sendable, Equatable {
 
     /// Every kind a message names, in the sport's order.
     public func kindsMentioned(in text: String) -> [PracticeKind] {
-        let lower = " " + text.lowercased() + " "
+        let lower = " " + TellGuard.teamLift(text.lowercased()) + " "
         func says(_ phrase: String) -> Bool {
             // Whole words only: "erg" must not match "energy".
             lower.range(of: "(?<![a-zäöüß])\(NSRegularExpression.escapedPattern(for: phrase))(?![a-zäöüß])", options: .regularExpression) != nil

@@ -35,6 +35,9 @@ public enum TellGuard {
         pattern(text)?.stringByReplacingMatches(in: sentence, range: NSRange(location: 0, length: (sentence as NSString).length), withTemplate: new) ?? sentence
     }
 
+    /// "Lifting with the team" is a team lift.
+    static func teamLift(_ text: String) -> String { replacing(text, #"\b(?:lift|lifted|lifting) with the team\b"#, with: "team lift") }
+
     static let event = #"(?:game|match|meet|race|tournament|competition|event|final|finals|semifinals?|playoffs?|regatta|spiel|turnier|rennen|wettkampf|finale|heimspiel|auswärtsspiel|testspiel|ligaspiel|pokalspiel|partido|torneo|carrera)"#
     static let weekday = #"(?:monday|tuesday|wednesday|thursday|friday|saturday|sunday|montag|dienstag|mittwoch|donnerstag|freitag|samstag|sonnabend|sonntag)"#
 
