@@ -25,8 +25,8 @@ export function pushRouter({ prisma, sessionSecret }) {
     // A token belongs to whoever is signed in on that phone now.
     await prisma.pushDevice.upsert({
       where: { token },
-      create: { token, athleteId: req.athleteId, muted },
-      update: { athleteId: req.athleteId, muted },
+      create: { token, athleteId: req.athleteId, muted, signInId: req.signInId },
+      update: { athleteId: req.athleteId, muted, signInId: req.signInId },
     });
     const mine = await prisma.pushDevice.findMany({ where: { athleteId: req.athleteId }, orderBy: { updatedAt: 'desc' } });
     for (const old of mine.slice(MAX_DEVICES)) await prisma.pushDevice.deleteMany({ where: { token: old.token } });

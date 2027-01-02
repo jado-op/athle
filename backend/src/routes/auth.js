@@ -2,7 +2,7 @@ import express from 'express';
 
 import { AppleIdentityError, verifyAppleIdentityToken } from '../lib/appleIdentity.js';
 import { googleAccountKey, verifyGoogleIdToken } from '../lib/googleIdentity.js';
-import { signSessionToken } from '../lib/sessionToken.js';
+import { appDevice, startSignIn } from '../lib/signIns.js';
 import { AGE_OF_CONSENT, CONSENT_REGIONS, hashSecret } from './consent.js';
 
 /**
@@ -77,7 +77,7 @@ export function authRouter({
 
   /** Everything after the identity check, the same for every provider. */
   async function finishSignIn(req, res, sub, { apple }) {
-    const { birthDate, authorizationCode, athleteId: proposedId, consent, region } = req.body ?? {};
+    const { birthDate, authorizationCode, athleteId: proposedId, consent, region, device } = req.body ?? {};
     let athlete = await prisma.athlete.findUnique({ where: { appleUserId: sub } });
 
     let parsedBirthDate = null;
@@ -142,7 +142,7 @@ export function authRouter({
 
     await linkConsent(prisma, consent, athlete.id);
 
-    const token = signSessionToken(athlete.id, { secret: sessionSecret });
+    const { token } = await startSignIn(prisma, { athleteId: athlete.id, kind: 'app', device: appDevice(device), secret: sessionSecret });
     res.json({
       sessionToken: token,
       // appleUserId + birthDate travel back too, not just id/createdAt: a

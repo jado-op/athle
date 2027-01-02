@@ -1,7 +1,7 @@
 import { clientIp } from '../lib/rateLimit.js';
 import express from 'express';
 
-import { accountIsLive } from '../lib/requireAuth.js';
+import { tokenProblem } from '../lib/requireAuth.js';
 import { verifySessionToken } from '../lib/sessionToken.js';
 import { shell } from '../lib/webPage.js';
 
@@ -26,8 +26,8 @@ export function communityRouter({ prisma, sessionSecret }) {
     req.athleteId = null;
     try {
       if (match) {
-        const { athleteId, scope, issuedAt } = verifySessionToken(match[1], { secret: sessionSecret });
-        if (scope !== 'dashboard' && await accountIsLive(prisma, athleteId, issuedAt)) req.athleteId = athleteId;
+        const token = verifySessionToken(match[1], { secret: sessionSecret });
+        if (token.scope !== 'dashboard' && !(await tokenProblem(prisma, token))) req.athleteId = token.athleteId;
       }
     } catch {
       req.athleteId = null;

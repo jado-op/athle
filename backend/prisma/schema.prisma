@@ -52,8 +52,13 @@ model Athlete {
   /// Null when the server has no Sign in with Apple key configured.
   appleRefreshToken String?
 
+  /// "Log out all other devices": tokens from before sign-ins were listed (they carry no
+  /// sign-in id) count only when issued after this. Those tokens live 90 days at most.
+  signInsValidFrom DateTime?
+
   createdAt DateTime @default(now())
 
+  signIns      SignIn[]
   checkIns     CheckIn[]
   sessions     Session[]
   states       SyncedState[]
@@ -425,6 +430,8 @@ model PushDevice {
   token     String   @id
   athleteId String
   muted     String[] @default([])
+  /// The sign-in this phone registered with: logging the phone out also ends its pushes.
+  signInId  String?
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
@@ -685,4 +692,33 @@ model BillingEvent {
 
   @@index([signedAt])
   @@index([chain, signedAt])
+}
+
+/// One signed-in phone or browser. The session token carries this id, and it opens nothing once the
+/// row is gone. Only what the athlete needs to recognise it: no IP address, no place, the day of use.
+model SignIn {
+  id         String   @id @default(uuid())
+  athleteId  String
+  /// app | dashboard
+  kind       String
+  device     String
+  createdAt  DateTime @default(now())
+  lastUsedOn DateTime @db.Date
+  expiresAt  DateTime
+
+  athlete Athlete @relation(fields: [athleteId], references: [id], onDelete: Cascade)
+
+  @@index([athleteId])
+}
+
+/// What a restored backup must not bring back (lib/deletionList.js): a hash and a time, no names.
+/// deploy/deletion-list.sh copies it out of the database, because a restore would lose the newest rows.
+model DeletionRecord {
+  /// account | sign_in | older_sign_ins
+  kind   String
+  idHash String
+  at     DateTime
+
+  @@id([kind, idHash])
+  @@index([at])
 }

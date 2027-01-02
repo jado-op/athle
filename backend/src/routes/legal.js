@@ -6,7 +6,7 @@ import express from 'express';
  * (website/build.mjs); the API only redirects its old addresses there.
  */
 
-export const UPDATED = '15 December 2026';
+export const UPDATED = '2 January 2027';
 
 export const OPERATOR = 'Jacob Schubert';
 export const CONTACT_EMAIL = 'contact@lejacob.dev';
@@ -41,6 +41,7 @@ export const PRIVACY_BODY = `
 <li><strong>A parent's email address</strong>, if you add one — used only to send that parent this week's numbers every Sunday, after they confirm the address. Every email has a link to stop it; removing the address in the app deletes it.</li>
 <li><strong>A parent summary link</strong>, if you make one — a private link to a page with this week's numbers (training, sleep, check-ins, upcoming games — dates only — and Campus and Mindset counts; never anything you wrote). You can switch it off at any time.</li>
 <li><strong>Push notification token</strong>, if you allow notifications and are in a team — the device token Apple gives your phone and which kinds of team updates you muted, so we can send you team updates (workouts from your coach, announcements, notes). Your daily reminders are scheduled on your phone and need no server. Logging out or deleting your account removes the token.</li>
+<li><strong>Where you are signed in</strong> — for each phone or browser signed in to your account: its type (for example "iPhone" or "Chrome on Mac"), when it signed in and the last day it was used, so a lost device can be logged out. We store no IP address and no location with it. An entry goes when that device is logged out, when the sign-in runs out (after 90 days at most) or when you delete your account.</li>
 <li><strong>Training together</strong> — when you start or join a workout with friends by code, we store the workout, the nickname you choose and how many exercises you have done, so the others can see it. It is deleted after a day.</li>
 <li><strong>Coach dashboard sign-ins</strong> — to sign in on a computer, the browser shows a QR code and you approve it in the app. We store the browser and computer type (for example "Chrome on Mac") so you can recognise it, and when it was approved or denied. The sign-in request is deleted within about an hour and the computer stays signed in for at most 12 hours.</li>
 </ul></section>
@@ -66,7 +67,7 @@ export const PRIVACY_BODY = `
 <section><h2>Your rights</h2>
 <p>You can see, export, correct and delete your data in the app at any time (Me → Export my data, Me → Delete account), and you can ask us about it through the Support page. If you live in the EU, the EEA or the UK you also have the right to object, to restrict processing and to complain to a data protection authority. We process your data to provide the app you asked for, and health-related data (check-ins, pain notes, sleep) only because you choose to enter or connect it — you can stop or delete it at any time.</p></section>
 <section><h2>Deleting your data</h2>
-<p>You can delete your account at any time in the app: <strong>Me → Delete account</strong>. This permanently deletes your account and every check-in, session, set, plan, game, backup, team membership, shared workout, shared health note, return-to-play step, report, training-together workout, push token, parent link and parent email stored on our server, revokes Sign in with Apple, and removes the copy on your device. Our nightly server backups are encrypted and kept for at most 30 days, so a deleted account is gone from them within 30 days. It is free and never behind a subscription. <strong>Me → Log out</strong> backs everything up and removes it from the device without deleting your account.</p></section>
+<p>You can delete your account at any time in the app: <strong>Me → Delete account</strong>. This permanently deletes your account and every check-in, session, set, plan, game, backup, team membership, shared workout, shared health note, return-to-play step, report, training-together workout, push token, parent link and parent email stored on our server, revokes Sign in with Apple, and removes the copy on your device. Our nightly server backups are encrypted and kept for at most 30 days, so a deleted account is gone from them within 30 days. So that restoring a backup can't bring a deleted account or a logged-out device back, we keep a hash of its random ID (a code with no name or data in it) and the time for 90 days, then delete it. It is free and never behind a subscription. <strong>Me → Log out</strong> backs everything up and removes it from the device without deleting your account.</p></section>
 <section><h2>Not medical advice</h2>
 <p>ATHLE provides general training information. It never predicts injury, diagnoses anything, or clears anyone to return to play — its concussion page explains the usual steps and says a doctor decides. Always follow your coach, athletic trainer or doctor.</p></section>
 <section><h2>Changes</h2><p>If this policy changes, the new version will be posted here with a new date.</p></section>

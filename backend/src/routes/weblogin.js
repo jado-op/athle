@@ -5,7 +5,7 @@ import express from 'express';
 import QRCode from 'qrcode';
 
 import { requireAuth } from '../lib/requireAuth.js';
-import { signSessionToken } from '../lib/sessionToken.js';
+import { startSignIn } from '../lib/signIns.js';
 import { shell } from '../lib/webPage.js';
 
 const TTL_MS = 5 * 60_000;
@@ -110,7 +110,9 @@ export function webLoginRouter({ prisma, sessionSecret, now = () => new Date(), 
       res.json({ status: 'used' });
       return;
     }
-    const token = signSessionToken(row.athleteId, { secret: sessionSecret, ttlSeconds: WEB_SESSION_S, scope: 'dashboard' });
+    const { token } = await startSignIn(prisma, {
+      athleteId: row.athleteId, kind: 'dashboard', device: row.device ?? 'A browser', secret: sessionSecret, ttlSeconds: WEB_SESSION_S,
+    });
     res.json({ status: 'approved', token, expiresIn: WEB_SESSION_S });
   });
 

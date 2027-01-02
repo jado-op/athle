@@ -86,6 +86,20 @@ Apache is not touched by a backend deploy. If its config changed: `systemctl res
 4. Rolling back the Campus pack: apps never take a pack with a lower release than the one they hold, so a rollback only
    stops new downloads. To pull a lesson, revoke it instead (`REVOKED_LESSON_IDS`, new release, deploy).
 
+## Restore a backup
+
+`sudo sh backend/deploy/restore-backup.sh` looks only, `… run [file]` restores. It loads the backup into a second database,
+deletes again what was deleted since (accounts, logged-out devices) and only then switches; any failure before that leaves
+the live database as it was. Never load a dump into the live database by hand: deleted accounts would come back.
+
+- `deletion-list.sh` (cron, every 5 minutes) keeps that list outside the database. After losing the whole server, fetch the
+  remote copy of the list before restoring.
+- Everything written after the backup is only in the old database, which the script keeps and names. Drop it when it is
+  no longer needed: it still holds the deleted accounts.
+- The list covers whole accounts and sign-ins, not single documents ("Delete twin", one workout).
+- Rolling back to a revision without the list (before migration `sign_ins_and_deletion_list`) works, but deletions made
+  while it runs aren't noted.
+
 ## After
 
 - Write the deploy record into `docs/RELEASES.md` ("Backend and content evidence": date, SHA, releases, migrations, verification and rollback).

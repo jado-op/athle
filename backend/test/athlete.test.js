@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 
 import { createApp } from '../src/app.js';
+import { idHash } from '../src/lib/deletionList.js';
 import { signSessionToken } from '../src/lib/sessionToken.js';
 
 const SESSION_SECRET = 'test-session-secret';
@@ -10,7 +11,7 @@ const SESSION_SECRET = 'test-session-secret';
 function fakePrisma() {
   const athletes = new Map();
   athletes.set('athlete-1', { id: 'athlete-1', createdAt: new Date(0) });
-  const db = { rtpEntry: [], report: [], partnerProgress: [], partnerSession: [], webLogin: [] };
+  const db = { rtpEntry: [], report: [], partnerProgress: [], partnerSession: [], webLogin: [], deletionRecord: [] };
   const matches = (row, where) => Object.entries(where).every(([k, v]) => row[k] === v);
   const table = (name) => ({
     deleteMany({ where }) {
@@ -37,6 +38,7 @@ function fakePrisma() {
     partnerProgress: table('partnerProgress'),
     partnerSession: table('partnerSession'),
     webLogin: table('webLogin'),
+    deletionRecord: { upsert({ create }) { return async () => { db.deletionRecord.push(create); return create; }; } },
     async $transaction(ops) {
       const out = [];
       for (const op of ops) out.push(await op());
@@ -72,6 +74,7 @@ test('deleting your own account removes the row and returns 204', async () => {
     });
     assert.equal(res.status, 204);
     assert.equal(prisma._athletes.has('athlete-1'), false);
+    assert.deepEqual(prisma._db.deletionRecord.map((r) => [r.kind, r.idHash]), [['account', idHash('athlete-1')]], 'noted for restores, as a hash');
   } finally {
     await close();
   }
@@ -129,6 +132,7 @@ test('deleting your account also removes rows that point at you without a cascad
     });
     assert.equal(res.status, 204);
     assert.equal(prisma._athletes.has('athlete-1'), false);
+    assert.deepEqual(prisma._db.deletionRecord.map((r) => [r.kind, r.idHash]), [['account', idHash('athlete-1')]], 'noted for restores, as a hash');
     assert.deepEqual(prisma._db.rtpEntry.map((r) => r.id), ['r2'], 'return-to-play steps (health data) go');
     assert.deepEqual(prisma._db.report.map((r) => r.id), ['p2', 'p3'], 'their reports go, others stay');
     assert.deepEqual(prisma._db.partnerSession.map((s) => s.code), ['BBBBBB'], 'sessions they started go');

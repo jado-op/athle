@@ -64,6 +64,7 @@ function fakePrisma() {
     partnerProgress: { deleteMany() { return async () => ({ count: 0 }); } },
     partnerSession: { deleteMany() { return async () => ({ count: 0 }); } },
     webLogin: { deleteMany() { return async () => ({ count: 0 }); } },
+    deletionRecord: { upsert({ create }) { return async () => create; } },
     async $transaction(ops) {
       const out = [];
       for (const op of ops) out.push(await op());

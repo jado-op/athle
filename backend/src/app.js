@@ -6,6 +6,7 @@ import { createAppleKeyStore } from './lib/appleIdentity.js';
 import { createGoogleKeyStore } from './lib/googleIdentity.js';
 import { createAppStoreVerifier } from './lib/appStoreJws.js';
 import { installAsyncRejectionForwarding } from './lib/asyncRejection.js';
+import { devicesRouter } from './routes/devices.js';
 import { athleteRouter } from './routes/athlete.js';
 import { authRouter } from './routes/auth.js';
 import { billingRouter } from './routes/billing.js';
@@ -141,6 +142,7 @@ export function createApp({
   if (prisma && sessionSecret) {
     app.use('/sync', syncRouter({ prisma, sessionSecret }));
     app.use('/sync', stateRouter({ prisma, sessionSecret }));
+    app.use('/athlete/devices', devicesRouter({ prisma, sessionSecret }));
     app.use('/athlete', athleteRouter({ prisma, sessionSecret, appleRevoker }));
     app.use('/teams', teamsRouter({ prisma, sessionSecret, notifier }));
     app.use('/push', pushRouter({ prisma, sessionSecret }));

@@ -40,6 +40,7 @@ const fakeKeyStore = { async get() { return testJwk; } };
 function fakePrisma() {
   const athletesById = new Map();
   const athletesByAppleId = new Map();
+  const signIns = [];
   let nextId = 1;
   return {
     athlete: {
@@ -53,7 +54,12 @@ function fakePrisma() {
         return athlete;
       },
     },
+    signIn: {
+      async deleteMany() { return { count: 0 }; },
+      async create({ data }) { signIns.push(data); return data; },
+    },
     _athletesByAppleId: athletesByAppleId,
+    _signIns: signIns,
   };
 }
 

@@ -208,6 +208,7 @@ test('a withdrawn yes deletes the account it was linked to; a plain no deletes n
   for (const model of ['rtpEntry', 'report', 'partnerProgress', 'partnerSession', 'webLogin', 'athlete']) {
     prisma[model] = { async deleteMany({ where }) { deleted.push([model, where]); return { count: 1 }; } };
   }
+  prisma.deletionRecord = { async upsert({ create }) { return create; } };
   prisma.$transaction = (ops) => Promise.all(ops);
   const { url, close } = await serve(prisma);
   try {
