@@ -787,4 +787,32 @@ final class TellPageTests: XCTestCase {
         // Sick, paused or too sore to train: the plan stays closed, pain can always be said.
         XCTAssertEqual(TellPage.meanings(workoutToday: true, closed: true), [.pain, .nothing])
     }
+
+    // MARK: A practice that is over
+
+    func testAMissedPracticeBelongsToTheDayThatIsOver() {
+        let monday = TellParser.Proposal.practice(from: day(14), days: 1, happening: false)
+        for text in ["I missed practice on Monday", "We had no practice on Monday", "Ich war am Montag nicht beim Training"] {
+            XCTAssertEqual(changes(text) { $0.practiceBehind = [self.day(14)] }.rows, [monday], text)
+            XCTAssertEqual(changes(text).rows, [], text)
+            XCTAssertEqual(changes(text).reasons, ["Your plan had no practice that day. Nothing to change."], text)
+            let logged = changes(text) { $0.practiceLogged = [self.day(14)] }
+            XCTAssertEqual(logged.rows, [], text)
+            XCTAssertEqual(logged.reasons.count, 1, text)
+        }
+        // Looked at before it is saved; a coming one goes on to the day's own page.
+        let said = parse("I missed practice on Monday")
+        let found = changes("I missed practice on Monday") { $0.practiceBehind = [self.day(14)] }
+        XCTAssertFalse(TellPage.needsNoConfirming(found, reading: said, now: now, calendar: calendar))
+        XCTAssertEqual(words.line(monday), "Your plan no longer counts it as training.")
+        let coming = parse("No practice tomorrow")
+        XCTAssertTrue(TellPage.needsNoConfirming(changes("No practice tomorrow"), reading: coming, now: now, calendar: calendar))
+        XCTAssertEqual(words.line(.practice(from: day(17), days: 1, happening: false)), "Your plan uses the free day.")
+    }
+
+    func testMissedBecauseOfBeingSickSaysOneThing() {
+        let found = changes("I missed practice yesterday because I was sick") { $0.practiceBehind = [self.day(15)] }
+        XCTAssertEqual(found.rows, [.practice(from: day(15), days: 1, happening: false)])
+        XCTAssertEqual(found.reasons, [])
+    }
 }

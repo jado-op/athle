@@ -753,7 +753,19 @@ public enum TellParser {
                 // "No practice until Monday": Monday's is on again.
                 let backThatDay = !happening && range?.from == today && TellGuard.matches(sentence, #"\b(until|till|til) (?!after\b)"#) && !words.contains("from")
                 let lasts = !happening && TellGuard.matches(sentence, #"\b(for|für|next|nächsten) (the )?\d+ (days?|weeks?|tage|wochen)\b"#)
-                if range != nil || dayHere != nil || lasts {
+                let missed = !happening && TellGuard.missedPractice(sentence)
+                // "I missed practice this week": which days isn't said, and the days still ahead aren't meant. "My friend missed practice": theirs.
+                if missed, (range?.days ?? 1) > 1 || TellGuard.isAboutSomeoneElse(words, sentence) {
+                    leave(said)
+                    return
+                }
+                if !happening, range == nil, !lasts, let past, past < today, saidPast || missed {
+                    // "I missed practice on Monday", "practice was cancelled yesterday": the day that is over, never next Monday's.
+                    var days = missed && listed.count > 1 ? listed.compactMap { $0 > today ? calendar.date(byAdding: .day, value: -7, to: $0) : $0 } : [past]
+                    if missed, containsAny(words, sentence, ["today", "heute"]) { days.append(today) }
+                    for day in Set(days).sorted() { result.proposals.append(.practice(from: day, days: 1, happening: false)) }
+                    understood = true
+                } else if range != nil || dayHere != nil || lasts {
                     for span in spans(1) where span.from >= today || span.days > 1 {
                         result.proposals.append(.practice(from: span.from, days: backThatDay ? max(1, span.days - 1) : span.days, happening: happening))
                     }
@@ -1384,7 +1396,7 @@ public enum TellParser {
     /// false: practice is off ("no practice Friday"); true: practice is on ("extra practice Saturday"); nil: not about practice.
     static func practiceChange(_ words: [String], _ sentence: String) -> Bool? {
         if containsAny(words, sentence, ["practice", "training", "teamtraining", "mannschaftstraining"]), TellGuard.cancelIsDenied(sentence) { return true }
-        if TellGuard.practiceIsMissed(sentence) { return false }
+        if TellGuard.practiceIsMissed(sentence) || TellGuard.missedPractice(sentence) { return false }
         // "Coach gave us the week off": practice, not the athlete's own workouts.
         if TellGuard.matches(sentence, #"\b(gave|gives|giving) us (this|next) week off\b"#) { return false }
         // "Coach gave us tomorrow off".
@@ -2225,6 +2237,7 @@ public enum TellParser {
     }
 
     static func competitionWord(_ words: [String], _ sentence: String) -> CompetitionWord? {
+        if TellGuard.watchesIt(sentence) { return nil }
         if containsAny(words, sentence, list("tournament", ["tournament", "tourney", "turnier", "cup", "championship", "championships", "meisterschaft", "meisterschaften",
                                          "invitational", "regionals", "sectionals", "districts", "state finals", "state championship", "nationals",
                                          "jamboree", "showcase", "pokal", "pokalspiel", "conference championship"])) { return .tournament }

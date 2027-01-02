@@ -193,6 +193,8 @@ public enum TellPage {
         public var noWorkout: Set<Date> = []
         /// Days with a practice still to come and not called off.
         public var practiceAhead: Set<Date> = []
+        /// Of the last days: those with a practice in the plan that nothing was said about, and those with one in the practice log.
+        public var practiceBehind: Set<Date> = [], practiceLogged: Set<Date> = []
         /// This morning's check-in is saved.
         public var checkedIn = false
         /// Days in a week marked as an exam week, and days in a week with exams in the calendar.
@@ -243,6 +245,12 @@ public enum TellPage {
                 out.rows += days(from, count).map { .dayStatus(status, from: $0, days: 1) }
             case .noGym(let from, let count) where count <= 14:
                 out.rows += days(from, count).map { .noGym(from: $0, days: 1) }
+            // "I missed practice on Monday": only a practice the plan counted can stop counting, and a logged one is never taken out here.
+            case .practice(let from, _, _) where isPracticeBehind(proposal, now: world.now, calendar: calendar):
+                let day = calendar.startOfDay(for: from)
+                if world.practiceLogged.contains(day) { say("You logged that practice. To change or delete it, tap the day in your training calendar.") }
+                else if world.practiceBehind.contains(day) { out.rows.append(proposal) }
+                else { say("Your plan had no practice that day. Nothing to change.") }
             case .practice(let from, let count, let happening) where count <= 14:
                 out.rows += days(from, count).map { .practice(from: $0, days: 1, happening: happening) }
             case .busy(let from, let count):
@@ -273,6 +281,8 @@ public enum TellPage {
         }
         for note in result.notes {
             switch note {
+            // "I missed practice yesterday because I was sick": the practice is the change, so "nothing to change" would be wrong beside it.
+            case .sickBefore where out.rows.contains { isPracticeBehind($0, now: world.now, calendar: calendar) }: break
             case .sickBefore: say("You were sick before today. Nothing to change.")
             case .clearedElsewhere: say("A pause after a head injury ends in the Safety Center, once a doctor cleared you.")
             case .asPlanned: say("It stays in your plan. Nothing to change.")
@@ -328,10 +338,17 @@ public enum TellPage {
               reading.maybes.isEmpty, reading.moves.isEmpty, reading.off.isEmpty, reading.notes.isEmpty, reading.redirect == nil, !reading.undo,
               reading.safety == nil, !reading.emergency, !reading.support else { return false }
         return switch changes.rows[0] {
-        case .practice, .time, .busy, .focus: true
+        case .practice: !isPracticeBehind(changes.rows[0], now: now, calendar: calendar)
+        case .time, .busy, .focus: true
         case .noGym(_, let days): days == 1 && !isRemindable(changes.rows[0], now: now, calendar: calendar)
         default: false
         }
+    }
+
+    /// A practice of a day that is over and didn't happen for the athlete: looked at and saved here, never on the day's own page.
+    public static func isPracticeBehind(_ proposal: TellParser.Proposal, now: Date = .now, calendar: Calendar = .current) -> Bool {
+        if case .practice(let from, 1, false) = proposal { return from < calendar.startOfDay(for: now) }
+        return false
     }
 
     /// Days away or without a gym that a reminder can still help with: at least one is after today. Nobody needs to be reminded of
@@ -560,6 +577,7 @@ public enum TellPage {
             case .examWeek: return "Fewer, shorter workouts that week."
             case .dayStatus(let status, _, _): return status == "sick" ? "No training. Rest up." : "Short workouts without equipment, if you like."
             case .noGym: return "Workouts without equipment."
+            case .practice(let from, _, false) where from < calendar.startOfDay(for: now): return "Your plan no longer counts it as training."
             case .practice(_, _, let happening): return happening ? "Your workout gets shorter that day." : "Your plan uses the free day."
             case .practiceDays: return "Your workouts go around it."
             case .goals: return "More of this in your training."

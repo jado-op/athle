@@ -15,6 +15,42 @@ final class TellSentenceTests: XCTestCase {
     }()
     private var now: Date { calendar.date(from: DateComponents(year: 2026, month: 12, day: 16, hour: 14))! }
 
+    /// A practice the athlete missed is over: "on Monday" is last Monday, never the coming one.
+    func testAMissedPracticeIsNeverTheNextOne() {
+        check([
+            ("I missed practice yesterday", "practice off 12-15"),
+            ("I missed practice on Monday", "practice off 12-14"),
+            ("I missed practice on Monday and Tuesday", "practice off 12-14 | practice off 12-15"),
+            ("I didn't go to practice yesterday", "practice off 12-15"),
+            ("We had no practice on Monday", "practice off 12-14"),
+            ("Practice was cancelled yesterday", "practice off 12-15"),
+            ("Ich war gestern nicht im Training", "practice off 12-15"),
+            ("Ich habe das Training am Montag verpasst", "practice off 12-14"),
+            // Still to come.
+            ("I'm going to miss practice on Monday", "practice off 12-21"),
+            ("I can't go to practice on Monday", "practice off 12-21"),
+            ("Ich bin am Montag nicht im Training", "practice off 12-21"),
+            // No day said, or not the athlete's own.
+            ("I missed practice this week", "not used"),
+            ("My friend missed practice yesterday", "not used"),
+        ])
+    }
+
+    func testALateNightIsANightAndNotAPlan() {
+        for text in ["I stayed up until 3", "I went to bed at 2", "I went to bed really late", "I was up late studying", "I stayed up late watching the game",
+                     "Ich war bis 3 Uhr wach", "Ich bin erst um 2 ins Bett", "Ich bin spät ins Bett gegangen"] { check([(text, "note slept(hours: nil)")]) }
+        for text in ["I have to stay up late tonight", "I'm staying up late tonight", "I usually go to bed at 2", "I went to bed at 10", "I was up at 5 this morning",
+                     "Ich gehe heute spät ins Bett"] { check([(text, "not used")]) }
+    }
+
+    func testWatchingAGameIsNotPlayingOne() {
+        check([
+            ("I'm watching the game tonight", "not used"),
+            ("Going to watch my brother's game on Saturday", "not used"),
+            ("Watch film before my game on Saturday", "game 12-19"),
+        ])
+    }
+
     private func check(_ sentences: [(String, String)], file: StaticString = #filePath, line: UInt = #line) {
         for (text, wanted) in sentences {
             let read = TellParser.parse(text, now: now, calendar: calendar, locale: Locale(identifier: "en_US"))
@@ -38,7 +74,7 @@ final class TellSentenceTests: XCTestCase {
             ("Practice got cancelled", "practice off 12-16"),
             ("Practice was cancelled", "practice off 12-16"),
             ("Practice got cancelled because coach is sick", "practice off 12-16 | not used"),
-            ("Practice yesterday was cancelled", "not used"),
+            ("Practice yesterday was cancelled", "practice off 12-15"),
             ("I was sick yesterday but I'm fine now", "well again"),
             ("Ich war gestern krank, heute geht's wieder gut", "well again"),
             ("My knee is not good", "not used"),
@@ -457,9 +493,9 @@ final class TellSentenceTests: XCTestCase {
     /// Mixed, German, other languages.
     func test16b() {
         check([
-            ("Didn't go to practice yesterday", "not used"),
+            ("Didn't go to practice yesterday", "practice off 12-15"),
             ("I skipped practice today", "practice off 12-16"),
-            ("I missed practice yesterday because I was sick", "note sickBefore | not used"),
+            ("I missed practice yesterday because I was sick", "practice off 12-15 | note sickBefore"),
             ("Season starts January 10", "season in 2027-01-10"),
             ("Saison startet am 10. Januar", "season in 2027-01-10"),
             ("Last game of the season is on Saturday", "season end 12-19 | game 12-19"),
@@ -761,7 +797,7 @@ final class TellSentenceTests: XCTestCase {
             ("The gym closes at 9 tonight", "ask minutes 12-16"),
             ("Gym macht um 20 Uhr zu", "ask minutes 12-16"),
             ("Gym closed until Monday", "no gym 12-16 x6"),
-            ("We watched film instead of practice yesterday", "not used"),
+            ("We watched film instead of practice yesterday", "practice off 12-15"),
             ("Team dinner instead of practice on Thursday", "practice off 12-17"),
             ("Videoanalyse statt Training", "practice off 12-16"),
         ])

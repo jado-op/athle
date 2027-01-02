@@ -457,6 +457,12 @@ struct TellView: View {
             guard let items = PlanStore.shared.day(on: day)?.items, !items.contains(where: { $0.kind == .off }) else { return false }
             return items.contains { $0.kind == .practice && $0.state == .planned } && !(day == today && practiceOver)
         })
+        for back in 1...7 {
+            guard let day = calendar.date(byAdding: .day, value: -back, to: today) else { continue }
+            let key = DayKey.of(day, calendar: calendar)
+            if PracticeLogStore.log(on: key) != nil { world.practiceLogged.insert(day) }
+            else if PracticeSchedule.hasPractice(on: day, calendar: calendar), !EveningPractice.skipped(on: key) { world.practiceBehind.insert(day) }
+        }
         world.checkedIn = AthleteStats.todaysCheckIn(athlete) != nil
         world.away = DayStatusStore.status().isAway
         world.examWeek = Set(ahead.filter { ScheduleStore.isManualExamWeek($0) })
@@ -1469,6 +1475,9 @@ struct TellView: View {
                     if !toldKit { DayChanges.apply(DayChange(.noGym, day: day, source: .tellATHLE), calendar: calendar) }
                     awayDays.append((day: day, kind: "noGym"))
                 }
+            case .practice(let from, _, _) where TellPage.isPracticeBehind(proposal, calendar: calendar):
+                // The same answer as Home's "Didn't go".
+                PracticeAnswers.save(.didntGo, on: from, sportSlug: athlete.activeSport?.sportSlug, calendar: calendar)
             case .practice(let from, let days, let happening):
                 for offset in 0..<max(1, min(days, 31)) {
                     if let day = calendar.date(byAdding: .day, value: offset, to: calendar.startOfDay(for: from)) {

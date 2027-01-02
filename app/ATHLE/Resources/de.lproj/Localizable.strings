@@ -8190,6 +8190,7 @@
 "You just changed it — try again in a few minutes." = "Du hast es gerade geändert – versuch es in ein paar Minuten noch einmal.";
 "You kneel, a partner holds your ankles, and you lower your body forward as slowly as you can. Across 8,459 athletes, programmes with Nordics had up to 51 % fewer hamstring injuries — and repeat injuries were far rarer." = "Du kniest, ein Partner hält deine Knöchel, und du senkst deinen Körper so langsam wie möglich nach vorn. Bei 8.459 Athleten hatten Programme mit Nordics bis zu 51 % weniger Verletzungen der hinteren Oberschenkel – und erneute Verletzungen waren viel seltener.";
 "You know one more thing." = "Du weißt jetzt etwas mehr.";
+"You logged that practice. To change or delete it, tap the day in your training calendar." = "Dieses Training hast du eingetragen. Zum Ändern oder Löschen tippst du im Trainingskalender auf den Tag.";
 "You lose more salt than average" = "Du verlierst mehr Salz als der Durchschnitt";
 "You lose the ball. Which thought helps?" = "Du verlierst den Ball. Welcher Gedanke hilft?";
 "You may have heard that 70 % of kids quit sport by 13. Researchers traced it back for decades and found no study." = "Vielleicht hast du gehört, dass 70 % der Kinder bis 13 mit dem Sport aufhören. Forschende haben das über Jahrzehnte zurückverfolgt und keine Studie gefunden.";
@@ -8595,12 +8596,14 @@
 "Your plan gives them that, not the usual %@ days." = "Dein Plan gibt ihnen diese Zeit, nicht die üblichen %@ Tage.";
 "Your plan goes back to the usual 3 days of rest for your legs." = "Dein Plan gibt deinen Beinen wieder die üblichen 3 Tage Pause.";
 "Your plan goes back to what it was" = "Dein Plan wird wieder wie vorher";
+"Your plan had no practice that day. Nothing to change." = "An dem Tag war in deinem Plan kein Training. Es gibt nichts zu ändern.";
 "Your plan has intervals, but practice was full of running. What now?" = "Dein Plan hat Intervalle, aber das Training war voller Laufen. Was jetzt?";
 "Your plan has no workout that day, so nothing changes." = "Dein Plan hat an dem Tag kein Workout, also ändert sich nichts.";
 "Your plan has no workout to do today, so nothing changes." = "Dein Plan hat heute kein Workout mehr, also ändert sich nichts.";
 "Your plan is changed." = "Dein Plan ist geändert.";
 "Your plan is paused. A light workout is optional." = "Dein Plan ist pausiert. Ein leichtes Workout ist optional.";
 "Your plan is ready." = "Dein Plan ist fertig.";
+"Your plan no longer counts it as training." = "Dein Plan zählt es nicht mehr als Training.";
 "Your plan only ever uses what you pick here." = "Dein Plan nutzt nur, was du hier auswählst.";
 "Your plan stays as it is." = "Dein Plan bleibt, wie er ist.";
 "Your plan stays as it is. Once you know, tell ATHLE." = "Dein Plan bleibt, wie er ist. Sag es ATHLE, sobald du es weißt.";

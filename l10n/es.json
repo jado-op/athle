@@ -11185,5 +11185,8 @@
  "You can swap or take out any exercise in the workout itself.": "En el propio workout puedes cambiar o quitar cualquier ejercicio.",
  "School or sport?": "¿Del instituto o del deporte?",
  "Exams at school": "Exámenes en el instituto",
- "A final in my sport": "Una final de mi deporte"
+ "A final in my sport": "Una final de mi deporte",
+ "You logged that practice. To change or delete it, tap the day in your training calendar.": "Registraste ese entrenamiento. Para cambiarlo o borrarlo, toca el día en tu calendario de entrenamiento.",
+ "Your plan had no practice that day. Nothing to change.": "Tu plan no tenía entrenamiento de equipo ese día. No hay nada que cambiar.",
+ "Your plan no longer counts it as training.": "Tu plan ya no lo cuenta como entrenamiento."
 }

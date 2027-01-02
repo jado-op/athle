@@ -243,6 +243,7 @@ public enum TellSpelling {
     sometimes soon sort still such sure take taken takes taking tell than thank thanks that the then there these thing things \
     think though thought through time times to told took toward tried tries try trying turn turned under up upon use used using \
     undo undone forget forgot revert scratch actually closed earlier sooner \
+    watch watches watching watched talk talks talking talked teach teaches teaching bake baking \
     very want wanted wants way well went what when where which while who whole why will with within without word words work \
     worked works world would write wrote year years yet young \
     heat hear heal heard heart deal dear dead bead lead read real seal meal meat melt feet feel feels felt fell face pace rate \
@@ -298,7 +299,7 @@ public enum TellSpelling {
         // Body and how it feels
         "soar": "sore", "sorre": "sore", "hammy": "hamstring", "hammys": "hamstrings", "hammies": "hamstrings", "quadz": "quads",
         "calfs": "calves", "kneee": "knee", "ancle": "ankle", "ankel": "ankle", "shoudler": "shoulder",
-        "sholder": "shoulder", "sholders": "shoulders", "shouder": "shoulder", "hurst": "hurts", "hrts": "hurts", "hurtin": "hurting",
+        "sholder": "shoulder", "sholders": "shoulders", "shouder": "shoulder", "hurst": "hurts", "hrts": "hurts", "acheing": "aching", "hurtin": "hurting",
         "tierd": "tired", "tird": "tired", "tiered": "tired", "exausted": "exhausted", "exhuasted": "exhausted", "sik": "sick",
         "canceld": "cancelled", "cancled": "cancelled", "cancelld": "cancelled", "canclled": "cancelled",
         "faintd": "fainted", "feinted": "fainted", "unconcious": "unconscious", "unconsious": "unconscious", "colapsed": "collapsed", "collapst": "collapsed", "breth": "breath", "breathin": "breathing",

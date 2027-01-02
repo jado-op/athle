@@ -11185,5 +11185,8 @@
  "You can swap or take out any exercise in the workout itself.": "ワークアウトの中で、どの種目も入れ替えたり外したりできます。",
  "School or sport?": "学校？それともスポーツ？",
  "Exams at school": "学校の試験",
- "A final in my sport": "自分のスポーツの決勝"
+ "A final in my sport": "自分のスポーツの決勝",
+ "You logged that practice. To change or delete it, tap the day in your training calendar.": "その練習は記録済みです。変更や削除は、トレーニングカレンダーでその日をタップしてください。",
+ "Your plan had no practice that day. Nothing to change.": "その日はプランに練習がありませんでした。変更はありません。",
+ "Your plan no longer counts it as training.": "プランでは、もうトレーニングとして数えません。"
 }

@@ -8190,6 +8190,7 @@
 "You just changed it — try again in a few minutes." = "変更したばかりです。数分後にもう一度お試しください。";
 "You kneel, a partner holds your ankles, and you lower your body forward as slowly as you can. Across 8,459 athletes, programmes with Nordics had up to 51 % fewer hamstring injuries — and repeat injuries were far rarer." = "膝をついて、パートナーに足首を押さえてもらい、できるだけゆっくり体を前に倒します。8,459人の選手で、ノルディックを取り入れたプログラムでは、ハムストリングのケガが最大51 %少なく、再発も大幅に少なくなりました。";
 "You know one more thing." = "また1つ分かりました。";
+"You logged that practice. To change or delete it, tap the day in your training calendar." = "その練習は記録済みです。変更や削除は、トレーニングカレンダーでその日をタップしてください。";
 "You lose more salt than average" = "平均より多くの塩分を失う";
 "You lose the ball. Which thought helps?" = "ボールを失いました。どの考えが役立ちますか？";
 "You may have heard that 70 % of kids quit sport by 13. Researchers traced it back for decades and found no study." = "子どもの70 %が13歳までに競技をやめると聞いたことがあるかもしれません。研究者は何十年もさかのぼって調べましたが、その研究は見つかりませんでした。";
@@ -8595,12 +8596,14 @@
 "Your plan gives them that, not the usual %@ days." = "プランはふつうの%@日ではなく、その日数を空けています。";
 "Your plan goes back to the usual 3 days of rest for your legs." = "プランは脚の休養を通常の3日に戻します。";
 "Your plan goes back to what it was" = "プランが元に戻ります";
+"Your plan had no practice that day. Nothing to change." = "その日はプランに練習がありませんでした。変更はありません。";
 "Your plan has intervals, but practice was full of running. What now?" = "プランにはインターバルがありますが、練習でたくさん走りました。どうしますか？";
 "Your plan has no workout that day, so nothing changes." = "その日のプランにワークアウトはないので、何も変わりません。";
 "Your plan has no workout to do today, so nothing changes." = "今日のプランに残っているワークアウトはないので、何も変わりません。";
 "Your plan is changed." = "プランを変更しました。";
 "Your plan is paused. A light workout is optional." = "プランは一時停止中です。軽いワークアウトは任意です。";
 "Your plan is ready." = "プランができました。";
+"Your plan no longer counts it as training." = "プランでは、もうトレーニングとして数えません。";
 "Your plan only ever uses what you pick here." = "プランは、ここで選んだものだけを使います。";
 "Your plan stays as it is." = "プランはそのままです。";
 "Your plan stays as it is. Once you know, tell ATHLE." = "プランはそのままです。わかったらATHLEに伝えてください。";

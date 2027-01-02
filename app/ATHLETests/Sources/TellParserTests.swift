@@ -524,7 +524,8 @@ final class TellParserTests: XCTestCase {
     func testAShortAnswerAndANoOnePlansOn() {
         XCTAssertEqual(parse("15 min").proposals, [.time(day: here, minutes: 15)])
         XCTAssertEqual(parse("half an hour today").proposals, [.time(day: here, minutes: 30)])
-        XCTAssertEqual(parse("Practice was cancelled yesterday").proposals, [])
+        // Yesterday's practice, and never a coming one.
+        XCTAssertEqual(parse("Practice was cancelled yesterday").proposals, [.practice(from: calendar.date(byAdding: .day, value: -1, to: here)!, days: 1, happening: false)])
         XCTAssertEqual(parse("If practice is cancelled I will lift").proposals, [])
         XCTAssertFalse(parse("Practice was brutal. 90 minutes.").proposals.contains { if case .time = $0 { true } else { false } })
     }

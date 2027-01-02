@@ -271,7 +271,7 @@ public enum TellGuard {
         // The athlete turns up later: read it as usual.
         let own: Set<String> = ["i", "im", "me", "my", "we", "us", "our", "ich", "mir", "mich", "mein", "meine", "wir", "uns", "yo", "mi"]
         guard !words.suffix(from: at + 1).contains(where: own.contains) else { return false }
-        let state = #"\b(headaches?|kopfschmerzen|kopfweh|dizzy|sick|ill|flu|fever|cold|hurt|hurts|injured|injury|pain|tired|sore|exhausted|concussion|concussed|broke|broken|tore|torn|sprained|hit|elbowed|fainted|collapsed|passed out|away|travell?ing|holiday|vacation|exam|exams|test|krank|erkältet|fieber|verletzt|schmerzen|müde|gehirnerschütterung|gebrochen|gestoßen|verreist|urlaub|prüfung|klausur|enfermo|enferma)\b"#
+        let state = #"\b(missed|skipped|went to (bed|sleep)|stayed up|was up|headaches?|kopfschmerzen|kopfweh|dizzy|sick|ill|flu|fever|cold|hurt|hurts|injured|injury|pain|tired|sore|exhausted|concussion|concussed|broke|broken|tore|torn|sprained|hit|elbowed|fainted|collapsed|passed out|away|travell?ing|holiday|vacation|exam|exams|test|krank|erkältet|fieber|verletzt|schmerzen|müde|gehirnerschütterung|gebrochen|gestoßen|verreist|urlaub|prüfung|klausur|enfermo|enferma)\b"#
         let owns = #"\b(has|have|had|got|hat|hatte|plays?|played|spielt|spielte|is playing|is racing|läuft|tiene)\b[^,;]{0,16}\b"#
         // "Coach says…", "has cancelled": news about the athlete's own plan.
         if matches(sentence, #"\b(says?|said|told|texted|wrote|meint|sagt|sagte|hat gesagt|schreibt|cancell?ed|canceled|called off|moved|abgesagt|verschoben|verlegt)\b"#) { return matches(sentence, state) && !matches(sentence, event + "|practice|training") }
@@ -881,6 +881,26 @@ public enum TellGuard {
             || matches(sentence, "^(gestern |heute )?(ich )?(war|habe|hab|konnte) (ich )?(gestern |heute )?nicht (im gym|trainiert|trainieren)( gestern| heute)?$")
     }
 
+    /// "I'm watching the game tonight", "going to watch my brother's match": somebody else plays.
+    static func watchesIt(_ sentence: String) -> Bool {
+        matches(sentence, "\\bwatch(es|ing|ed)? ((the|a|my|our|his|her|their|some|this|that|tonight's|today's) )?([\\w']+ )?" + event + "\\b")
+            || matches(sentence, #"\b(schaue?|gucke?|sehe)\b[^,;]{0,24}\b(spiel|finale|derby|rennen)\b"#)
+    }
+
+    /// "I missed practice on Monday", "I didn't go to practice yesterday", "war gestern nicht im Training": the athlete wasn't there.
+    /// Always about a day that is over (or today), so a weekday in it is the last one.
+    static func missedPractice(_ sentence: String) -> Bool {
+        let practice = "((the|our|my|team|yesterday's|today's|last) )*(practice|training)\\b"
+        return matches(sentence, "\\b(i|we|just|totally|completely|and|but|^)? ?(missed|skipped) " + practice)
+            || matches(sentence, "\\b(didn't|did not|couldn't|could not) (go to|make it to|get to|make|attend|come to) " + practice)
+            || matches(sentence, "\\b(wasn't|was not) (at|in) " + practice)
+            || matches(sentence, #"\b(war|konnte)\b[^,;]{0,24}\bnicht (im|beim|zum|ins) (team)?training\b"#)
+            // "We had no practice on Monday", "wir hatten am Montag kein Training": nobody was there.
+            || matches(sentence, "\\b((i|we) had no|there was no|there wasn't (any |a )?|(i|we) didn't have (any |a )?) ?(team )?(practice|training)\\b")
+            || matches(sentence, #"\b(hatte|hatten|gab es|gab's)\b[^,;]{0,24}\bkein (team)?training\b"#)
+            || matches(sentence, #"\b(team)?training\b[^,;]{0,20}\b(verpasst|geschwänzt)\b"#)
+    }
+
     /// "I won't train tomorrow", "not training today": the whole day. "I won't train legs tomorrow" is only about legs.
     static func wontTrain(_ sentence: String) -> Bool {
         let day = "( (on )?(" + weekday + ")| today| tomorrow| tonight| heute| morgen| am (" + weekday + "))"
@@ -1045,6 +1065,20 @@ public enum TellGuard {
             || matches(sentence, #"\b(kaum|nicht|nicht gut|schlecht|gut|super|wenig|zu wenig|gar nicht|nur [\d.,]+ ?(h|std|stunden?)|[\d.,]+ ?(h|std|stunden?)) geschlafen\b"#)
             || matches(sentence, #"\b(pulled|did) an all-? ?nighter\b|\b(was|been) (up|awake) all night\b|\b(die )?(ganze )?nacht (durchgemacht|wach)\b"#)
             || matches(sentence, #"\b(kaum|wenig|zu wenig|keinen|nur [\d.,]+ ?(h|std|stunden?)) schlaf\b"#)
+            || wasUpLate(sentence)
+    }
+
+    /// "I stayed up until 3", "went to bed at 2", "erst um 2 ins Bett": a late night that is over, never one still planned.
+    static func wasUpLate(_ sentence: String) -> Bool {
+        let small = #"((12|[1-5])(:\d\d)?( ?am)?|midnight|after midnight)\b(?! ?pm)"#
+        return matches(sentence, #"\b(stayed|was|been|were) (up|awake) (\w+ )?(until|till|til|past) (like |about |almost )?(late\b|"# + small + ")")
+            || matches(sentence, #"\b(stayed|was|been|were) up (really |very |too |so |pretty |way too |super )?late\b"#)
+            || matches(sentence, #"\b(went|got) to (bed|sleep) (only |just )?(really |very |too |so |pretty |way too |super )?(late\b|(at |around |after )?(like |about )?"# + small + ")")
+            || matches(sentence, #"\bfell asleep (only |just )?(at|around|after) (like |about )?"# + small)
+            || !matches(sentence, #"\b(gehe?|muss|werde|will|möchte|bleibe?)\b"#) && (
+                matches(sentence, #"\bbis (um |nach |ca |etwa )?(([1-5]|12)(:\d\d)?( uhr)?|mitternacht|spät)( morgens| nachts| in die nacht)? (wach|auf)\b"#)
+                    || matches(sentence, #"\b(erst )?(um|nach|gegen) (([1-5]|12)(:\d\d)?( uhr)?|mitternacht)( morgens| nachts)? (ins bett|eingeschlafen)\b"#)
+                    || matches(sentence, #"\b(zu |so |sehr |richtig |viel zu |erst )?spät (ins bett|eingeschlafen)\b|\blange wach\b"#))
     }
 
     /// "I have a day off school tomorrow": more time that day, not a day without training.

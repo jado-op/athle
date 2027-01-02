@@ -602,3 +602,21 @@ without an effort rating (nothing is made up; the pencil in the history can add 
 never answered (`OpenWorkout.isOver`). A workout with something skipped or left out stays open, because the athlete may want to go back for it, and
 so does one started without a list. While the workout is on screen nothing changes: "Every set done", with Finish. Tests:
 `CorrectnessTests.testAWorkoutWithEverySetDoneIsOverWithoutFinish`, `AthleteJourneyTests.testAWorkoutWithEverySetDoneIsDoneWithoutFinish` (Mac only).
+
+### "I missed practice on Monday" took the next Monday off (2 January 2027)
+
+Found by trying everyday sentences, not by a report. Tell read the weekday as the coming one, so an athlete who told ATHLE about last Monday lost
+next Monday's practice from the plan. "I missed practice yesterday" wasn't read at all. Both now mean the day that is over: the same answer as
+"Didn't go" on Home. It is shown before it is saved ("Your plan no longer counts it as training."), and Undo takes it back. A practice the athlete logged is never
+deleted by this sentence; Tell says where it can be changed. "I missed practice this week" names no day, and a friend who missed practice is not the
+athlete: both change nothing. "I'm going to miss practice on Monday" is still next Monday.
+
+With it: "I stayed up until 3", "I went to bed really late", "Ich bin erst um 2 ins Bett" lead to the check-in like "I barely slept" (a late night
+still ahead does not); "I'm watching the game tonight" is no game of the athlete's own (it was booked as one, or read as an aching body: the typing
+correction turned "watching" into "aching"). Tests: `TellSentenceTests.testAMissedPracticeIsNeverTheNextOne`, `testALateNightIsANightAndNotAPlan`,
+`testWatchingAGameIsNotPlayingOne`, `TellPageTests.testAMissedPracticeBelongsToTheDayThatIsOver`. The saving itself (`PracticeAnswers`) has no test
+of its own here. Not read yet: "I missed the game yesterday", "I missed two practices".
+
+The pictures of `60a9f22` (run 53235160391) were looked at on both phones: the finals question, "As planned", the equipment page and the short week page
+are right, also in dark mode and with very large text. The short workouts in them (10 and 13 minutes) come from the demo athlete's open sore knee.
+For the coach review: with a sore knee the engine gave this athlete 17 to 30 minutes on gym days against a target of 35 to 75; not changed here.
