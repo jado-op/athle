@@ -533,7 +533,7 @@ The athlete sees it there and saves it there; the words alone change nothing. An
   "we practice 3 times a week" is the team's. English and German so far; the other languages still get the question back.
 - Left out on purpose: food and weight.
 - Found on the way: "Change my workout to 20 minutes" was saved as a finished workout. It is now today's time.
-- Tests: 24 sentences in `TellSentenceTests`, `TellPageTests.testALastingChangeIsSentToItsPage`. Not seen on a phone yet.
+- Tests: 24 sentences in `TellSentenceTests`, `TellPageTests.testALastingChangeIsSentToItsPage`. Seen in pictures on 2 January (below).
 
 ### "I have finals on Friday": school or sport? (2 January 2027)
 
