@@ -153,12 +153,7 @@ struct TodayWidgetView: View {
     /// F277: the same card as the Lock Screen, Siri and the Watch (`DayCard`); after midnight the entry's date decides.
     private var card: DayCard { DayCard.make(entry.snapshot, at: entry.date) }
 
-    private var weekMarks: [String] {
-        guard let snapshot = entry.snapshot,
-              // The midnight entry still shows the week, until a new one starts.
-              Calendar.mondayFirst.isDate(snapshot.day, equalTo: entry.date, toGranularity: .weekOfYear), let marks = snapshot.weekMarks, marks.count == 7 else { return [] }
-        return marks
-    }
+    private var weekMarks: [(weekday: Int, mark: String)] { entry.snapshot?.marks(at: entry.date) ?? [] }
 
     var body: some View {
         Group {
@@ -206,15 +201,15 @@ struct TodayWidgetView: View {
                         .lineLimit(2)
                 }
                 Spacer(minLength: 0)
-                // Seven days, Monday first: a filled dot is done, a ring is coming up. No ring with 0/0.
+                // The phone's seven days: a filled dot is done, a ring is coming up. No ring with 0/0.
                 if !weekMarks.isEmpty {
                     HStack(spacing: 8) {
-                        ForEach(0..<7, id: \.self) { index in
+                        ForEach(weekMarks, id: \.weekday) { day in
                             VStack(spacing: 3) {
-                                Text(Self.initial(index))
+                                Text(Self.initial(day.weekday))
                                     .font(.system(size: 9, weight: .medium))
                                     .foregroundStyle(WidgetInk.muted)
-                                mark(weekMarks[index])
+                                mark(day.mark)
                             }
                         }
                     }
@@ -234,13 +229,8 @@ struct TodayWidgetView: View {
         }
     }
 
-    /// First letter of Monday … Sunday in the athlete's language.
-    private static func initial(_ index: Int) -> String {
-        let calendar = AppLanguage.calendar
-        let symbols = calendar.veryShortStandaloneWeekdaySymbols
-        // Calendar symbols start on Sunday: Monday = 1 … Sunday = 0.
-        return symbols[(index + 1) % 7]
-    }
+    /// The weekday's first letter in the athlete's language (1 = Sunday).
+    private static func initial(_ weekday: Int) -> String { AppLanguage.calendar.veryShortStandaloneWeekdaySymbols[weekday - 1] }
 }
 
 struct TodayWidget: Widget {

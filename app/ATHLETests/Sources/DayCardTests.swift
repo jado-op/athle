@@ -89,6 +89,25 @@ final class DayCardTests: XCTestCase {
         XCTAssertEqual(Calendar.mondayFirst.firstWeekday, 2)
     }
 
+    /// The widget's week is the app's "This week": it begins where the phone's week begins, and every dot keeps its own letter.
+    func testTheWidgetsWeekBeginsWhereThePhonesWeekBegins() {
+        let marks = ["a", "b", "c", "d", "e", "f", "g"]
+        for (first, weekdays) in [(nil, [2, 3, 4, 5, 6, 7, 1]), (2, [2, 3, 4, 5, 6, 7, 1]), (1, [1, 2, 3, 4, 5, 6, 7]), (7, [7, 1, 2, 3, 4, 5, 6])] as [(Int?, [Int])] {
+            var s = snapshot(day: 14)
+            (s.weekMarks, s.weekFirst) = (marks, first)
+            let shown = s.marks(at: at(14), calendar: calendar)
+            XCTAssertEqual(shown.map(\.weekday), weekdays)
+            XCTAssertEqual(shown.map(\.mark), marks)
+            // Shown for as long as its week lasts, never into the next one.
+            var week = calendar
+            week.firstWeekday = first ?? 2
+            for day in 14...21 {
+                XCTAssertEqual(s.marks(at: at(day), calendar: calendar).isEmpty, !week.isDate(at(day), equalTo: at(14), toGranularity: .weekOfYear), "day \(day)")
+            }
+        }
+        XCTAssertTrue(snapshot().marks(at: at(14), calendar: calendar).isEmpty)
+    }
+
     func testAnOlderSnapshotWithoutTheNewFieldsStillDecodes() throws {
         let json = """
         {"day": 0, "sportName": "Soccer", "exerciseCount": 0, "isGameDay": false, "checkedIn": false,

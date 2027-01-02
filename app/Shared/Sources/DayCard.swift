@@ -122,7 +122,7 @@ public struct DayCard: Equatable, Sendable {
 }
 
 extension Calendar {
-    /// F231: one Monday-first calendar for "this week" in the widget, the plan and the Workout tab.
+    /// F231: a Monday-first calendar for the Watch's count of the week.
     public static var mondayFirst: Calendar {
         var calendar = Calendar.current
         calendar.firstWeekday = 2

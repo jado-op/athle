@@ -39,8 +39,10 @@ public struct WidgetSnapshot: Codable, Sendable, Equatable {
     public var todayIsOff: Bool?
     /// Tomorrow's practice, for "Tomorrow: Practice" on a finished day.
     public var tomorrowPracticeTitle: String?
-    /// Monday to Sunday: "done", "planned", "game" or "" (F281's seven day marks).
+    /// The seven days of the phone's week: "done", "planned", "game" or "" (F281's seven day marks).
     public var weekMarks: [String]?
+    /// The weekday the marks begin on (1 = Sunday); nil in older snapshots, which began on Monday.
+    public var weekFirst: Int?
 
     public init(
         day: Date, sportName: String, sessionTitle: String?, sessionMinutes: Int?, exerciseCount: Int,
@@ -66,6 +68,16 @@ public struct WidgetSnapshot: Codable, Sendable, Equatable {
         sessionsThisWeek: 1, plannedThisWeek: 3
     )
 
+
+    /// The week's marks as the widget shows them, each with its weekday (1 = Sunday). Empty once `date` is in another week:
+    /// the midnight entry still shows the week, until a new one starts.
+    public func marks(at date: Date, calendar: Calendar = .current) -> [(weekday: Int, mark: String)] {
+        let first = weekFirst ?? 2
+        var week = calendar
+        week.firstWeekday = first
+        guard let weekMarks, weekMarks.count == 7, week.isDate(day, equalTo: date, toGranularity: .weekOfYear) else { return [] }
+        return weekMarks.enumerated().map { ((first - 1 + $0.offset) % 7 + 1, $0.element) }
+    }
 
     /// Whether this snapshot still describes today.
     public var isCurrent: Bool { Calendar.current.isDateInToday(day) }

@@ -563,3 +563,9 @@ and Sunday/Tuesday/Thursday for three days. Now it counts from Monday everywhere
 rule changed. Weeks with practice place their gym days by the schedule, as before.
 Found by `DayChangesTests.testAnotherFocusIsSeenKeptAndTakenBack`, which failed because the run passed midnight into a Saturday (check 53218672377).
 Test: `WeeklyProgrammingTests.testGymDaysAreTheSameWeekdaysWhereverTheWeekBegins` (fails on the old code). **`master` has the same code.**
+
+The same look found the Home Screen widget counting another week than the app: the app's "This week" follows the phone (B095), the widget always
+began on Monday (B231). On a US Sunday the app showed the new week and the widget the old one. The widget now follows the phone too, and its
+letters come with its dots. Widget data saved by an older version still reads as Monday first. Test:
+`DayCardTests.testTheWidgetsWeekBeginsWhereThePhonesWeekBegins`. The widget itself was not seen on a screen yet. Left as it is: the weekly review
+counts Monday to Sunday everywhere.

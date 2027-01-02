@@ -30,12 +30,11 @@ enum WidgetSnapshotWriter {
         let checkIn = AthleteStats.todaysCheckIn(athlete)
         let catalogue = CatalogueLoader.load(from: AppConfig.packsDirectory())
         let adjusted = TodayEngine.todaysWorkout(athlete: athlete, week: week, catalogue: catalogue, calendar: calendar)
-        // F231: Monday-first like the app's "This week", whatever the region says.
-        let weekInterval = Calendar.mondayFirst.dateInterval(of: .weekOfYear, for: today)
+        // The phone's own week, like the app's "This week" and the plan (B095).
+        let weekInterval = calendar.dateInterval(of: .weekOfYear, for: today)
         // Workouts against the week's planned gym days, as on Home: mobility
         // alone doesn't count, and the ring stops at the plan (never 5/3).
-        // A plan built for another week (a US Sunday builds Sunday to Saturday) is not this week's: count the plan of
-        // record's days in this Monday-first week instead.
+        // A plan built for another week is not this week's: count the plan of record's days in this week instead.
         let planned: Int = {
             if let week, let weekInterval, weekInterval.contains(week.weekStart) { return week.sessions.count }
             guard let weekInterval, let record = PlanStore.shared.record else { return week?.sessions.count ?? 0 }
@@ -61,11 +60,11 @@ enum WidgetSnapshotWriter {
         )
         snapshot.language = AppLanguage.chosen
         if let weekInterval {
-            let monday = Calendar.mondayFirst
             // The same facts per day as the Workout tab's strip and the calendar (one model).
             let source = CalendarSource(athlete: athlete, sessions: athlete.sessions, week: week, catalogue: catalogue, calendar: calendar)
+            snapshot.weekFirst = calendar.component(.weekday, from: weekInterval.start)
             snapshot.weekMarks = (0..<7).map { offset in
-                guard let day = monday.date(byAdding: .day, value: offset, to: weekInterval.start) else { return "" }
+                guard let day = calendar.date(byAdding: .day, value: offset, to: weekInterval.start) else { return "" }
                 if source.items(on: day).contains(where: { $0.state == .done && $0.kind != .mobility && $0.kind != .off }) { return "done" }
                 guard day >= calendar.startOfDay(for: today), let planned = PlanStore.shared.day(on: day, calendar: calendar) else { return "" }
                 if planned.items.contains(where: { $0.kind == .game }) { return "game" }
