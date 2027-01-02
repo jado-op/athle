@@ -170,8 +170,8 @@ enum DayFactsBuilder {
         let since = min(calendar.startOfDay(for: now), now.addingTimeInterval(-SessionLogger.keptOpen))
         guard let open = sessions.filter({ $0.startedAt >= since && $0.endedAt == nil && !$0.sets.isEmpty }).max(by: { $0.startedAt < $1.startedAt })
         else { return nil }
-        // Finish was tapped: done, also when the effort question was never answered (`SessionLogger.endFinished` files it).
-        if OpenWorkoutStore.load(sessionID: open.clientId)?.finishedAt != nil { return nil }
+        // Finish was tapped, or only that tap is missing: done, never "Continue" (`SessionLogger.endFinished` files it).
+        if OpenWorkoutStore.load(sessionID: open.clientId)?.isOver(logged: open.setsPerExercise) == true { return nil }
         // Pain that ended training yesterday holds only for yesterday: midnight is no reason to go on with that workout.
         // (A sore spot said then stays out of it anyway: `TodaysPain.areas`.)
         if !calendar.isDate(open.startedAt, inSameDayAs: now), let pain = PainStore.report(on: open.startedAt, calendar: calendar),
@@ -181,16 +181,11 @@ enum DayFactsBuilder {
 
     private static func open(_ sessions: [Session], athlete: Athlete, catalogue: Catalogue, now: Date, calendar: Calendar) -> DayFacts.OpenWorkoutFacts? {
         guard let session = openSession(sessions, now: now, calendar: calendar) else { return nil }
-        let logged = Dictionary(grouping: session.sets, by: \.itemSlug).mapValues(\.count)
+        let logged = session.setsPerExercise
         guard let kept = OpenWorkoutStore.load(sessionID: session.clientId), !kept.items.isEmpty else {
             return DayFacts.OpenWorkoutFacts(title: tr("Workout"), done: logged.count, total: logged.count)
         }
-        var left = logged
-        var done = Set(kept.skipped)
-        for (position, item) in kept.items.enumerated() where !done.contains(position) {
-            let count = left[item.itemSlug, default: 0]
-            if count >= item.dose.sets { done.insert(position); left[item.itemSlug] = count - item.dose.sets }
-        }
+        let done = kept.donePositions(logged: logged).union(kept.skipped)
         let check = TodayEngine.startCheck(kept.items, decision: kept.decision, coach: SessionKinds.kind(of: session.clientId) == .coach,
                                            done: done, athlete: athlete, catalogue: catalogue)
         let focus = kept.decision?.gymFocus?.shownTitle

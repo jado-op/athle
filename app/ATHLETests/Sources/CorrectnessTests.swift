@@ -189,6 +189,29 @@ final class CorrectnessTests: XCTestCase {
         XCTAssertNil(try JSONDecoder().decode(OpenWorkout.self, from: JSONSerialization.data(withJSONObject: old)).finishedAt)
     }
 
+    /// Every set done and the phone put away: only the tap on Finish is missing, so there is nothing to carry on with.
+    func testAWorkoutWithEverySetDoneIsOverWithoutFinish() {
+        func item(_ slug: String, _ order: Int, sets: Int) -> GeneratedPlannedItem {
+            GeneratedPlannedItem(itemSlug: slug, order: order, dose: Dose(kind: "reps", sets: sets, reps: 8), restSec: 60, rationale: "", quality: "")
+        }
+        // Push-ups come twice: three sets and one.
+        let items = [item("push-up", 0, sets: 3), item("goblet-squat", 1, sets: 2), item("push-up", 2, sets: 1)]
+        var open = OpenWorkout(sessionID: "a", items: items, lastActive: .now)
+        XCTAssertFalse(open.isOver(logged: [:]))
+        XCTAssertFalse(open.isOver(logged: ["push-up": 3, "goblet-squat": 2]), "the last push-ups are still to do")
+        XCTAssertEqual(open.donePositions(logged: ["push-up": 3, "goblet-squat": 1]), [0])
+        XCTAssertTrue(open.isOver(logged: ["push-up": 4, "goblet-squat": 2]))
+        XCTAssertTrue(open.isOver(logged: ["push-up": 5, "goblet-squat": 2]), "one more than planned")
+        // Skipped isn't gone: they may come back for it.
+        open.skipped = [1]
+        XCTAssertFalse(open.isOver(logged: ["push-up": 4]))
+        // An own workout without a list ends only by hand.
+        open = OpenWorkout(sessionID: "a", lastActive: .now)
+        XCTAssertFalse(open.isOver(logged: ["push-up": 4]))
+        open.finishedAt = .now
+        XCTAssertTrue(open.isOver(logged: [:]))
+    }
+
     // MARK: B · What the app says
 
     func testTheCheckInIsOnlyCalledGoodWhenItWas() {

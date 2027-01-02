@@ -34,6 +34,22 @@ public struct OpenWorkout: Codable, Equatable, Sendable {
     /// When the workout ended, as far as this phone knows: at Finish, else when it was last on screen or a set was logged.
     public var end: Date { finishedAt ?? lastActive }
 
+    /// The positions whose sets are all logged; `logged`: sets per exercise. The same exercise twice needs its sets twice.
+    public func donePositions(logged: [String: Int]) -> Set<Int> {
+        var left = logged, done: Set<Int> = []
+        for (position, item) in items.enumerated() where !skipped.contains(position) {
+            let count = left[item.itemSlug, default: 0], sets = max(item.dose.sets, 1)
+            if count >= sets { done.insert(position); left[item.itemSlug] = count - sets }
+        }
+        return done
+    }
+
+    /// Nothing to carry on with: Finish was tapped, or every set is logged and only that tap is missing. With something
+    /// skipped or left out it stays open, because the athlete may want to come back for it.
+    public func isOver(logged: [String: Int]) -> Bool {
+        finishedAt != nil || (!items.isEmpty && donePositions(logged: logged).count == items.count)
+    }
+
     /// Its real length in seconds, for a workout nobody is coming back to. `away`: closed time and breaks up to `end`.
     public func length(start: Date, away: Double) -> Double { Self.activeSeconds(start: start, now: end, away: away) }
 

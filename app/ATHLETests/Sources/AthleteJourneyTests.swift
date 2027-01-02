@@ -160,6 +160,26 @@ final class AthleteJourneyTests: XCTestCase {
         XCTAssertNil(OpenWorkoutStore.load(sessionID: session.clientId))
     }
 
+    /// Every set done, the phone put away without Finish, the app closed: done too, as long as it was.
+    func testAWorkoutWithEverySetDoneIsDoneWithoutFinish() throws {
+        let context = try makeContext(), athlete = athlete(context, sport: "basketball"), logger = SessionLogger(modelContext: context)
+        let now = Date.now, started = now.addingTimeInterval(-50 * 60), ended = started.addingTimeInterval(20 * 60)
+        let session = Session(startedAt: started, source: .phone, athlete: athlete)
+        context.insert(session)
+        defer { OpenWorkoutStore.clear() }
+        let item = GeneratedPlannedItem(itemSlug: "push-up", order: 0, dose: Dose(kind: "reps", sets: 2, reps: 8), restSec: 60, rationale: "", quality: "")
+        OpenWorkoutStore.save(OpenWorkout(sessionID: session.clientId, title: "Upper", items: [item], lastActive: ended))
+        try logger.logSet(session: session, itemSlug: "push-up", setIndex: 0, reps: 8)
+        XCTAssertNotNil(DayFactsBuilder.openSession([session], now: now), "one set to go")
+        XCTAssertTrue(logger.endFinished().isEmpty)
+        try logger.logSet(session: session, itemSlug: "push-up", setIndex: 1, reps: 8)
+        WorkoutClockStore.save(.logging(nil, sessionID: session.clientId, start: started, at: ended, seconds: nil, distanceM: nil))
+        XCTAssertNil(DayFactsBuilder.openSession([session], now: now))
+        XCTAssertEqual(logger.endFinished().count, 1)
+        XCTAssertEqual(session.minutes, 20)
+        XCTAssertNil(session.sessionRPE)
+    }
+
     // 8
     func testASkippedEffortRatingStaysUnknown() throws {
         let context = try makeContext(), athlete = athlete(context, sport: "basketball"), logger = SessionLogger(modelContext: context)

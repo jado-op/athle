@@ -569,3 +569,12 @@ began on Monday (B231). On a US Sunday the app showed the new week and the widge
 letters come with its dots. Widget data saved by an older version still reads as Monday first. Test:
 `DayCardTests.testTheWidgetsWeekBeginsWhereThePhonesWeekBegins`. The widget itself was not seen on a screen yet. Left as it is: the weekly review
 counts Monday to Sunday everywhere.
+
+### Every set done, Finish forgotten
+
+Last set, phone into the bag, and iOS closes the app: Home asked to "Finish your workout", 6 of 6 exercises done, with "Continue". There was
+nothing to continue. A workout whose every planned set is logged now counts as done when the app opens again, with the length it really had and
+without an effort rating (nothing is made up; the pencil in the history can add one). The same rule as for a workout whose effort question was
+never answered (`OpenWorkout.isOver`). A workout with something skipped or left out stays open, because the athlete may want to go back for it, and
+so does one started without a list. While the workout is on screen nothing changes: "Every set done", with Finish. Tests:
+`CorrectnessTests.testAWorkoutWithEverySetDoneIsOverWithoutFinish`, `AthleteJourneyTests.testAWorkoutWithEverySetDoneIsDoneWithoutFinish` (Mac only).

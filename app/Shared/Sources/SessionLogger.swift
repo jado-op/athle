@@ -1,6 +1,11 @@
 import Foundation
 import SwiftData
 
+extension Session {
+    /// Logged sets per exercise.
+    var setsPerExercise: [String: Int] { Dictionary(grouping: sets, by: \.itemSlug).mapValues(\.count) }
+}
+
 /// M5: starting, logging and finishing a session is pure local SwiftData
 /// writes — instant and fully offline by construction (§3: "the UI never
 /// blocks on the network... an athlete who is offline for a fortnight loses
@@ -72,15 +77,16 @@ public struct SessionLogger {
         try? modelContext.save()
     }
 
-    /// Finish was tapped and then the app was closed on the effort question: that workout is over, not open. Filed as it
-    /// was at Finish, without a rating (the athlete can still give one). Returns what it ended: Apple Health doesn't have it yet.
+    /// Finish was tapped and then the app was closed on the effort question, or every set was done and Finish forgotten:
+    /// that workout is over, not open. Filed as it was then, without a rating (the athlete can still give
+    /// one). Returns what it ended: Apple Health doesn't have it yet.
     @discardableResult
     public func endFinished() -> [Session] {
         let descriptor = FetchDescriptor<Session>(predicate: #Predicate { $0.endedAt == nil })
         guard let open = try? modelContext.fetch(descriptor) else { return [] }
         var ended: [Session] = []
         for session in open where session.persistentModelID != Self.openOnScreen && !session.sets.isEmpty {
-            guard OpenWorkoutStore.load(sessionID: session.clientId)?.finishedAt != nil else { continue }
+            guard OpenWorkoutStore.load(sessionID: session.clientId)?.isOver(logged: session.setsPerExercise) == true else { continue }
             if (try? close(session)) != nil { ended.append(session) }
         }
         return ended
