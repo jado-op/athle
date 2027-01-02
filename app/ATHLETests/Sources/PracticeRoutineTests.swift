@@ -47,6 +47,11 @@ final class PracticeRoutineTests: XCTestCase {
         XCTAssertNil(PracticeRoutine.dayToAsk(now: now, hadPractice: { _ in false }, logged: { _ in false }, answered: { _ in false }, calendar: calendar))
         XCTAssertNil(PracticeRoutine.dayToAsk(now: now, hadPractice: { _ in true }, logged: { _ in true }, answered: { _ in false }, calendar: calendar))
         XCTAssertNil(PracticeRoutine.dayToAsk(now: now, hadPractice: { _ in true }, logged: { _ in false }, answered: { _ in true }, calendar: calendar))
+        // At night Home says sleep: the question waits for the morning.
+        for (hour, asks) in [(0, false), (4, false), (5, true)] {
+            let then = calendar.date(bySettingHour: hour, minute: 30, second: 0, of: now)!
+            XCTAssertEqual(PracticeRoutine.dayToAsk(now: then, hadPractice: { _ in true }, logged: { _ in false }, answered: { _ in false }, calendar: calendar) != nil, asks, "\(hour):30")
+        }
         XCTAssertNil(PracticeRoutine.Answer.didntGo.hard)
         XCTAssertEqual(PracticeRoutine.Answer.hard.hard, 4)
     }

@@ -498,13 +498,13 @@ So do three more pages that lost everything the same way: changing a workout alr
 season review. With something still missing for a save (the practice log needs "How hard?") the question is "Close without
 saving?". One shared piece, `AskToSave`, carries it. In the practice log, picking the other sport no longer empties the form when
 neither sport has a log that day; only the sport's own words go. Test: `PracticeLogDraftTests.testAnotherSportKeepsWhatWasSaid`.
-Setup and Tell ATHLE already kept what was written. All four checks are green on `12dc5f3`. Not seen on a phone yet: these three pages.
+Setup and Tell ATHLE already kept what was written. All four checks are green on `12dc5f3`. Seen on both iPhone sizes (`403cfed`).
 
 ### "I'm so nervous": an answer, not a question back (1 January 2027)
 
 Nerves before a race, a coach who shouted, a place on the bench: an athlete writes that into the one field that says "Tell ATHLE", and was asked
 "What does it change?". Most of the time it changes nothing. Now one calm sentence answers, it says that the plan stays as it is, and three things
-that are already in the app stand below it: the breathing exercise (nerves and stress), one short lesson, and "Need to talk to someone?".
+that are already in the app stand below it: the breathing exercise (nerves and stress), one short lesson where one fits (not after "I got benched"), and "Need to talk to someone?".
 
 - Nothing is stored, nothing goes to the twin, the plan doesn't move. ATHLE doesn't guess what somebody should feel or do about it.
 - Whatever else the message says is read as always: "I'm nervous about tomorrow's game" still offers the game, pain stays pain, "too stressed to
@@ -512,7 +512,7 @@ that are already in the app stand below it: the breathing exercise (nerves and s
 - Only the athlete's own feeling counts ("my brother is nervous" doesn't). Seven languages; the word list has version 6.
 - Sadness that lasts ("sad all the time", "sad for weeks") and "I hate my life" open "Need to talk to someone?" at once. **Safety content: needs
   Jacob's recorded OK before master.**
-- Tests: `TellPageTests.testAFeelingGetsACalmAnswerAndChangesNothing`, `testAFeelingNeverHidesWhatElseWasSaid`. Not seen on a phone yet.
+- Tests: `TellPageTests.testAFeelingGetsACalmAnswerAndChangesNothing`, `testAFeelingNeverHidesWhatElseWasSaid`. Seen on both iPhone sizes (`403cfed`).
 
 ### "I have a game next week": which day? (1 January 2027)
 
@@ -520,7 +520,7 @@ ATHLE made the day up. "I have a game next week" offered a game on Sunday, "I ha
 this weekend" one on both days. Whoever saved it had days planned around games that don't exist. Now a week or a weekend without a day is asked:
 "Which day is the game?" with the days it can be, more than one can be picked. "Two games this weekend" and a tournament still take both days. Apple's
 on-device model may not guess the day either. Setup never placed such a game and says that something is left.
-Tests: nine sentences in `TellSentenceTests`, `LivingWeekTests.testAGameWithoutADayIsNotPlaced`. Not seen on a phone yet.
+Tests: nine sentences in `TellSentenceTests`, `LivingWeekTests.testAGameWithoutADayIsNotPlaced`. Seen on both iPhone sizes (`403cfed`).
 
 ### "I joined a gym": the page where it is set (1 January 2027)
 
@@ -549,3 +549,8 @@ length too; the estimate is left only for a workout this phone kept no times for
 Tests: `CorrectnessTests.testAWorkoutEndsAtFinishNotWhenTheQuestionIsAnswered`, `AthleteJourneyTests.testAFinishedWorkoutIsDoneWithoutAnAnswer`,
 `WorkoutEndUITests`. It is written to Apple Health at the next start of
 the app, with its real length, like one that was rated. Not tried with a real Apple Health.
+
+### After midnight: one question about yesterday, not two (2 January 2027)
+
+The pictures showed it: Home said "Sleep well. Everything else can wait.", offered "Answer about yesterday", and asked "How was practice yesterday?"
+in a card right below. The link asks the same. The card now waits until five in the morning, like everything else. Test: `PracticeRoutineTests`.

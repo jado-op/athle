@@ -59,10 +59,11 @@ public enum PracticeRoutine {
     }
 
     /// The day before `now`, if its scheduled practice should be asked about:
-    /// practice was on the schedule, nothing is logged, nobody answered.
+    /// practice was on the schedule, nothing is logged, nobody answered. Not at night: Home says sleep, and its one link asks the same.
     public static func dayToAsk(now: Date, hadPractice: (Date) -> Bool, logged: (Date) -> Bool, answered: (Date) -> Bool,
                                 joined: Date? = nil, calendar: Calendar = .current) -> Date? {
-        guard let yesterday = calendar.date(byAdding: .day, value: -1, to: calendar.startOfDay(for: now)),
+        guard calendar.component(.hour, from: now) * 60 >= TodayPlan.nightEnd,
+              let yesterday = calendar.date(byAdding: .day, value: -1, to: calendar.startOfDay(for: now)),
               // Never about a day before the athlete joined (F312).
               joined.map({ yesterday >= calendar.startOfDay(for: $0) }) ?? true,
               hadPractice(yesterday), !logged(yesterday), !answered(yesterday) else { return nil }
