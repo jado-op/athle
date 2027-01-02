@@ -341,6 +341,8 @@ struct WatchRootView: View {
             // Signed out on the phone, or a parent hasn't said yes: nothing goes up from here either (PD4).
             try? KeychainTokenStore().delete()
         }
+        // A workout that ended while the phone connection wasn't up (B217).
+        WatchSessionSender.send(context: modelContext)
         WatchSnapshotWriter.write(payload: payload, athlete: athlete)
     }
 }

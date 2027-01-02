@@ -328,6 +328,8 @@ final class WatchSessionModel {
         workout.end { workoutId in
             session.healthKitWorkoutId = workoutId
             try? context.save()
+            // Straight to the phone, with or without an account (B217).
+            WatchSessionSender.send(context: context)
             WKInterfaceDevice.current().play(.success)
             self.summary = result
             onDone()

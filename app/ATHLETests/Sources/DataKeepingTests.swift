@@ -57,6 +57,13 @@ final class DataKeepingTests: XCTestCase {
         WatchSessionInbox.add(sent, suite)
         XCTAssertFalse(WatchSessionInbox.file(athlete: athlete, context: context, suite), "already here")
         XCTAssertEqual(athlete.sessions.count, 1)
+
+        // Done as a guest, arrived after signing in: the athlete has a new id, the workout is still theirs.
+        WatchPain.setAthlete("guest", suite)
+        WatchPain.setAthlete(athlete.id, suite)
+        WatchSessionInbox.add(workout("w3", athlete: "guest"), suite)
+        XCTAssertTrue(WatchSessionInbox.file(athlete: athlete, context: context, suite))
+        XCTAssertEqual(Set(athlete.sessions.map(\.clientId)), ["w1", "w3"])
     }
 
     func testARemovedGameComesBackWithItsResult() throws {

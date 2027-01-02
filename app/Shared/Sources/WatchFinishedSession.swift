@@ -7,42 +7,6 @@ import HealthKit
 import WatchConnectivity
 #endif
 
-/// A workout finished on the Watch, sent straight to the iPhone (B217). Before, only the server carried it: the iPhone
-/// kept offering the same workout for hours, and without an account it never arrived. The Watch still uploads it
-/// itself; every copy carries the same `clientId`, so it exists once on the phone and once on the server.
-struct WatchFinishedSession: Codable, Equatable, Sendable {
-    struct LoggedSet: Codable, Equatable, Sendable {
-        var clientId: String
-        var itemSlug: String
-        var setIndex: Int
-        var reps: Int?
-        var weightKg: Double?
-        var seconds: Int?
-        var distanceM: Double?
-        var contacts: Int?
-        var side: String?
-    }
-
-    /// Whose Watch it was: another athlete's workout is never filed here.
-    var athleteId: String
-    var clientId: String
-    var startedAt: Date
-    var endedAt: Date
-    var minutes: Int
-    var sessionRPE: Int?
-    var healthKitWorkoutId: String?
-    var sets: [LoggedSet]
-
-    /// The key in the message; an older phone build finds no "day" in it and ignores it.
-    static let messageKey = "finishedSession"
-
-    var message: [String: Any]? { (try? JSONEncoder().encode(self)).map { [Self.messageKey: $0] } }
-
-    static func read(_ message: [String: Any]) -> WatchFinishedSession? {
-        (message[messageKey] as? Data).flatMap { try? JSONDecoder().decode(WatchFinishedSession.self, from: $0) }
-    }
-}
-
 extension WatchFinishedSession {
     /// Nil while the workout is still open or has no set.
     init?(_ session: Session) {
@@ -56,24 +20,7 @@ extension WatchFinishedSession {
     }
 }
 
-/// Finished Watch workouts that reached the phone, until its main screen files them (the message can arrive while the
-/// app is asleep, before there is a store to write to).
-enum WatchSessionInbox {
-    /// This phone only: never backed up, gone with log out.
-    static let key = "watch.finishedSessions"
-    /// The main screen already files what the Watch sends on this name (`WatchCheckInInbox.arrived`).
-    static let arrived = Notification.Name("WatchCheckInInbox.arrived")
-
-    static func pending(_ defaults: UserDefaults = .standard) -> [WatchFinishedSession] {
-        defaults.data(forKey: key).flatMap { try? JSONDecoder().decode([WatchFinishedSession].self, from: $0) } ?? []
-    }
-
-    static func add(_ session: WatchFinishedSession, _ defaults: UserDefaults = .standard) {
-        let all = pending(defaults).filter { $0.clientId != session.clientId } + [session]
-        defaults.set(try? JSONEncoder().encode(Array(all.suffix(30))), forKey: key)
-        NotificationCenter.default.post(name: arrived, object: nil)
-    }
-
+extension WatchSessionInbox {
     /// Files what arrived: once per `clientId` (the server or an earlier message may have brought it already), never one
     /// the athlete threw away. True when something was added, so the day is planned again.
     @MainActor
@@ -81,10 +28,9 @@ enum WatchSessionInbox {
     static func file(athlete: Athlete, context: ModelContext, _ defaults: UserDefaults = .standard) -> Bool {
         let all = pending(defaults)
         guard !all.isEmpty, !athlete.isDeleted else { return false }
-        var known = Set(athlete.sessions.map(\.clientId)).union(CloudSync.discardedSessionIDs)
-        var added = false
-        for arrived in all where arrived.athleteId == athlete.id && !known.contains(arrived.clientId) {
-            known.insert(arrived.clientId)
+        let athletes = Set(WatchPain.athletes(defaults) ?? []).union([athlete.id])
+        let fresh = toFile(all, athletes: athletes, known: Set(athlete.sessions.map(\.clientId)).union(CloudSync.discardedSessionIDs))
+        for arrived in fresh {
             let session = Session(startedAt: arrived.startedAt, endedAt: arrived.endedAt, sessionRPE: arrived.sessionRPE,
                                   minutes: arrived.minutes, source: .watch, healthKitWorkoutId: arrived.healthKitWorkoutId,
                                   clientId: arrived.clientId, athlete: athlete)
@@ -95,14 +41,11 @@ enum WatchSessionInbox {
                                       clientId: set.clientId, session: session))
                 PushUpStore.addWorkoutSet(id: set.clientId, slug: set.itemSlug, reps: set.reps, setIndex: set.setIndex, date: arrived.startedAt, defaults)
             }
-            added = true
         }
         do { try context.save() } catch { return false }
         // Saved (or not for this athlete): the inbox lets go only now.
-        let handled = Set(all.map(\.clientId))
-        let left = pending(defaults).filter { !handled.contains($0.clientId) }
-        if left.isEmpty { defaults.removeObject(forKey: key) } else { defaults.set(try? JSONEncoder().encode(left), forKey: key) }
-        return added
+        remove(all, defaults)
+        return !fresh.isEmpty
     }
 }
 
@@ -115,7 +58,8 @@ enum WatchSessionSender {
 
     /// Call when a workout ends and when the app opens (a workout that ended without a connection).
     static func send(context: ModelContext, now: Date = .now) {
-        guard WCSession.isSupported(), WCSession.default.activationState == .activated else { return }
+        // The last athlete's rows while this Watch lets go of them (`WatchClear`): they only go up to their own account.
+        guard !WatchClear.isClearing, WCSession.isSupported(), WCSession.default.activationState == .activated else { return }
         let since = now.addingTimeInterval(-3 * 86_400)
         let descriptor = FetchDescriptor<Session>(predicate: #Predicate { $0.endedAt != nil && $0.startedAt > since })
         var sent = UserDefaults.standard.stringArray(forKey: sentKey) ?? []

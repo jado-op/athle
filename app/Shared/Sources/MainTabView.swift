@@ -496,11 +496,14 @@ public struct MainTabView: View {
         AdaptationBuilder.settle(athlete)
     }
 
-    /// Today's Watch check-in, if one arrived and the phone has none (`WatchCheckInInbox`).
+    /// What arrived from the Watch: today's check-in, if the phone has none (`WatchCheckInInbox`), and finished workouts
+    /// (`WatchSessionInbox`, B217).
     private func fileWatchCheckIn() {
         #if os(iOS) && canImport(WatchConnectivity) && !APP_EXTENSION
         guard !athlete.isDeleted, !DemoData.isEnabled else { return }
-        if WatchCheckInInbox.apply(athlete: athlete, context: modelContext) { regenerate() }
+        let checkIn = WatchCheckInInbox.apply(athlete: athlete, context: modelContext)
+        let workout = WatchSessionInbox.file(athlete: athlete, context: modelContext)
+        if checkIn || workout { regenerate() }
         #endif
     }
 
