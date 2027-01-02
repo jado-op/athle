@@ -56,9 +56,11 @@ struct CalendarSource {
     let calendar: Calendar
     let sessionsByDay: [String: [Session]]
     let practiceLogs: [String: PracticeLog]
-    let games: [String: [Competition]]
+    let games: [String: [PlannedGame]]
     let planned: [String: GeneratedSession]
     let todayPlan: GeneratedSession?
+    /// Past practices from the schedule are only shown since the season began. From today on every practice the planner
+    /// counts is shown: before the season, a day was planned around a practice the athlete couldn't see.
     let practiceFrom: Date
     let event: String
 
@@ -69,7 +71,7 @@ struct CalendarSource {
         self.calendar = calendar
         sessionsByDay = Dictionary(grouping: sessions.filter { $0.endedAt != nil || !$0.sets.isEmpty }) { DayKey.of($0.startedAt, calendar: calendar) }
         practiceLogs = Dictionary(PracticeLogStore.logs.map { ($0.day, $0) }, uniquingKeysWith: { first, _ in first })
-        games = Dictionary(grouping: athlete.competitions) { DayKey.of($0.date, calendar: calendar) }
+        games = Dictionary(grouping: PlannedGame.of(athlete)) { DayKey.of($0.date, calendar: calendar) }
         // This week's plan (the calendar's rule), plus tomorrow from next week
         // so Sunday's "tomorrow" isn't empty; the rest of next week can still move.
         let tomorrow = calendar.date(byAdding: .day, value: 1, to: .now) ?? .now
@@ -77,7 +79,7 @@ struct CalendarSource {
         planned = Dictionary(((week?.sessions ?? []) + extra).map { (DayKey.of($0.date, calendar: calendar), $0) },
                              uniquingKeysWith: { first, _ in first })
         // Today: the one workout Home, Workout, the Watch and the widgets show.
-        todayPlan = catalogue.itemsBySlug.isEmpty ? nil : TodayEngine.todaysPick(athlete: athlete, week: week, catalogue: catalogue)?.session
+        todayPlan = TodayEngine.todaysPick(athlete: athlete, week: week, catalogue: catalogue)?.session
         practiceFrom = athlete.activeSport?.seasonStart ?? calendar.date(byAdding: .year, value: -1, to: .now) ?? .now
         event = AcademyContent.family(forSport: athlete.activeSport?.sportSlug).tokens["Event"] ?? "Game"
     }
@@ -99,17 +101,17 @@ struct CalendarSource {
         }
         if let log = practiceLogs[key] {
             facts.practiceLogged = Self.practiceSummary(log)
-        } else if date >= practiceFrom, PracticeSchedule.hasPractice(on: date, calendar: calendar) {
+        } else if facts.when != .past || date >= practiceFrom, PracticeSchedule.hasPractice(on: date, calendar: calendar) {
             facts.practiceScheduled = PracticeSchedule.time(on: date, calendar: calendar)?.label ?? ""
         }
         for game in games[key] ?? [] {
             let title = game.kind == .game ? event : game.kind.rawValue.capitalized
-            facts.games.append((title: title, detail: "\(game.date.formatted(date: .omitted, time: .shortened)) · \(game.isHome ? "home" : "away")"))
+            facts.games.append((title: title, detail: "\(game.date.formatted(date: .omitted, time: .shortened)) · \(game.isHome ? tr("home") : tr("away"))"))
         }
         if facts.when == .today {
-            facts.plannedWorkout = todayPlan.map { (title: $0.title, minutes: $0.estimatedMinutes) }
+            facts.plannedWorkout = todayPlan.map { (title: $0.title, minutes: $0.knownMinutes) }
         } else if facts.when == .future, let session = planned[key] {
-            facts.plannedWorkout = (title: session.title, minutes: session.estimatedMinutes)
+            facts.plannedWorkout = (title: session.title, minutes: session.knownMinutes)
         }
         if BusyDays.contains(date, calendar: calendar) {
             facts.off = PlanRecord.cantTrain
@@ -136,7 +138,7 @@ struct CalendarSource {
     }
 
     static func practiceSummary(_ log: PracticeLog) -> String {
-        let types = log.types.isEmpty ? "" : log.types.joined(separator: ", ") + " · "
+        let types = log.types.isEmpty ? "" : log.types.map(AppLanguage.t).joined(separator: ", ") + " · "
         let minutes = log.minutes.map { tr("\($0) min · ") } ?? ""
         return tr("\(types)\(minutes)effort \(log.hard)/5") + (log.saidWent > 0 ? tr(" · went \(log.saidWent)/5") : "")
     }
@@ -539,7 +541,7 @@ struct ProgressTabView: View {
                         HStack {
                             Text(entry.item).font(.subheadline.weight(.semibold)).foregroundStyle(AppTheme.ink)
                             Spacer()
-                            Text("\(SportPractice.ratingWords[max(0, min(3, Int(entry.average.rounded()) - 1))]) · \(entry.times)×")
+                            Text("\(AppLanguage.t(SportPractice.ratingWords[max(0, min(3, Int(entry.average.rounded()) - 1))])) · \(entry.times)×")
                                 .font(.subheadline)
                                 .foregroundStyle(entry.average >= 3 ? AppTheme.green : (entry.average < 2 ? AppTheme.amber : AppTheme.secondaryText))
                         }

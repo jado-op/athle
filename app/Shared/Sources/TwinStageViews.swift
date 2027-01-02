@@ -417,7 +417,7 @@ struct TwinStage: View {
                     DotProgressBar(value: bar, height: 12)
                         .frame(width: slotWidth - 8)
                 } else {
-                    Text("Check in to see it").font(.caption).foregroundStyle(AppTheme.quietText)
+                    Text(today?.checkedIn == true ? "Learning your usual" : "Check in to see it").font(.caption).foregroundStyle(AppTheme.quietText)
                 }
             }
             .padding(.vertical, Space.xs)
@@ -427,8 +427,23 @@ struct TwinStage: View {
         .buttonStyle(.pressable)
         .zoomSource(reading.kind, in: zoom)
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel("\(title.label)\(title.state.map { ", \($0)" } ?? ""): \(title.value)")
+        .accessibilityLabel("\([title.label, title.state].compactMap { $0 }.said(", ")): \(AppLanguage.t(title.value))")
         .accessibilityHint("Opens what it's read from")
+    }
+
+    /// "Sleep, short: 6 h 10 min. …" for VoiceOver.
+    private static func spoken(_ reading: TwinReading, waiting: Bool) -> String {
+        let name = [reading.kind.label, reading.slotState].compactMap { $0 }.said(", ")
+        let value = waiting ? ["learning", reading.learning ?? ""].said(", ") : AppLanguage.t(reading.slotValue)
+        return "\(name): \(value). \(AppLanguage.t(reading.title))"
+    }
+
+    /// "Legs 1, ready; Core 2, …" for VoiceOver.
+    private static func spoken(_ muscles: [BodyScores.Muscle]) -> String {
+        let parts: [String] = muscles.map { muscle in
+            "\(AppLanguage.t(muscle.label)) \(muscle.score), \(AppLanguage.t(muscle.word))"
+        }
+        return tr("Muscle readiness, 1 ready to 4 most tired: \(parts.joined(separator: "; "))")
     }
 
     /// Muscle readiness as the owner drew it: Legs, Core, Upper body, each with its 1–4 box (1 ready … 4 most tired).
@@ -461,7 +476,7 @@ struct TwinStage: View {
         .buttonStyle(.pressable)
         .zoomSource(TwinReading.Kind.legs, in: zoom)
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel("Muscle readiness, 1 ready to 4 most tired: " + muscles.map { "\($0.label) \($0.score), \($0.word)" }.joined(separator: "; "))
+        .accessibilityLabel(Self.spoken(muscles))
         .accessibilityHint("Opens what each score is read from")
     }
 
@@ -496,7 +511,7 @@ struct TwinStage: View {
         .buttonStyle(.pressable)
         .zoomSource(reading.kind, in: zoom)
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel("\(reading.kind.label)\(reading.slotState.map { ", \($0)" } ?? ""): \(waiting ? "learning, \(reading.learning ?? "")" : reading.slotValue). \(reading.title)")
+        .accessibilityLabel(Self.spoken(reading, waiting: waiting))
         .accessibilityHint("Opens the chart")
     }
 
@@ -750,7 +765,7 @@ struct TwinChangesView: View {
                 .contentShape(Rectangle())
             }
             .buttonStyle(.pressable)
-            .accessibilityLabel("\(change.name), \(change.fromTo), \(change.change)")
+            .accessibilityLabel([change.name, change.fromTo, change.change].said(", "))
             .accessibilityHint(isOpen ? "Hides the steps" : "Shows every step")
             if isOpen {
                 VStack(alignment: .leading, spacing: Space.s) {
@@ -1383,7 +1398,8 @@ struct PairedDots: View {
         }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(groups.map { group in
-            tr("\(group.label): middle value \(TwinKnowledgeEngine.median(group.values).map { TwinFormat.value($0, unit) } ?? "none"), \(countedNoun(group.values.count, "time"))")
+            TwinKnowledgeEngine.median(group.values).map { tr("\(group.label): middle value \(TwinFormat.value($0, unit)), \(countedNoun(group.values.count, "time"))") }
+                ?? tr("\(group.label): no values yet")
         }.joined(separator: ". "))
     }
 }

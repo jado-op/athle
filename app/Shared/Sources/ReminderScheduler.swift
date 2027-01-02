@@ -271,7 +271,7 @@ public enum ReminderScheduler {
                 if let plan = tomorrow[key] {
                     // The plan itself, as a when/what (P9), then the ask.
                     content.title = tr("Tomorrow: \(plan.title)")
-                    content.body = (plan.detail.map { "\($0). " } ?? "") + "How did today feel? 45 seconds fine-tunes it."
+                    content.body = (plan.detail.map { "\($0). " } ?? "") + tr("How did today feel? 45 seconds fine-tunes it.")
                 } else {
                     content.title = "Evening reflection"
                     content.body = "45 seconds: how today felt shapes tomorrow's plan."
@@ -353,6 +353,13 @@ public enum AwayReminders {
     }
 
     #if canImport(UserNotifications)
+    /// Those days are as usual again: neither the evening before nor the morning says otherwise.
+    public static func cancel(days: [Date], calendar: Calendar = .current) {
+        guard !days.isEmpty else { return }
+        let keys = days.map { DayKey.of($0, calendar: calendar) }
+        UNUserNotificationCenter.current().removePendingNotificationRequests(withIdentifiers: keys.flatMap { [prefix + $0, prefix + "eve." + $0] })
+    }
+
     public static func schedule(days: [(day: Date, kind: String)], now: Date = .now, calendar: Calendar = .current) async {
         let sorted = days.filter { ["holiday", "travel", "noGym"].contains($0.kind) }.sorted { $0.day < $1.day }
         guard let first = sorted.first, await ReminderScheduler.requestAuthorization() else { return }

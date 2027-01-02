@@ -1,0 +1,233 @@
+import XCTest
+
+/// Pictures of the real app for a person to look at: made-up demo athlete, one PNG and one text list per screen.
+/// Only runs from the review-pictures workflow (`TEST_RUNNER_AOS_REVIEW=1`); the normal check skips it.
+/// Uses launch arguments and the accessibility tree only, so the same file also runs on another branch's app.
+final class ReviewPicturesUITests: XCTestCase {
+    private var app = XCUIApplication()
+    private let env = ProcessInfo.processInfo.environment
+
+    /// How the app is shown: language, dark, large text.
+    private struct Look {
+        let name: String
+        let arguments: [String]
+    }
+
+    private static let english = ["-AppleLanguages", "(en)", "-AppleLocale", "en_US", "-ui.language", "en"]
+    private static let german = ["-AppleLanguages", "(de)", "-AppleLocale", "de_DE", "-ui.language", "de"]
+    private static let largest = ["-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityL"]
+
+    override func setUpWithError() throws {
+        try XCTSkipUnless(env["AOS_REVIEW"] != nil, "pictures only run from the review-pictures workflow")
+        continueAfterFailure = true
+    }
+
+    func testPictures() {
+        let looks: [Look]
+        if env["AOS_REVIEW"] == "small" {
+            looks = [Look(name: "small-large-dark", arguments: Self.english + Self.largest + ["-ui.darkMode", "YES"]),
+                     Look(name: "small-de-large", arguments: Self.german + Self.largest)]
+        } else {
+            looks = [Look(name: "en", arguments: Self.english), Look(name: "de", arguments: Self.german),
+                     Look(name: "en-dark", arguments: Self.english + ["-ui.darkMode", "YES"])]
+        }
+        for look in looks {
+            for tab in ["today", "workout", "twin", "campus", "me"] {
+                launch(look, ["-tab", tab])
+                pages("\(look.name)-\(tab)", 4)
+            }
+            for (flag, name) in [("-liftQuestion", "lift-question"), ("-nextSeason", "next-season")] {
+                launch(look, ["-tab", "today", flag])
+                pages("\(look.name)-\(name)", 5)
+            }
+        }
+    }
+
+    /// Project 1: what's different, what would change, kept, taken back.
+    func testDayChange() {
+        // The week plan starts on the region's first weekday (Monday in the UK, Sunday in the US), so both are walked.
+        var looks = [Look(name: "en-dark", arguments: Self.english + ["-ui.darkMode", "YES"]), Look(name: "en", arguments: ["-AppleLanguages", "(en-GB)", "-AppleLocale", "en_GB", "-ui.language", "en"]), Look(name: "de", arguments: Self.german),
+                     Look(name: "en-large", arguments: Self.english + Self.largest)]
+        if env["AOS_REVIEW"] == "small" { looks.append(Look(name: "ja", arguments: ["-AppleLanguages", "(ja)", "-AppleLocale", "ja_JP", "-ui.language", "ja"])) }
+        // The first look keeps the demo week as it is (Sunday: no practice); from then on there is practice today.
+        looks = looks.map { $0.name == "en-dark" ? $0 : Look(name: $0.name, arguments: $0.arguments + ["-demoPracticeToday"]) }
+        for look in looks {
+            launch(look, ["-tab", "workout"])
+            pages("\(look.name)-workout", 2)
+            launch(look, ["-tab", "workout", "-sheet", "dayChange"])
+            pages("\(look.name)-1-question", 2)
+            launch(look, ["-tab", "workout", "-sheet", "dayPreview"])
+            // The planner works on the main thread right after the start: on a cold, slow simulator the first question to the
+            // screen can time out, and that can't be retried.
+            Thread.sleep(forTimeInterval: 10)
+            let keep = app.buttons["day-change-keep"].firstMatch
+            XCTAssertTrue(keep.waitForExistence(timeout: 40), "\(look.name): no comparison")
+            pages("\(look.name)-2-live", 4)
+            // Still at the end of the page, where the closer look is.
+            let why = app.buttons[look.name == "de" ? "Warum dieser Plan?" : look.name == "ja" ? "なぜこのプラン？" : "Why this plan?"].firstMatch
+            if why.exists, why.isHittable {
+                why.tap()
+                Thread.sleep(forTimeInterval: 1)
+                pages("\(look.name)-2-why", 4)
+            }
+            keep.tap()
+            Thread.sleep(forTimeInterval: 4)
+            pages("\(look.name)-3-kept", 2)
+            launch(look, ["-tab", "today"])
+            pages("\(look.name)-4-home-after", 2)
+            launch(look, ["-tab", "workout"])
+            let undo = app.buttons["day-change-undo"].firstMatch
+            XCTAssertTrue(undo.waitForExistence(timeout: 20), "\(look.name): nothing to take back")
+            pages("\(look.name)-4-workout-after", 2)
+            for _ in 0..<4 where !undo.isHittable { app.swipeDown() }
+            undo.tap()
+            Thread.sleep(forTimeInterval: 3)
+            pages("\(look.name)-5-undone", 1)
+            for (name, words) in told(look.name) {
+                launch(look, ["-tab", "academy", "-sheet", "tell", "-intent.tellText", words])
+                pages("\(look.name)-6-tell-\(name)", 2)
+            }
+        }
+    }
+
+    /// Apple's own check (contrast, touch size, names, text that is cut off or doesn't grow), written down for a person to
+    /// judge. It is not VoiceOver used by a person, and says nothing about the reading order.
+    /// One test per screen. On Home, Apple's own test service crashes while it writes down a finding (seen on 27 and 28 December
+    /// 2026, the same place in Apple's code on both phones), so Home is asked one question at a time and only that one is lost.
+    func testAuditDayChange() { audit("day-change", ["-tab", "workout", "-sheet", "dayPreview"]) }
+    func testAuditWorkout() { audit("workout", ["-tab", "workout"]) }
+    func testAuditTell() { audit("tell", ["-tab", "academy", "-sheet", "tell", "-intent.tellText", "I have 20 minutes and no equipment."]) }
+    func testAuditHome() throws {
+        let questions: [String: XCUIAccessibilityAuditType] = [
+            "contrast": .contrast, "dynamicType": .dynamicType, "textClipped": .textClipped, "hitRegion": .hitRegion,
+            "elementDetection": .elementDetection, "description": .sufficientElementDescription, "trait": .trait,
+        ]
+        let asked = try XCTUnwrap(ProcessInfo.processInfo.environment["AOS_AUDIT"].flatMap { questions[$0] }, "say which question: AOS_AUDIT")
+        audit("home", ["-tab", "today"], asked)
+    }
+
+    private func audit(_ name: String, _ arguments: [String], _ questions: XCUIAccessibilityAuditType = .all) {
+        for look in [Look(name: "en", arguments: Self.english), Look(name: "en-dark", arguments: Self.english + ["-ui.darkMode", "YES"]),
+                     Look(name: "en-large", arguments: Self.english + Self.largest)] {
+            launch(look, arguments)
+            Thread.sleep(forTimeInterval: 10)
+            var found: [String] = []
+            // Apple's check can give up on a screen by itself; that is written down as "not checked", never as "nothing found".
+            do {
+                try app.performAccessibilityAudit(for: questions) { issue in
+                    let element = issue.element.map { "\($0.elementType.rawValue) “\($0.label)” \($0.frame)" } ?? "no element"
+                    found.append("\(issue.compactDescription) | \(element)")
+                    return true
+                }
+            } catch {
+                found.append("NOT CHECKED: \(error)")
+            }
+            // A symbol inside a sentence is read aloud by its file name ("waveform.path.ecg") unless the words alone are given.
+            let heard = spoken()
+            XCTAssertFalse(heard.isEmpty, "\(name), \(look.name): nothing on the screen could be read, so nothing was checked")
+            for label in heard where label.range(of: #"\b[a-z]{3,}\.[a-z]{3,}"#, options: .regularExpression) != nil {
+                found.append("Symbol name read aloud | “\(label)”")
+                XCTFail("\(name), \(look.name): a symbol's file name would be read aloud: \(label)")
+            }
+            let list = XCTAttachment(string: found.isEmpty ? "nothing found" : found.joined(separator: "\n"))
+            list.name = "audit-\(look.name)-\(name)-text"
+            list.lifetime = .keepAlways
+            add(list)
+        }
+    }
+
+    /// What VoiceOver stops at: a button is one stop with its own words, so the picture inside a named button is not read by
+    /// itself. (The Workout tab's rows showed "books.vertical" inside a button that only says "Exercise library".)
+    private func spoken() -> [String] {
+        guard let root = try? app.snapshot() else { return [] }
+        var out: [String] = []
+        func walk(_ element: XCUIElementSnapshot) {
+            if !element.label.isEmpty { out.append(element.label) }
+            if element.elementType == .button, !element.label.isEmpty { return }
+            for child in element.children { walk(child) }
+        }
+        walk(root)
+        return out
+    }
+
+    /// Filmed by the workflow: every answer tapped, one taken back, two in quick succession. Only what a film can show.
+    func testDayChangeFilm() {
+        launch(Look(name: "film", arguments: Self.english + ["-demoPracticeToday"]), ["-tab", "workout", "-sheet", "dayChange"])
+        XCTAssertTrue(app.buttons["25 minutes"].firstMatch.waitForExistence(timeout: 60), "the answers never came")
+        Thread.sleep(forTimeInterval: 8)
+        for (name, pause) in [("Practice is off", 3.0), ("25 minutes", 3), ("No gym", 3), ("15 minutes", 3), ("Practice is off", 3), ("45 minutes", 0), ("No gym", 4)] {
+            let answer = app.buttons[name].firstMatch
+            XCTAssertTrue(answer.exists, "no answer called \(name)")
+            guard answer.exists else { return }
+            answer.tap()
+            Thread.sleep(forTimeInterval: pause)
+        }
+    }
+
+    /// What an athlete says at once, half understood, contradicting or about an earlier change.
+    private func told(_ look: String) -> [(String, String)] {
+        switch look {
+        case "de": [("two", "Das Training fällt aus und ich habe nur 25 Minuten."), ("moved", "Das Spiel morgen wurde verschoben.")]
+        case "ja": [("two", "I have 20 minutes and no equipment."), ("moved", "Tomorrow’s game was moved.")]
+        default: [("two", "My practice was cancelled and I only have 25 minutes."), ("part", "I have 20 minutes and no equipment. The coach was weird."),
+                  ("moved", "Practice finished early and tomorrow’s game was moved."), ("against", "The gym is closed. The gym is open. I have 30 minutes."),
+                  ("trained", "I already trained today."), ("forget", "Forget the last change.")]
+        }
+    }
+
+    private func launch(_ look: Look, _ extra: [String]) {
+        app.terminate()
+        app = XCUIApplication()
+        app.launchArguments = ["-demoData"] + look.arguments + extra
+        if let zone = env["AOS_TZ"] { app.launchEnvironment["TZ"] = zone }
+        app.launch()
+        Thread.sleep(forTimeInterval: 5)
+        let system = XCUIApplication(bundleIdentifier: "com.apple.springboard")
+        for label in ["Don’t Allow", "Don't Allow", "Nicht erlauben"] {
+            let button = system.buttons[label]
+            if button.exists { button.tap() }
+        }
+    }
+
+    /// The screen, then what follows below it, until nothing new comes.
+    private func pages(_ name: String, _ most: Int) {
+        var last = ""
+        for page in 1...most {
+            let words = texts()
+            let seen = words.joined(separator: "\n")
+            if seen == last { return }
+            last = seen
+            let picture = XCTAttachment(screenshot: XCUIScreen.main.screenshot())
+            picture.name = "\(name)-\(page)"
+            picture.lifetime = .keepAlways
+            add(picture)
+            let list = XCTAttachment(string: seen)
+            list.name = "\(name)-\(page)-text"
+            list.lifetime = .keepAlways
+            add(list)
+            app.swipeUp(velocity: .slow)
+            Thread.sleep(forTimeInterval: 1)
+        }
+    }
+
+    private func texts() -> [String] {
+        guard let root = try? app.snapshot() else { return [] }
+        var out: [String] = []
+        func walk(_ element: XCUIElementSnapshot) {
+            let kind: String
+            switch element.elementType {
+            case .button: kind = "B"
+            case .staticText: kind = "T"
+            case .switch: kind = "S"
+            default: kind = ""
+            }
+            if !kind.isEmpty {
+                let f = element.frame
+                out.append("[\(kind)] \(element.label.isEmpty ? "UNLABELED" : element.label) @\(Int(f.minX)),\(Int(f.minY)),\(Int(f.width))x\(Int(f.height))")
+            }
+            for child in element.children { walk(child) }
+        }
+        walk(root)
+        return out
+    }
+}

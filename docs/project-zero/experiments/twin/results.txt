@@ -1,0 +1,61 @@
+RECOVERY one change at a time | all four | no watch | check-in only | watch, no check-in
+everything as usual | 66 | 66 | 66 | 66
+HRV 10 % lower | 52 | 66 | 66 | 47
+HRV 20 % lower | 36 | 66 | 66 | 27
+HRV 10 % higher | 77 | 66 | 66 | 80
+resting heart +3 | 58 | 66 | 66 | 56
+resting heart +6 | 50 | 66 | 66 | 45
+slept 1 h less | 58 | 49 | 66 | 56
+slept 3 h less | 47 | 25 | 66 | 40
+check-in one step worse | 56 | 44 | 28 | 66
+check-in very bad | 42 | 17 | 3 | 66
+check-in very good | 84 | 95 | 99 | 66
+breathing raised | 54 | 54 | 54 | 54
+HRV not recorded | 66 | 66 | 66 | 66
+no check-in | 66 | – | – | 66
+sleep not recorded | 66 | 66 | 66 | 66
+
+SAME PERCENT, DIFFERENT DAY
+A: slept 3 h less than usual, feels awful, heart and HRV very good | 68 %
+B: everything exactly as usual | 66 %
+C: feels great and slept well, HRV 20 % down, resting heart +4 | 55 %
+D: feels awful (check-in as bad as it gets), body signs all good | 81 %
+
+STRAIN
+60 min at 9, rated | 7.0 Hard
+the same, not rated | 4.1 Moderate
+60 min walk, not rated | 4.1 Moderate
+30 min heavy strength at 8 | 4.1 Moderate
+90 min practice at 5 | 6.3 Hard
+90 min practice at 7 | 7.5 Hard
+three matches of 25 min at 9 | 7.8 Hard
+4 h swim meet, not rated | 8.8 Very hard
+20 min sprint session at 10 | 3.6 Moderate
+120 min easy ride at 3 | 5.5 Moderate
+nothing entered | 0.0 Nothing logged
+
+MUSCLE READINESS after one session, by days
+lower | 4 → 4 → 3 → 1 → 1  (one easy set and ten hard sets give the same row)
+upper | 4 → 3 → 1 → 1 → 1  (one easy set and ten hard sets give the same row)
+
+PURE NOISE: 400 athletes, 26 weeks, looked at every second week
+games.best.sleep | shown in the last week 0 | shown at some time 1
+games.best.soreness | shown in the last week 0 | shown at some time 1
+games.best.stress | shown in the last week 0 | shown at some time 1
+games.best.practice | shown in the last week 0 | shown at some time 0
+games.best.legs | shown in the last week 0 | shown at some time 0
+training.sleep | shown in the last week 3 | shown at some time 49
+habits.activeSleep | shown in the last week 30 | shown at some time 189
+any pattern | last week 33 | at some time 219
+other insights in the last week: irregularSleep 158, sleepBeforeGames 50, stressAndSleep 42, sleepAffectsPractice 27, gameDayFuel 4
+
+A REAL LINK (one hour of sleep = 0.6 rating points): 400 athletes, 26 weeks, looked at every second week
+games.best.sleep | shown in the last week 3 | shown at some time 23
+games.best.soreness | shown in the last week 0 | shown at some time 0
+games.best.stress | shown in the last week 0 | shown at some time 0
+games.best.practice | shown in the last week 0 | shown at some time 0
+games.best.legs | shown in the last week 0 | shown at some time 0
+training.sleep | shown in the last week 196 | shown at some time 360
+habits.activeSleep | shown in the last week 30 | shown at some time 189
+any pattern | last week 219 | at some time 380
+other insights in the last week: sleepAffectsPractice 211, irregularSleep 158, sleepBeforeGames 50, stressAndSleep 42, gameDayFuel 4

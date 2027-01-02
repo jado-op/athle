@@ -266,7 +266,8 @@ struct MuscleTrainingDetailView: View {
         }
         let last = stats.daysSince.map { tr(" Last worked \(MuscleTraining.ago($0)).") } ?? ""
         if stats.daysTrained == 0 {
-            return tr("\(name) \(stats.group.plural ? "only get" : "only gets") a little work, as a helper in other exercises.\(last)")
+            return stats.group.plural ? tr("\(name) only get a little work, as a helper in other exercises.\(last)")
+                : tr("\(name) only gets a little work, as a helper in other exercises.\(last)")
         }
         return "\(name): \(MuscleTraining.frequency(stats.timesPerWeek)).\(last)"
     }

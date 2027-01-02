@@ -316,7 +316,7 @@ struct SessionEditSheet: View {
             if row.timed, set.seconds != seconds { set.seconds = seconds }
         }
         if session.sessionRPE != effort {
-            session.sessionRPE = effort
+            session.sessionRPE = effort.map { max(1, $0) }
             HealthWorkoutInbox.changeRating(effort, for: session)
         }
         if session.minutes != minutes {

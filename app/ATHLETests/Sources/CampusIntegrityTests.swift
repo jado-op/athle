@@ -200,3 +200,63 @@ final class TellQuestionTests: XCTestCase {
         XCTAssertEqual(mixed.questions.count, 1)
     }
 }
+
+final class CampusRouteLocalizationTests: XCTestCase {
+    func testCampusCodesNeverBecomeTranslatedText() {
+        for route in ["checkin", "support", "emergency"] {
+            XCTAssertFalse(ContentL10n.translatable(key: "personalRoute", value: route))
+            XCTAssertFalse(ContentL10n.translatable(key: "route", value: route))
+        }
+        XCTAssertTrue(ContentL10n.skippedSubtrees.contains("learningEvidence"))
+        XCTAssertTrue(ContentL10n.translatable(key: "text", value: "Someone to talk to"))
+    }
+
+    #if os(iOS)
+    func testAllBundledLanguagesKeepHelpRoutesAndMetadata() throws {
+        let resources = try XCTUnwrap(Bundle(for: CampusRouteLocalizationTests.self).resourceURL)
+        func routes(_ pack: CampusPackContent) -> [String: String] {
+            var out: [String: String] = [:]
+            for lesson in pack.lessons {
+                for (index, block) in lesson.blocks.enumerated() {
+                    let key = "\(lesson.id)#\(index)"
+                    if case .scenario(_, let route) = block { out[key] = route?.rawValue }
+                    if case .safety(_, let route) = block { out[key] = route.rawValue }
+                }
+            }
+            return out
+        }
+        let raw = Data(campusPackJSON.utf8)
+        let baseline = try JSONDecoder().decode(CampusPackContent.self, from: raw)
+        let expected = routes(baseline)
+        XCTAssertTrue(expected.values.contains("support"))
+        var fixture = try XCTUnwrap(JSONSerialization.jsonObject(with: raw) as? [String: Any])
+        let registry = ["lesson": "confidence", "method": "application"]
+        fixture["learningEvidence"] = registry
+        let sample = try JSONSerialization.data(withJSONObject: fixture)
+        for code in AppLanguage.supported {
+            let bytes: Data
+            if code == "en" {
+                bytes = sample
+            } else {
+                let directory = resources.appendingPathComponent(code + ".lproj")
+                let tables = try XCTUnwrap(Bundle(url: directory), code)
+                for table in ["Content", "Localizable"] {
+                    XCTAssertNotNil(tables.url(forResource: table, withExtension: "strings"), code)
+                }
+                bytes = ContentL10n.localize(sample) { AppLanguage.Store.content($0, in: tables) }
+            }
+            let result = try XCTUnwrap(JSONSerialization.jsonObject(with: bytes) as? [String: Any])
+            let lessons = try XCTUnwrap(result["lessons"] as? [[String: Any]])
+            XCTAssertFalse(lessons.contains { $0[ContentL10n.englishMark] as? Bool == true }, code)
+            var payload = result
+            payload.removeValue(forKey: "learningEvidence")
+            let pack = try JSONDecoder().decode(CampusPackContent.self, from: JSONSerialization.data(withJSONObject: payload))
+            if code != "en" {
+                XCTAssertNotEqual(pack.lessons.map(\.title), baseline.lessons.map(\.title), code)
+            }
+            XCTAssertEqual(routes(pack), expected, code)
+            XCTAssertEqual(result["learningEvidence"] as? [String: String], registry, code)
+        }
+    }
+    #endif
+}

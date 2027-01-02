@@ -1,0 +1,75 @@
+
+## beginner-14.json fails 0
+Q1 {'OFF_SEASON': 64, 'PRE_SEASON': 27} sess 39 {'gymDevelopment': 39} sets/wk 16 distinct lifts 16 deloadwk 2 min/wk 65
+Q2 {'PRE_SEASON': 29, 'IN_SEASON': 62} sess 40 {'gymDevelopment': 29, 'afterPractice': 1, 'primer': 9, 'recovery': 1} sets/wk 16 distinct lifts 18 deloadwk 1 min/wk 64
+Q3 {'IN_SEASON': 59, 'POST_SEASON': 28, 'OFF_SEASON': 4} sess 40 {'gymDevelopment': 26, 'primer': 8, 'conditioning': 6} sets/wk 15 distinct lifts 15 deloadwk 0 min/wk 69
+Q4 {'OFF_SEASON': 91} sess 39 {'gymDevelopment': 39} sets/wk 16 distinct lifts 16 deloadwk 3 min/wk 63
+Q5 {'OFF_SEASON': 91} sess 39 {'gymDevelopment': 39} sets/wk 16 distinct lifts 17 deloadwk 3 min/wk 63
+Q6 {'OFF_SEASON': 91} sess 39 {'gymDevelopment': 39} sets/wk 16 distinct lifts 16 deloadwk 2 min/wk 64
+Q7 {'OFF_SEASON': 91} sess 39 {'gymDevelopment': 39} sets/wk 15 distinct lifts 15 deloadwk 3 min/wk 63
+Q8 {'OFF_SEASON': 91} sess 39 {'gymDevelopment': 39} sets/wk 16 distinct lifts 16 deloadwk 2 min/wk 65
+   Goblet Squat 108 first 15 25% 65 50% 115 last 197.5 max 197.5
+   Single-Arm Dumbbell Row 108 first 7.5 25% 57.5 50% 110 last 192.5 max 192.5
+   Dumbbell Bench Press 107 first 7.5 25% 55 50% 105 last 187.5 max 187.5
+   Trap-Bar Deadlift 101 first 15 25% 60 50% 107.5 last 182.5 max 182.5
+   Lat Pulldown 31 first 7.5 25% 17.5 50% 37.5 last 52.5 max 52.5
+   Standing Dumbbell Overhead Press 1 first 7.5 25% 7.5 50% 7.5 last 7.5 max 7.5
+   loaded lifts 6 done once or twice 1
+
+## intermediate-16.json fails 2
+Q1 {'OFF_SEASON': 64, 'PRE_SEASON': 27} sess 39 {'gymDevelopment': 39} sets/wk 45 distinct lifts 59 deloadwk 2 min/wk 118
+Q2 {'PRE_SEASON': 29, 'IN_SEASON': 62} sess 40 {'gymDevelopment': 29, 'afterPractice': 1, 'primer': 9, 'recovery': 1} sets/wk 23 distinct lifts 45 deloadwk 1 min/wk 75
+Q3 {'IN_SEASON': 59, 'POST_SEASON': 28, 'OFF_SEASON': 4} sess 40 {'gymDevelopment': 26, 'primer': 8, 'conditioning': 6} sets/wk 16 distinct lifts 36 deloadwk 0 min/wk 69
+Q4 {'OFF_SEASON': 91} sess 39 {'gymDevelopment': 39} sets/wk 44 distinct lifts 60 deloadwk 3 min/wk 113
+Q5 {'OFF_SEASON': 91} sess 39 {'gymDevelopment': 39} sets/wk 44 distinct lifts 56 deloadwk 3 min/wk 115
+Q6 {'OFF_SEASON': 91} sess 38 {'gymDevelopment': 38} sets/wk 44 distinct lifts 54 deloadwk 2 min/wk 116
+Q7 {'OFF_SEASON': 91} sess 39 {'gymDevelopment': 39} sets/wk 47 distinct lifts 59 deloadwk 3 min/wk 122
+Q8 {'OFF_SEASON': 91} sess 39 {'gymDevelopment': 39} sets/wk 50 distinct lifts 58 deloadwk 2 min/wk 133
+   Single-Arm Dumbbell Row 109 first 20 25% 60 50% 77.5 last 160 max 160
+   Dumbbell Bench Press 105 first 20 25% 52.5 50% 67.5 last 155 max 155
+   Goblet Squat 81 first 40 25% 57.5 50% 80 last 137.5 max 137.5
+   Single-side Goblet Squat 68 first 40 25% 62.5 50% 77.5 last 140 max 140
+   Romanian Deadlift 64 first 40 25% 50 50% 50 last 102.5 max 102.5
+   Trap-Bar Deadlift 62 first 40 25% 62.5 50% 92.5 last 142.5 max 142.5
+   Lat Pulldown 35 first 20 25% 27.5 50% 45 last 67.5 max 75
+   loaded lifts 17 done once or twice 0
+
+## experienced-17.json fails 0
+Q1 {'OFF_SEASON': 64, 'PRE_SEASON': 27} sess 55 {'gymDevelopment': 28, 'afterPractice': 20, 'conditioning': 7} sets/wk 50 distinct lifts 60 deloadwk 2 min/wk 139
+Q2 {'PRE_SEASON': 29, 'IN_SEASON': 62} sess 43 {'gymDevelopment': 29, 'conditioning': 3, 'afterPractice': 1, 'primer': 9, 'recovery': 1} sets/wk 23 distinct lifts 45 deloadwk 1 min/wk 74
+Q3 {'IN_SEASON': 59, 'POST_SEASON': 28, 'OFF_SEASON': 4} sess 43 {'gymDevelopment': 26, 'primer': 8, 'conditioning': 9} sets/wk 15 distinct lifts 30 deloadwk 0 min/wk 66
+Q4 {'OFF_SEASON': 91} sess 59 {'gymDevelopment': 26, 'afterPractice': 26, 'conditioning': 7} sets/wk 53 distinct lifts 65 deloadwk 3 min/wk 160
+Q5 {'OFF_SEASON': 91} sess 58 {'gymDevelopment': 26, 'afterPractice': 26, 'conditioning': 6} sets/wk 53 distinct lifts 65 deloadwk 3 min/wk 161
+Q6 {'OFF_SEASON': 91} sess 59 {'gymDevelopment': 26, 'afterPractice': 26, 'conditioning': 7} sets/wk 56 distinct lifts 64 deloadwk 2 min/wk 168
+Q7 {'OFF_SEASON': 91} sess 58 {'gymDevelopment': 26, 'afterPractice': 26, 'conditioning': 6} sets/wk 51 distinct lifts 64 deloadwk 3 min/wk 158
+Q8 {'OFF_SEASON': 91} sess 59 {'gymDevelopment': 26, 'afterPractice': 26, 'conditioning': 7} sets/wk 55 distinct lifts 61 deloadwk 2 min/wk 167
+   Single-Arm Dumbbell Row 110 first 30 25% 72.5 50% 92.5 last 115 max 115
+   Goblet Squat 94 first 60 25% 85 50% 102.5 last 140 max 140
+   Dumbbell Bench Press 91 first 30 25% 60 50% 72.5 last 95 max 95
+   Single-side Goblet Squat 86 first 60 25% 67.5 50% 97.5 last 140 max 140
+   Romanian Deadlift 58 first 60 25% 65 50% 72.5 last 117.5 max 117.5
+   Trap-Bar Deadlift 46 first 60 25% 72.5 50% 85 last 115 max 115
+   Lat Pulldown 43 first 30 25% 40 50% 55 last 70 max 70
+   loaded lifts 18 done once or twice 0
+
+## intermediate-14.json fails 0
+Q1 {'OFF_SEASON': 64, 'PRE_SEASON': 27} sess 39 {'gymDevelopment': 39} sets/wk 46 distinct lifts 58 deloadwk 2 min/wk 119
+Q2 {'PRE_SEASON': 29, 'IN_SEASON': 62} sess 40 {'gymDevelopment': 29, 'afterPractice': 1, 'primer': 9, 'recovery': 1} sets/wk 22 distinct lifts 46 deloadwk 1 min/wk 73
+Q3 {'IN_SEASON': 59, 'POST_SEASON': 28, 'OFF_SEASON': 4} sess 40 {'gymDevelopment': 26, 'primer': 8, 'conditioning': 6} sets/wk 16 distinct lifts 32 deloadwk 0 min/wk 69
+Q4 {'OFF_SEASON': 91} sess 39 {'gymDevelopment': 39} sets/wk 44 distinct lifts 58 deloadwk 3 min/wk 116
+Q5 {'OFF_SEASON': 91} sess 38 {'gymDevelopment': 38} sets/wk 43 distinct lifts 61 deloadwk 3 min/wk 113
+Q6 {'OFF_SEASON': 91} sess 39 {'gymDevelopment': 39} sets/wk 46 distinct lifts 59 deloadwk 2 min/wk 120
+Q7 {'OFF_SEASON': 91} sess 38 {'gymDevelopment': 38} sets/wk 42 distinct lifts 56 deloadwk 3 min/wk 112
+Q8 {'OFF_SEASON': 91} sess 39 {'gymDevelopment': 39} sets/wk 45 distinct lifts 58 deloadwk 2 min/wk 119
+   Single-Arm Dumbbell Row 105 first 15 25% 47.5 50% 77.5 last 172.5 max 172.5
+   Dumbbell Bench Press 104 first 15 25% 57.5 50% 100 last 182.5 max 182.5
+   Goblet Squat 71 first 27.5 25% 55 50% 60 last 115 max 115
+   Single-side Goblet Squat 67 first 27.5 25% 40 50% 65 last 112.5 max 112.5
+   Trap-Bar Deadlift 64 first 27.5 25% 50 50% 62.5 last 115 max 115
+   Romanian Deadlift 61 first 27.5 25% 35 50% 55 last 102.5 max 102.5
+   Lat Pulldown 35 first 15 25% 25 50% 47.5 last 80 max 80
+   loaded lifts 18 done once or twice 1
+long/o1/beginner-14.json 15 {'bodyweight: plan caps the reps': 13, 'loaded': 2} [('chin-up-eccentric', 10), ('band-assisted-pull-up', 3), ('dumbbell-bench-press', 1), ('goblet-squat', 1)]
+long/o2/intermediate-16.json 198 {'bodyweight: plan caps the reps': 72, 'loaded': 63, 'bodyweight: plan caps the reps + loaded': 63} [('push-up', 90), ('inverted-row', 79), ('dumbbell-bench-press', 49), ('dumbbell-row', 39), ('goblet-squat', 30)]
+long/o3/experienced-17.json 145 {'bodyweight: plan caps the reps': 40, 'bodyweight: plan caps the reps + loaded': 62, 'loaded': 43} [('push-up', 71), ('inverted-row', 58), ('dumbbell-bench-press', 39), ('pull-up', 36), ('dumbbell-row', 35)]
+long/o4/intermediate-14.json 190 {'bodyweight: plan caps the reps': 114, 'bodyweight: plan caps the reps + loaded': 45, 'loaded': 31} [('inverted-row', 81), ('push-up', 73), ('dumbbell-row', 33), ('dumbbell-bench-press', 24), ('chin-up-eccentric', 21)]

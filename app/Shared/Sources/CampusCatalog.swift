@@ -125,7 +125,9 @@ public enum CampusCatalog {
     public static func visibleTopics(_ topics: [CampusTopic], eligibility: CampusEligibility?) -> [CampusTopic] {
         let hidden: Set<String>
         if let eligibility {
-            hidden = Set(eligibility.restricted).union(eligibility.revoked)
+            hidden = eligibility.restricted.contains("*")
+                ? Set(topics.flatMap(\.lessons).map(\.id))
+                : Set(eligibility.restricted).union(eligibility.revoked)
         } else {
             let packIDs = Set(CampusPackStore.shared.lessons.map(\.id))
             let risky = topics.filter { reviewRequiredTopics.contains($0.id) }.flatMap(\.lessons).map(\.id).filter { !packIDs.contains($0) }

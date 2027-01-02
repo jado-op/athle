@@ -167,7 +167,7 @@ struct ReportPage: View {
         VStack(alignment: .leading, spacing: 18) {
             VStack(alignment: .leading, spacing: 4) {
                 Text(recruiting == nil ? "Training report" : "Athlete profile").font(.system(size: 26, weight: .semibold))
-                Text([report.name, report.sport, report.position, tr("Age \(report.age)")].compactMap { $0 }.joined(separator: " · "))
+                Text([report.name, report.sport, report.position, tr("Age \(report.age)")].compactMap { $0 }.said(" · "))
                     .font(.system(size: 13))
                 Text(period).font(.system(size: 11)).foregroundStyle(.secondary)
             }

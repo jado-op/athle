@@ -12,7 +12,7 @@ public struct SetupFlowView: View {
     @Environment(\.modelContext) private var modelContext
 
     private enum Step: Int, CaseIterable {
-        case sport, position, sportFit, goal, motivation, season, seasonPlan, equipment, planInputs, twinLearns, device, connect, campus, appearance, reminder, privacy, finishing, tour
+        case sport, position, sportFit, goal, motivation, season, seasonPlan, equipment, experience, planInputs, twinLearns, device, connect, campus, appearance, reminder, privacy, finishing, tour
     }
 
     @State private var step: Step = .sport
@@ -26,6 +26,7 @@ public struct SetupFlowView: View {
     @State private var seasonEnd = Date.now
     @State private var equipment: Set<String> = []
     @State private var trainsUnderCoach: Bool?
+    @State private var experience: ExperienceAnswer?
     /// "Do you track sleep or training with a device?" (owner, 2026-12-15) and which ones.
     @State private var tracksWithDevice: Bool?
     @State private var devices: Set<TrackingDevice> = []
@@ -68,7 +69,7 @@ public struct SetupFlowView: View {
                 }
             case .sportFit:
                 QuestionStep(
-                    progress: progress, question: tr("Built for \(sport?.name ?? "your sport")"),
+                    progress: progress, question: sport.map { tr("Built for \($0.name)") } ?? tr("Built for your sport"),
                     onBack: { go(sport?.hasRoleChoice == true ? .position : .sport) }, tone: .game, onContinue: { go(.goal) }
                 ) {
                     if let sport {
@@ -100,7 +101,8 @@ public struct SetupFlowView: View {
                 }
             case .season:
                 QuestionStep(
-                    progress: progress, question: "When's your season?", hint: tr("We filled in the usual dates for \(sport?.name ?? "your sport"). Adjust them to your team's."),
+                    progress: progress, question: "When's your season?", hint: sport.map { tr("We filled in the usual dates for \($0.name). Adjust them to your team's.") }
+                         ?? tr("We filled in the usual dates for your sport. Adjust them to your team's."),
                     onBack: { go(goal == nil ? .goal : .motivation) }, tone: .game, onContinue: { go(.seasonPlan) }
                 ) {
                     SeasonEditor(start: $seasonStart, end: $seasonEnd)
@@ -123,15 +125,24 @@ public struct SetupFlowView: View {
             case .equipment:
                 QuestionStep(
                     progress: progress, question: "What can you train with?", hint: "Only pick what you actually have access to. Nothing is fine too.",
-                    onBack: { go(.seasonPlan) }, tone: .training, onContinue: { go(.planInputs) }
+                    onBack: { go(.seasonPlan) }, tone: .training, onContinue: { go(.experience) }
                 ) {
                     EquipmentChooser(selection: $equipment)
+                }
+            case .experience:
+                // Decides sets, reps, jumps and which lifts are offered from the first workout, so it is asked before
+                // it, never assumed. "Not sure" is an answer: the plan then starts the careful way.
+                QuestionStep(
+                    progress: progress, question: "How long have you been lifting?", hint: "Your first workouts follow this. Change it anytime in Me.",
+                    buttonEnabled: experience != nil, onBack: { go(.equipment) }, tone: .training, onContinue: { go(.planInputs) }
+                ) {
+                    ExperienceChooser(selection: $experience)
                 }
             case .planInputs:
                 QuestionStep(
                     progress: progress, question: "Every day is decided fresh",
                     hint: "Each morning ATHLE reads these and picks today's workout. When one changes, the plan follows.",
-                    onBack: { go(.equipment) }, tone: .body, onContinue: { go(.twinLearns) }
+                    onBack: { go(.experience) }, tone: .body, onContinue: { go(.twinLearns) }
                 ) {
                     PlanInputsGraphic()
                         .padding(.vertical, Space.m)
@@ -266,7 +277,7 @@ public struct SetupFlowView: View {
             }
             .accessibilityElement(children: .combine)
             VStack(alignment: .leading, spacing: Space.m) {
-                buildRow(tr("Your \(sport?.name ?? "sport") profile"), done: built >= 0.25)
+                buildRow(sport.map { tr("Your \($0.name) profile") } ?? tr("Your sport profile"), done: built >= 0.25)
                 buildRow("Season phases and game days", done: built >= 0.5)
                 buildRow("This week's workouts", done: built >= 0.75)
                 buildRow("Your exercise library", done: built >= 1)
@@ -382,6 +393,7 @@ public struct SetupFlowView: View {
         started = true
         athlete.equipmentAvailable = Array(equipment).sorted()
         athlete.trainsUnderCoach = trainsUnderCoach ?? false
+        experience?.save()
         modelContext.insert(AthleteSport(
             sportSlug: sport.slug, positionSlug: positionSlug, formatSlug: formatSlug,
             seasonStart: seasonStart, seasonEnd: seasonEnd, isPrimary: true, athlete: athlete

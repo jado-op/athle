@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Three ways to show a changed plan</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+:root{--bg:#ECEBF1;--ink:#1A1820;--two:#55525f;--line:#cfccd9;--s1:#f8f7fb;--s2:#e6e4ef;--tile:#ffffffa8;--glass:#fff;--on:#fff;--foot:#e8e6f0;--dis:#bdbac8;--acc:#5746A8;color-scheme:light}
+.dark{--bg:#0f0e14;--ink:#F3F1F8;--two:#b4b0c0;--line:#33303d;--s1:#1b1922;--s2:#121117;--tile:#ffffff12;--glass:#ffffff24;--on:#1A1820;--foot:#17151d;--dis:#4a4656;--acc:#b9adf5;color-scheme:dark}
+*{box-sizing:border-box;min-width:0}body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.45 -apple-system,Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,p,ul{margin:0;font-weight:400}h1{font-size:clamp(30px,5vw,44px);line-height:1.08;letter-spacing:-.02em;font-weight:500}h2{font-size:19px;font-weight:500}
+.wrap{max-width:1180px;margin:0 auto;padding:36px 20px 72px}.lead{max-width:62ch;margin-top:12px;color:var(--two)}
+.set{display:flex;flex-wrap:wrap;gap:10px 22px;margin:22px 0 28px;align-items:center}.set label{display:flex;gap:8px;align-items:center;min-height:44px}.set select{font:inherit;min-height:44px;max-width:100%;padding:0 12px;border-radius:14px;border:1px solid var(--line);background:var(--glass);color:inherit}.set input{width:20px;height:20px;accent-color:var(--acc)}
+.row3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:26px}.v>p{margin:4px 0 14px;color:var(--two);font-size:15px;min-height:4.4em}
+.phone{height:740px;max-width:390px;margin:0 auto;background:linear-gradient(var(--s1),var(--s2));border:1px solid var(--line);border-radius:46px;overflow:hidden;display:flex;flex-direction:column;font-size:17px;position:relative}.big .phone{font-size:23px}
+.body{flex:1;overflow-y:auto;padding:26px 18px 20px;display:flex;flex-direction:column;gap:18px}.foot{padding:10px 18px 18px;background:var(--foot);display:grid;gap:4px}
+.sm{font-size:.84em;line-height:1.4}.two{color:var(--two)}.t{font-size:1.5em;line-height:1.16;letter-spacing:-.015em}
+.lemon{border-radius:28px;padding:18px;background:linear-gradient(#e6e2a4,#F5F08C 40%,#f7f2c6 80%,#efe0e2);color:#1A1820;display:grid;gap:6px;flex:none}.lemon .two{color:#45430f}
+.num{display:flex;align-items:baseline;gap:6px}.num b{font-size:3.4em;font-weight:300;line-height:1;letter-spacing:-.04em;font-variant-numeric:tabular-nums}
+.chips{display:flex;flex-wrap:wrap;gap:8px}.chip{min-height:44px;padding:6px 14px;border-radius:24px;border:1px solid var(--line);background:var(--tile);color:inherit;font:inherit;cursor:pointer}.chip[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:var(--on)}
+.btn{min-height:54px;border:0;border-radius:27px;background:var(--ink);color:var(--on);font:inherit;font-weight:600;cursor:pointer}.btn:disabled{background:var(--dis);color:var(--ink);opacity:.75}.quiet{min-height:44px;border:0;background:none;color:inherit;font:inherit;cursor:pointer;text-align:left;padding:0}.foot .quiet{text-align:center}
+.ex{list-style:none;padding:0;position:relative}.ex li{display:flex;justify-content:space-between;gap:12px;padding:11px 0;border-bottom:1px solid color-mix(in srgb,var(--ink) 11%,transparent)}.ex em{flex:none;font-style:normal;color:var(--two);white-space:nowrap}.ex .new::after{content:"New";font-size:.72em;margin-left:8px;padding:2px 7px;border-radius:9px;background:color-mix(in srgb,var(--ink) 10%,transparent);white-space:nowrap}.ex li.gone{position:absolute;left:0;right:0;pointer-events:none}
+.track{position:relative;height:40px;margin:26px 0 2px}.track::before{content:"";position:absolute;left:0;right:0;top:19px;height:2px;border-radius:1px;background:#1a182026}.sg{position:absolute;top:6px;height:28px;border-radius:6px;background:#1A1820}.sg.soft{background:#1a182073}.sg.gone{background:#1a182040}
+.lim{position:absolute;top:-4px;bottom:-2px;width:2px;background:#1A1820;left:0}.lim span{position:absolute;bottom:100%;left:0;transform:translateX(-50%);white-space:nowrap;font-size:.72em;font-weight:600}.lim.end span{transform:translateX(-100%)}
+.ba{display:grid;grid-template-columns:4.4em 1fr 3.4em;gap:10px 10px;align-items:center}.ba .bar{height:22px;position:relative}.ba i{position:absolute;inset:0 auto 0 0;border-radius:6px;background:#1A1820}.ba .old i{background:#1a182047}.ba b{font-weight:500;text-align:right;font-variant-numeric:tabular-nums}
+.grp{display:grid;gap:2px}.why{display:grid;gap:12px}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+table{border-collapse:collapse;width:100%;margin-top:14px}th,td{text-align:left;font-weight:400;padding:10px 12px 10px 0;border-bottom:1px solid var(--line);vertical-align:top}thead th{color:var(--two)}.notes{margin-top:44px;max-width:900px}.scroll{overflow-x:auto}
+@media(max-width:980px){.row3{grid-template-columns:minmax(0,1fr);gap:40px}.v>p{min-height:0}}
+</style></head><body><div class="wrap">
+<h1>Three ways to show a changed plan</h1>
+<p class="lead">Prototype, not the app. Tap in any phone: all three follow. The athletes are invented; every workout and every minute is real output of ATHLE’s planner.</p>
+<div class="set"><label>Athlete <select id="who"></select></label><label><input type="checkbox" id="big">Large text</label><label><input type="checkbox" id="dark">Dark</label><label><input type="checkbox" id="calm">Reduced motion</label></div>
+<div class="row3">
+<section class="v"><h2>A · One calm card</h2><p>The answer in one number and one sentence. The exercises stay behind a tap.</p><div class="phone" data-v="A"></div></section>
+<section class="v"><h2>B · The plan changes in front of you</h2><p>What doesn’t fit leaves, the rest moves together, new exercises arrive.</p><div class="phone" data-v="B"></div></section>
+<section class="v"><h2>C · Before and after</h2><p>Both plans next to each other, then what stays, goes and comes.</p><div class="phone" data-v="C"></div></section>
+</div>
+<div class="notes"><h2>Measured on this page, right now</h2><div class="scroll"><table><thead><tr><th></th><th>A</th><th>B</th><th>C</th></tr></thead><tbody id="m"></tbody></table></div></div>
+</div>
+<script>{
+const W=/*PEOPLE*/;
+const $=i=>document.getElementById(i),esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;');
+const phones=[...document.querySelectorAll('.phone')],prefers=matchMedia('(prefers-reduced-motion:reduce)');$('calm').checked=prefers.matches;
+$('who').innerHTML=W.map((w,i)=>`<option value="${i}">${esc(w.name)}</option>`).join('');
+let who=0,S,saved=null,open={},settled={A:0,B:0,C:0};
+const start=()=>({p:W[who].practice?1:0,m:0,g:W[who].gym?1:0});
+const base=()=>W[who].plans[key(start())],key=s=>`${s.p}-${s.m}-${s.g}`,plan=()=>W[who].plans[key(S)];
+const dirty=()=>key(S)!==key(saved||start()),names=w=>w.items.map(i=>i[0]),same=(a,b)=>JSON.stringify([a.title,a.minutes,a.items])===JSON.stringify([b.title,b.minutes,b.items]);
+const diff=()=>{const a=names(base()),b=names(plan());return{stay:b.filter(n=>a.includes(n)),out:a.filter(n=>!b.includes(n)),add:b.filter(n=>!a.includes(n))}};
+// One sentence: only what the title and the number don't already say, and never which of several answers caused what.
+function now(){const w=plan(),b=base(),d=w.minutes-b.minutes,x=diff();if(!dirty()&&!saved)return'Tap what is different today.';if(same(w,b))return'Your plan already fits. Nothing changes.';
+ if(S.m&&w.minutes>S.m)return`${S.m} minutes is too short for this. The shortest useful workout is ${w.minutes}.`;
+ const n=(c,t)=>c?`${c} ${t}`:'',len=d?`${Math.abs(d)} min ${d<0?'shorter':'longer'}`:'Same length',ex=x.stay.length&&!x.out.length&&!x.add.length?'same exercises':!x.stay.length?'all exercises new':[n(x.stay.length,'stay'),n(x.out.length,'left out'),n(x.add.length,'new')].filter(Boolean).join(', ');
+ return`${len}, ${ex}.`}
+const chip=(k,v,l)=>`<button class="chip" data-k="${k}" data-n="${v}" aria-pressed="${S[k]===v}">${l}</button>`;
+const chips=()=>{const s=start(),c=[];if(s.p)c.push(chip('p',0,'Practice is off'));if(s.g)c.push(chip('g',0,'No gym'));return`<div class="chips">${c.join('')}${[15,25,45].map(m=>chip('m',m,m+' min')).join('')}</div>`};
+const dose=d=>d.split(' · ')[0],li=(i,add)=>`<li data-x="${esc(i[0])}"><span class="${add.includes(i[0])?'new':''}">${esc(i[0])}</span><em>${esc(dose(i[1]))}</em></li>`;
+const ul=(w,add)=>`<ul class="ex">${w.items.map(i=>li(i,add)).join('')}</ul>`,more=(id,l,h)=>`<div><button class="quiet" data-o="${id}" aria-expanded="${!!open[id]}">${l} ${open[id]?'–':'+'}</button>${open[id]?h:''}</div>`;
+const why=w=>`<div class="why sm">${w.why.slice(0,3).map(([q,a])=>`<div><p class="two">${esc(q)}</p><p>${esc(a)}</p></div>`).join('')}</div>`;
+const left=d=>d.out.length?`<p class="sm two">Left out: ${d.out.map(esc).join(', ')}</p>`:'';
+const span=()=>Math.max(base().minutes,plan().minutes,S.m||0,1)*60;
+function strip(){const w=plan(),k=100/span();let x=0;const s=w.items.map(i=>{const t=+i[2],h=`<div class="sg ${['prep','cooldown','mobility'].includes(i[3])?'soft':''}" data-x="${esc(i[0])}" style="left:${x*k}%;width:calc(${t*k}% - 2px)"></div>`;x+=t;return h}).join('');
+ const l=S.m*60*k;return`<div class="track" role="img" aria-label="${w.minutes} of ${Math.round(span()/60)} minutes">${s}${S.m?`<div class="lim ${l>88?'end':''}" style="left:calc(${l}% - ${l>99?2:0}px)"><span>${S.m} min</span></div>`:''}</div>`}
+const card=x=>{const w=plan();return`<section class="lemon"><p class="two sm">${saved&&!dirty()?'Today, changed by you':dirty()?'Today would be':'Today'}</p><p class="t" data-f>${esc(w.title)}</p><p class="num"><b data-c>${w.minutes}</b><span>min</span></p>${x}</section>`};
+const V={
+A:()=>card(`<p class="sm" data-f>${now()}</p>`)+chips()+more('Al',`${plan().items.length} exercises`,ul(plan(),diff().add)+left(diff()))+more('Aw','Why this workout',why(plan())),
+B:()=>card(strip()+`<p class="sm" data-f>${now()}</p>`)+chips()+`<div>${ul(plan(),dirty()||saved?diff().add:[])}<div style="height:10px"></div>${left(diff())}</div>`+more('Bw','Why this workout',why(plan())),
+C:()=>{const b=base(),w=plan(),d=diff(),m=Math.max(b.minutes,w.minutes,1),line=(l,p,c)=>`<span class="sm">${l}</span><div class="bar ${c}"><i style="width:${p.minutes/m*100}%"></i></div><b>${p.minutes} min</b>`;
+ const g=(l,a)=>a.length?`<div class="grp"><p class="two sm">${l}</p><p>${a.map(esc).join(', ')}</p></div>`:'';
+ return`<section class="lemon"><p class="t" data-f>${same(b,w)?esc(w.title):b.title===w.title?esc(w.title):esc(b.title)+' → '+esc(w.title)}</p><div class="ba" style="margin:10px 0 6px">${line('Before',b,'old')}${line('Now',w,'')}</div><p class="sm">${d.stay.length} stay · ${d.out.length} out · ${d.add.length} new</p></section>`+chips()+g('Stays',d.stay)+g('Left out',d.out)+g('New',d.add)+more('Cw','Why this workout',why(w))}};
+const foot=()=>`<div class="foot"><button class="btn" data-a="keep" ${dirty()?'':'disabled'}>${saved&&!dirty()?'Your plan is changed':'Use this plan'}</button>${saved?'<button class="quiet" data-a="undo">Undo</button>':''}</div>`;
+// Motion: what leaves goes first, what stays glides together, what is new arrives last. A tap in the middle starts from where things are.
+const EASE='cubic-bezier(.2,0,0,1)';
+function draw(tap){const calm=$('calm').checked,t0=performance.now();
+ for(const p of phones){const v=p.dataset.v,old={},body=p.querySelector('.body'),y=body?.scrollTop||0,was=p.querySelector('[data-c]')?.textContent,txt=[...p.querySelectorAll('[data-f]')].map(e=>e.textContent);
+  p.querySelectorAll('.sg:not(.gone),.ex li:not(.gone),.lim').forEach(e=>{const r=e.getBoundingClientRect();old[(e.className.split(' ')[0]||'li')+(e.dataset.x||'')]={r,h:e.outerHTML,o:getComputedStyle(e).opacity}});
+  p.innerHTML=`<div class="body">${V[v]()}</div>${foot()}`;p.querySelector('.body').scrollTop=y;
+  const an=[],go=(e,k,o)=>{const a=e.animate(k,{fill:'backwards',easing:EASE,...o});an.push(a.finished.catch(()=>{}));return a};
+  if(tap&&!calm){
+   p.querySelectorAll('[data-f]').forEach((e,i)=>{if(txt[i]!==undefined&&txt[i]!==e.textContent)go(e,[{opacity:0},{opacity:1}],{duration:220,delay:120})});
+   const n=p.querySelector('[data-c]');if(n&&was&&was!==n.textContent){const a=+was,b=+n.textContent,f=()=>{const q=Math.min(1,(performance.now()-t0)/480),e=1-(1-q)**3;if(n.isConnected){n.textContent=Math.round(a+(b-a)*e);if(q<1)requestAnimationFrame(f)}};n.textContent=a;requestAnimationFrame(f);an.push(new Promise(r=>setTimeout(r,490)))}
+   if(v==='B'){let fresh=0;const seen=new Set();
+    p.querySelectorAll('.sg,.ex li,.lim').forEach(e=>{const k=(e.className.split(' ')[0]||'li')+(e.dataset.x||''),o=old[k],r=e.getBoundingClientRect();seen.add(k);
+     if(o){const dx=o.r.left-r.left,dy=o.r.top-r.top,sg=e.classList.contains('sg');if(Math.abs(dx)+Math.abs(dy)>.5||Math.abs(o.r.width-r.width)>.5)go(e,sg?[{transform:`translateX(${dx}px)`,width:o.r.width+'px'},{transform:'none',width:r.width+'px'}]:[{transform:`translate(${dx}px,${dy}px)`},{transform:'none'}],{duration:320,delay:110})}
+     else{const d=Math.min(fresh++,6)*22;go(e,e.matches('.sg')?[{opacity:0,transform:'scaleY(.3)'},{opacity:1,transform:'none'}]:[{opacity:0,transform:'translateY(8px)'},{opacity:1,transform:'none'}],{duration:220,delay:300+d})}});
+    for(const[k,o]of Object.entries(old)){if(seen.has(k))continue;const box=p.querySelector(k.startsWith('li')?'.ex':'.track');if(!box)continue;const b=box.getBoundingClientRect();box.insertAdjacentHTML('beforeend',o.h);const e=box.lastElementChild;e.classList.add('gone');e.setAttribute('aria-hidden','true');
+     if(k.startsWith('li'))e.style.top=o.r.top-b.top+'px';else{e.style.left=o.r.left-b.left+'px';if(!k.startsWith('lim'))e.style.width=o.r.width+'px'}
+     go(e,k.startsWith('sg')?[{opacity:1,transform:'none'},{opacity:0,transform:'translateY(10px) scaleY(.6)'}]:[{opacity:1},{opacity:0}],{duration:170,fill:'both'}).onfinish=()=>e.remove()}}
+   if(v==='C')p.querySelectorAll('.ba i').forEach((e,i)=>{if(i)go(e,[{transform:'scaleX(.6)',transformOrigin:'left'},{transform:'none',transformOrigin:'left'}],{duration:320})});
+  }
+  if(tap)Promise.all(an).then(()=>{settled[v]=calm?0:Math.round(performance.now()-t0);table()})}
+ table()}
+function table(){const w=p=>p.querySelector('.body').innerText.split(/\s+/).filter(Boolean).length,R=[['Words on the page',w],['Page height before scrolling is needed: 100 %',p=>{const b=p.querySelector('.body');return Math.round(b.scrollHeight/b.clientHeight*100)+' %'}],['Last change finished after',p=>settled[p.dataset.v]+' ms'],['Taps to see every exercise',p=>({A:1,B:0,C:0})[p.dataset.v]],['Taps to see how long it takes',()=>0]];
+ $('m').innerHTML=R.map(([l,f])=>`<tr><th scope="row">${l}</th>${phones.map(p=>`<td>${f(p)}</td>`).join('')}</tr>`).join('')}
+document.querySelector('.row3').onclick=e=>{const b=e.target.closest('button');if(!b||b.disabled)return;const v=b.closest('.phone').dataset.v,{k,n,o,a}=b.dataset;
+ if(k)S[k]=S[k]===+n?start()[k]:+n;else if(o)open[o]=!open[o];else if(a==='keep')saved={...S};else if(a==='undo'){saved=null;S=start()}
+ draw(!o);const q=k?`[data-k="${k}"][data-n="${n}"]`:o?`[data-o="${o}"]`:'.foot button:not(:disabled)';document.querySelector(`[data-v="${v}"] ${q}`)?.focus({preventScroll:true})};
+$('who').onchange=e=>{who=+e.target.value;S=start();saved=null;open={};draw()};
+$('big').onchange=e=>{document.body.classList.toggle('big',e.target.checked);draw()};$('dark').onchange=e=>document.body.classList.toggle('dark',e.target.checked);
+S=start();draw()}
+</script></body></html>

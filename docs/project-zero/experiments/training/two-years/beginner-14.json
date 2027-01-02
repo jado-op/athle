@@ -1,0 +1,1 @@
+{"title": "beginner-14", "focus": "stage 3", "athlete": {"id": "beginner-14", "equipment": "fullGym", "experience": "beginner", "sport": "soccer", "position": "midfielder", "age": 14, "goals": ["strength"]}, "schedule": {"practiceDays": [2, 4], "gameDays": [6], "seasonStartDay": 120, "seasonEndDay": 240}, "days": 728, "events": [], "phase27": true, "seed": "1"}

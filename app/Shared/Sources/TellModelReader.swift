@@ -139,7 +139,7 @@ enum TellModelReader {
                 guard !tags.isEmpty else { unread.append(item.words); continue }
                 out.append(.equipment(from: when ?? today, days: (1...30).contains(item.days) ? item.days : 1, tags: tags))
             case "timeAvailable":
-                guard (10...180).contains(item.minutes) else { unread.append(item.words); continue }
+                guard (5...180).contains(item.minutes) else { unread.append(item.words); continue }
                 out.append(.time(day: when ?? today, minutes: item.minutes))
             default:
                 if !item.words.isEmpty { unread.append(item.words) }
@@ -148,6 +148,20 @@ enum TellModelReader {
         if !goals.isEmpty { out.append(.goals(Array(goals.prefix(3)))) }
         // Safety never depends on the model: the rules' head knock and pain warnings stay.
         if rules.proposals.contains(.headKnock), !out.contains(.headKnock) { out.append(.headKnock) }
+        // Pain the rules read is never lost because the model missed it.
+        if !out.contains(where: { if case .pain = $0 { true } else { false } }) {
+            out += rules.proposals.filter { if case .pain = $0 { true } else { false } }
+        }
+        // A sentence the rules left out on purpose could mean the reverse, and a moved game is handled on its own: the
+        // model's reading of the plan is then used only where the rules read the same.
+        if !rules.unsure.isEmpty || !rules.moves.isEmpty || !rules.off.isEmpty {
+            out.removeAll { proposal in
+                switch proposal {
+                case .practice, .competition, .competitionOff, .dayStatus, .examWeek, .busy: !rules.proposals.contains(proposal)
+                default: false
+                }
+            }
+        }
         // No gym and practice changes the rules read are kept when the model missed them.
         let awayDays = out.contains { if case .dayStatus(let kind, _, _) = $0 { kind != "sick" } else { false } }
         let modelNoGym = out.contains { if case .noGym = $0 { true } else { false } }
@@ -186,7 +200,9 @@ enum TellModelReader {
         return TellParser.Result(proposals: seen, safety: rules.safety ?? (seen.contains(.headKnock)
             ? "Hit your head? Stop training and tell an adult. A doctor clears you to play again." : nil),
             unread: unread.filter { !$0.trimmingCharacters(in: .whitespaces).isEmpty },
-            questions: rules.questions, statements: rules.statements)
+            questions: rules.questions, statements: rules.statements,
+            // What only the rules read. A moved game used to be lost here whenever the model answered.
+            moves: rules.moves, unsure: rules.unsure, undo: rules.undo, redirect: rules.redirect, needs: rules.needs, conflicts: rules.conflicts, off: rules.off)
     }
 
     /// Today and the next three weeks written out, so the model never has to count days.

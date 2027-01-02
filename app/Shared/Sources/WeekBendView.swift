@@ -149,7 +149,7 @@ struct WeekBendView: View {
             Button(tr("Remove the \(event.lowercased())"), role: .destructive) {
                 let kind = existing.kind, start = existing.date, notes = existing.notes, isHome = existing.isHome
                 bend(tr("\(event) removed")) {
-                    modelContext.delete(existing)
+                    CalendarSync.removeForAthlete(existing, context: modelContext)
                     try? modelContext.save()
                 } undo: {
                     modelContext.insert(Competition(sportSlug: athlete.activeSport?.sportSlug ?? "general", date: start, kind: kind,
@@ -220,9 +220,9 @@ struct WeekBendView: View {
             if game(on: date) != nil { return WeekBend.Day(date: date, kind: .game) }
             if BusyDays.contains(date) { return WeekBend.Day(date: date, kind: .blocked) }
             if PracticeSchedule.hasPractice(on: date, calendar: calendar) {
-                return WeekBend.Day(date: date, kind: .practice, workout: session?.title, minutes: session?.estimatedMinutes)
+                return WeekBend.Day(date: date, kind: .practice, workout: session?.title, minutes: session?.knownMinutes)
             }
-            if let session { return WeekBend.Day(date: date, kind: .gym, workout: session.title, minutes: session.estimatedMinutes) }
+            if let session { return WeekBend.Day(date: date, kind: .gym, workout: session.title, minutes: session.knownMinutes) }
             return WeekBend.Day(date: date, kind: .rest)
         }
     }

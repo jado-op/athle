@@ -13,6 +13,8 @@ enum WinterIcon {
 
     /// Puts the icon that fits today and the setting in place (no change, no call).
     @MainActor static func apply(date: Date = .now) async {
+        // iOS's "You have changed the icon" note covers the screen of a demo launch (screenshots, UI tests).
+        guard !DemoData.isEnabled else { return }
         let app = UIApplication.shared
         guard app.supportsAlternateIcons else { return }
         let wanted: String? = enabled && AppLogo.isWinter(date) ? name : nil

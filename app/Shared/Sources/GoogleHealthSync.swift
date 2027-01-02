@@ -85,18 +85,21 @@ final class GoogleHealthSync: NSObject, ObservableObject, ASWebAuthenticationPre
     /// Signs out at Google too and forgets every Google reading kept on this phone. Workouts already in the
     /// athlete's training stay (they're their sessions now).
     func disconnect() async {
-        if let token = Self.refreshToken {
-            var request = URLRequest(url: URL(string: "https://oauth2.googleapis.com/revoke")!)
-            request.httpMethod = "POST"
-            request.setValue("application/x-www-form-urlencoded", forHTTPHeaderField: "Content-Type")
-            request.httpBody = Self.form(["token": token])
-            _ = try? await URLSession.shared.data(for: request)
-        }
+        let token = Self.refreshToken
+        // Forgotten here first: a slow or missing connection never keeps it.
         Self.refreshToken = nil
         access = nil
         connected = false
         for key in [Self.workoutsKey, Self.lastReadKey] { UserDefaults.standard.removeObject(forKey: key) }
         HeartStore.forget(source: GoogleHealth.source)
+        if let token {
+            var request = URLRequest(url: URL(string: "https://oauth2.googleapis.com/revoke")!)
+            request.httpMethod = "POST"
+            request.timeoutInterval = 5
+            request.setValue("application/x-www-form-urlencoded", forHTTPHeaderField: "Content-Type")
+            request.httpBody = Self.form(["token": token])
+            _ = try? await URLSession.shared.data(for: request)
+        }
         NotificationCenter.default.post(name: WeeklyPlan.inputsChanged, object: nil)
     }
 

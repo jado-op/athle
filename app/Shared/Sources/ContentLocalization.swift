@@ -16,7 +16,7 @@ public enum ContentL10n {
         "substitutes", "commonLoadAreas", "pattern", "quality", "qualities", "kind", "type", "role", "prop", "metric",
         "forbiddenInterpretations", "insight", "key", "stage", "season", "modality", "editorialStatus", "verdict", "topic",
         "contactLevel", "unilateralPosePattern", "unilateralStabilityQuality", "evidenceClass", "class", "regions", "energy",
-        "constraintAxes", "axis", "totalParticipantsMissing", "route", "sensitivity", "next", "scale", "side", "chartType",
+        "constraintAxes", "axis", "totalParticipantsMissing", "route", "personalRoute", "sensitivity", "next", "scale", "side", "chartType",
         "surface", "subcategory", "legacyID", "governing", "reviewState", "intervalMissing", "supervisionLevel", "sport",
         "position", "positions_slugs", "authors", "journal", "event", "events", "defaultFamily", "sportFamilies", "merged",
         "changeSummary", "contentVersion", "checked", "claimIDs", "claimID", "lessonID", "lessonIDs", "replaces", "venue",
@@ -24,7 +24,7 @@ public enum ContentL10n {
     ]
 
     /// Subtrees left in English: the bibliography (paper titles are cited as published).
-    public static let skippedSubtrees: Set<String> = ["sources", "graph"]
+    public static let skippedSubtrees: Set<String> = ["sources", "graph", "learningEvidence"]
 
     /// Whether the text under `key` is something people read (the extractor asks the same).
     public static func translatable(key: String?, value: String) -> Bool {
@@ -42,21 +42,25 @@ public enum ContentL10n {
 
     /// The pack's JSON with every shown text in the current language (unchanged in English or without translations).
     public static func localize(_ data: Data) -> Data {
-        guard AppLanguage.current != "en", AppLanguage.Store.shared.hasContent,
-              let root = try? JSONSerialization.jsonObject(with: data, options: [.fragmentsAllowed]) else { return data }
-        let out = wholeLessons(root)
+        guard AppLanguage.current != "en", AppLanguage.Store.shared.hasContent else { return data }
+        return localize(data, lookup: text)
+    }
+
+    static func localize(_ data: Data, lookup: (String) -> String?) -> Data {
+        guard let root = try? JSONSerialization.jsonObject(with: data, options: [.fragmentsAllowed]) else { return data }
+        let out = wholeLessons(root, lookup: lookup)
         return (try? JSONSerialization.data(withJSONObject: out, options: [.fragmentsAllowed])) ?? data
     }
 
     /// Campus lessons go all or nothing (Project 3 §14): a lesson with any shown text missing in this language
     /// stays wholly English and is marked `_shownInEnglish` (the reader says so). Everything else is walked as usual.
-    static func wholeLessons(_ root: Any) -> Any {
-        guard var object = root as? [String: Any], let lessons = object["lessons"] as? [Any] else { return walk(root, key: nil) }
+    static func wholeLessons(_ root: Any, lookup: (String) -> String? = text) -> Any {
+        guard var object = root as? [String: Any], let lessons = object["lessons"] as? [Any] else { return walk(root, key: nil, lookup: lookup) }
         object["lessons"] = nil
-        var out = walk(object, key: nil) as? [String: Any] ?? object
+        var out = walk(object, key: nil, lookup: lookup) as? [String: Any] ?? object
         out["lessons"] = lessons.map { lesson -> Any in
-            guard var lesson = lesson as? [String: Any] else { return walk(lesson, key: "lessons") }
-            if complete(lesson, key: nil) { return walk(lesson, key: "lessons") }
+            guard var lesson = lesson as? [String: Any] else { return walk(lesson, key: "lessons", lookup: lookup) }
+            if complete(lesson, key: nil, lookup: lookup) { return walk(lesson, key: "lessons", lookup: lookup) }
             lesson[englishMark] = true
             return lesson
         }
@@ -66,11 +70,11 @@ public enum ContentL10n {
     public static let englishMark = "_shownInEnglish"
 
     /// Whether every shown text under this value has a translation.
-    static func complete(_ value: Any, key: String?) -> Bool {
-        if let string = value as? String { return !translatable(key: key, value: string) || text(string) != nil }
-        if let array = value as? [Any] { return array.allSatisfy { complete($0, key: key) } }
+    static func complete(_ value: Any, key: String?, lookup: (String) -> String? = text) -> Bool {
+        if let string = value as? String { return !translatable(key: key, value: string) || lookup(string) != nil }
+        if let array = value as? [Any] { return array.allSatisfy { complete($0, key: key, lookup: lookup) } }
         if let object = value as? [String: Any] {
-            return object.allSatisfy { k, v in skippedSubtrees.contains(k) || complete(v, key: k) }
+            return object.allSatisfy { k, v in skippedSubtrees.contains(k) || complete(v, key: k, lookup: lookup) }
         }
         return true
     }
@@ -80,17 +84,17 @@ public enum ContentL10n {
     /// One text in the current language (nil when there is no translation).
     public static func text(_ english: String) -> String? { AppLanguage.Store.shared.content(english) }
 
-    private static func walk(_ value: Any, key: String?) -> Any {
+    private static func walk(_ value: Any, key: String?, lookup: (String) -> String?) -> Any {
         if let string = value as? String {
             guard translatable(key: key, value: string) else { return string }
-            return text(string) ?? string
+            return lookup(string) ?? string
         }
-        if let array = value as? [Any] { return array.map { walk($0, key: key) } }
+        if let array = value as? [Any] { return array.map { walk($0, key: key, lookup: lookup) } }
         if let object = value as? [String: Any] {
             var out: [String: Any] = [:]
             for (k, v) in object {
                 // a code key keeps its own strings; an object under it still has texts of its own ("sport": {"name": …})
-                out[k] = skippedSubtrees.contains(k) ? v : walk(v, key: k)
+                out[k] = skippedSubtrees.contains(k) ? v : walk(v, key: k, lookup: lookup)
             }
             return out
         }

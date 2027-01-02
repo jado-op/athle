@@ -89,6 +89,11 @@ public enum PlanReason: String, Codable, Sendable, CaseIterable {
     case gameYesterday = "GAME_YESTERDAY"
     case lowReadiness = "LOW_READINESS"
     case belowNormalReadiness = "BELOW_NORMAL_READINESS"
+    /// Lighter for something other than a check-in (`TrainingDay.readinessCauses`): the plan names that instead.
+    case lighterDay = "LIGHTER_DAY"
+    case hardWorkoutLately = "HARD_WORKOUT_LATELY"
+    case shortNight = "SHORT_NIGHT"
+    case maybeIll = "MAYBE_ILL"
     case soreLegs = "SORE_LEGS"
     case painReported = "PAIN_REPORTED"
     case returnAfterIllness = "RETURN_AFTER_ILLNESS"
@@ -179,6 +184,9 @@ public enum PlanReason: String, Codable, Sendable, CaseIterable {
     /// A conditioning session found no conditioning exercise that fits today (what hurts, the area easing back in,
     /// equipment, age): the builder makes it easy movement instead of a session with nothing in it (phase 2.6).
     case noSafeConditioning = "NO_SAFE_CONDITIONING"
+    /// A gym session found nothing it could train with what hurts and the equipment there is: easy movement instead of a
+    /// warm-up that counts as training (Project 1).
+    case nothingToTrain = "NOTHING_TO_TRAIN"
     /// Yesterday's practice was reported hard by the athlete (evening, practice log or Tell) in a sport whose practice
     /// loads the legs, and the morning gave no "legs fresh": less leg volume and no extra jumping today (phase 2.4).
     /// A heuristic, not a recovery period: the athlete's own answer lifts it.
@@ -421,6 +429,8 @@ public struct TrainingDay: Sendable {
     /// 1 = a game yesterday.
     public var daysSinceLastGame: Int?
     public var readiness: ReadinessLevel
+    /// What asked for that readiness; only words read it, never the plan.
+    public var readinessCauses: Set<ReadinessCause> = [.checkIn]
     public var soreLegs: Bool
     public var painAreas: Set<PainArea>
     /// 1…5 after being sick (nil: not returning).
@@ -566,7 +576,10 @@ public enum SessionPlanner {
     public static func decide(_ day: TrainingDay, requested: SessionType? = nil) -> SessionDecision {
         // Last night felt very hard: today counts as below normal (§18–19).
         var day = day
-        if day.reflection?.veryHard == true, day.readiness > .belowNormal { day.readiness = .belowNormal }
+        if day.reflection?.veryHard == true, day.readiness > .belowNormal {
+            day.readiness = .belowNormal
+            day.readinessCauses = [.hardYesterday]
+        }
         var reasons: [PlanReason] = []
         var avoid: Set<AvoidToday> = []
         func add(_ reason: PlanReason) { if !reasons.contains(reason) { reasons.append(reason) } }
@@ -586,8 +599,13 @@ public enum SessionPlanner {
         }
 
         // Signals that make the day easier.
-        if day.readiness == .low { add(.lowReadiness) }
-        if day.readiness == .belowNormal { add(.belowNormalReadiness) }
+        if day.readiness < .normal {
+            let causes = day.readinessCauses
+            if causes.contains(.checkIn) { add(day.readiness == .low ? .lowReadiness : .belowNormalReadiness) } else { add(.lighterDay) }
+            if causes.contains(.hardWorkout) { add(.hardWorkoutLately) }
+            if causes.contains(.shortNight) { add(.shortNight) }
+            if causes.contains(.maybeIll) { add(.maybeIll) }
+        }
         if day.soreLegs { add(.soreLegs); avoid.formUnion([.heavyLowerBody, .highImpact]) }
         if !day.painAreas.isEmpty { add(.painReported) }
         if let reflection = day.reflection {
@@ -894,7 +912,7 @@ public enum SessionPlanner {
             // First sessions back: the chosen length, ten minutes shorter (the
             // builder then fills that time, not the full one).
             duration = gym.length.minutes - (day.gymComeback && gym.length != .quick ? 10 : 0)
-            if let told = day.context.minutes, told < duration { duration = max(10, told); add(.availableTimeToday) }
+            if let told = day.context.minutes, told < duration { duration = max(5, told); add(.availableTimeToday) }
         }
 
         // 4. What for.
@@ -946,6 +964,11 @@ public enum SessionPlanner {
             conditioningMinutes = max(10, duration - 10)
         default:
             break
+        }
+
+        // The minutes the athlete said they have include the warm-up and the easy end (`prescribe` has its own minimum).
+        if let told = day.context.minutes, [.conditioning, .recovery].contains(type) {
+            conditioningMinutes = min(conditioningMinutes, max(6, told - 6))
         }
 
         // In season the strength work keeps its intensity and loses volume
@@ -1074,8 +1097,8 @@ public enum SessionPlanner {
             // The athlete said how long they have today: the session is rebuilt
             // for that time (fewer blocks by priority), not cut off at the end.
             add(.availableTimeToday)
-            minutes = max(10, told)
-        } else if let available = day.availableMinutes, available < minutes, type != .rest {
+            minutes = max(5, told)
+        } else if day.context.minutes == nil, let available = day.availableMinutes, available < minutes, type != .rest {
             add(.limitedTime)
             minutes = max(10, available)
         }

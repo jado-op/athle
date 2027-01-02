@@ -52,8 +52,10 @@ public enum DemoData {
     /// Seeds one soccer midfielder with three weeks of check-ins, logged
     /// sessions and two upcoming games — only if the store is empty.
     public static func seedIfNeeded(context: ModelContext, now: Date = .now) {
-        guard isEnabled, ((try? context.fetchCount(FetchDescriptor<Athlete>())) ?? 0) == 0 else { return }
+        guard isEnabled else { return }
         let calendar = Calendar.current
+        defer { practiceToday(now: now, calendar: calendar) }
+        guard ((try? context.fetchCount(FetchDescriptor<Athlete>())) ?? 0) == 0 else { return }
 
         let athlete = Athlete(
             appleUserId: "demo", displayName: "Maya", birthDate: calendar.date(byAdding: .year, value: -16, to: now) ?? now,
@@ -160,6 +162,15 @@ public enum DemoData {
             state = AcademyStore.recording("Bench press", unit: "kg", higherIsBetter: true, value: kg, at: day(back), in: state)
         }
         AcademyStore.save(state)
+    }
+
+    /// For pictures and films: practice today, whatever weekday it is. On every launch that asks for it, also when the demo
+    /// athlete is already there.
+    private static func practiceToday(now: Date, calendar: Calendar) {
+        guard ProcessInfo.processInfo.arguments.contains("-demoPracticeToday") else { return }
+        let today = calendar.component(.weekday, from: now)
+        PracticeSchedule.weekdays.insert(today)
+        PracticeTimes.all[today] = PracticeTime(start: 16 * 60, end: 18 * 60)
     }
 
     /// Campus, Mindset, tests and the schedule, so every screen looks lived-in.

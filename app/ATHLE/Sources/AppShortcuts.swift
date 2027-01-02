@@ -88,6 +88,8 @@ struct TodaysPlanIntent: AppIntent {
                 : tr("\(AppLanguage.t(title)), about \(minutes) minutes, \(snapshot.exerciseCount) exercises. You haven't checked in yet.")
             return .result(dialog: "\(line)")
         }
+        // Planned, but its exercises aren't on this phone yet.
+        if snapshot.sessionTitle != nil { return .result(dialog: "\(AppLanguage.t(CatalogueLoader.missingNote))") }
         return .result(dialog: "\(tr("No workout planned today. Rest is part of the plan."))")
     }
 }

@@ -302,7 +302,7 @@ struct BodyStatusWidget: View {
                         .fixedSize(horizontal: false, vertical: true)
                 }
                 if !fresh.isEmpty {
-                    Text("Fresh: " + fresh.prefix(4).map { $0.title.lowercased() }.joined(separator: ", "))
+                    Text(tr("Fresh: \(fresh.prefix(4).map { $0.title.lowercased() }.said(", "))"))
                         .font(.subheadline)
                         .foregroundStyle(AppTheme.secondaryText)
                         .fixedSize(horizontal: false, vertical: true)
@@ -324,21 +324,21 @@ struct BodyStatusWidget: View {
         let parts = recovering.map { entry -> String in
             let when: String
             if entry.days <= 1 {
-                when = "tomorrow"
+                when = tr("tomorrow")
             } else {
                 let day = calendar.date(byAdding: .day, value: entry.days, to: calendar.startOfDay(for: now)) ?? now
                 when = day.formatted(.dateTime.weekday(.wide))
             }
-            return "\(entry.region.title) \(when)"
+            return "\(AppLanguage.t(entry.region.title)) \(when)"
         }
-        return "Ready for hard work again: " + parts.joined(separator: ", ") + "."
+        return tr("Ready for hard work again: \(parts.joined(separator: ", ")).")
     }
 
     private var sentence: String {
         if trained.isEmpty, recovering.isEmpty { return "Everything is fresh — a good day to train." }
-        if trained.isEmpty { return "Recently trained: " + recovering.map(\.region.title).joined(separator: ", ") + "." }
+        if trained.isEmpty { return tr("Recently trained: \(recovering.map(\.region.title).said(", ")).") }
         let names = trained.prefix(3).map { $0.title.lowercased() }
-        return "Recently trained: " + names.joined(separator: ", ") + "."
+        return tr("Recently trained: \(names.said(", ")).")
     }
 }
 
@@ -442,7 +442,7 @@ struct SleepReadinessWidget: View {
                         }
                         .frame(maxWidth: .infinity)
                         .accessibilityElement(children: .ignore)
-                        .accessibilityLabel("\(day.date.formatted(.dateTime.weekday(.wide))): \(day.band.map(TwinTrends.readinessWord) ?? "no check-in")")
+                        .accessibilityLabel("\(day.date.formatted(.dateTime.weekday(.wide))): \(AppLanguage.t(day.band.map(TwinTrends.readinessWord) ?? "No check-in"))")
                     }
                 }
                 .padding(.top, Space.xxs)

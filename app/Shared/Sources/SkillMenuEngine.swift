@@ -321,7 +321,7 @@ public enum SkillMenuEngine {
         if totalDaysOut > maxWindowDays {
             return tr("Your game is \(totalDaysOut) days out — here's a focused \(maxWindowDays + 1)-day run-in. ")
                 + tr("In that window, expect \(skillName.lowercased()) to feel sharper and better coordinated, not fundamentally stronger. ")
-                + "Real physical change needs a longer block in the off-season."
+                + tr("Real physical change needs a longer block in the off-season.")
         }
         return tr("In \(windowDays + 1) days, expect \(skillName.lowercased()) to feel sharper and better coordinated, not fundamentally stronger — real physical change takes a longer block in the off-season.")
     }

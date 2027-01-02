@@ -285,8 +285,9 @@ public enum MuscleTraining {
         guard let top = trained.first else {
             let recent = report.groups.filter { $0.daysSince != nil }.min { ($0.daysSince ?? 0) < ($1.daysSince ?? 0) }
             if let recent, let days = recent.daysSince {
-                let verb = recent.group.plural ? "were" : "was"
-                return tr("No workouts in the last four weeks. Your \(recent.group.name) \(verb) trained last, \(ago(days)).")
+                return recent.group.plural
+                    ? tr("No workouts in the last four weeks. Your \(recent.group.name) were trained last, \(ago(days)).")
+                    : tr("No workouts in the last four weeks. Your \(recent.group.name) was trained last, \(ago(days)).")
             }
             return "No workouts in the last four weeks."
         }
@@ -306,10 +307,10 @@ public enum MuscleTraining {
             let names = waiting.map(\.group.name)
             let shown = names.count > 2 ? tr("\(names[0]), \(names[1]) and \(names.count - 2) more") : list(names)
             let plural = names.count > 1 || waiting[0].group.plural
-            second = tr("\(capitalized(shown)) \(plural ? "haven't" : "hasn't") been trained in four weeks.")
+            second = plural ? tr("\(capitalized(shown)) haven't been trained in four weeks.") : tr("\(capitalized(shown)) hasn't been trained in four weeks.")
         } else if let least = report.groups.last, least.group != top.group {
             let when = least.daysSince.map { tr(", last \(ago($0))") } ?? ""
-            second = tr("\(capitalized(least.group.name)) \(least.group.plural ? "get" : "gets") the least\(when).")
+            second = least.group.plural ? tr("\(capitalized(least.group.name)) get the least\(when).") : tr("\(capitalized(least.group.name)) gets the least\(when).")
         } else {
             second = ""
         }
@@ -336,11 +337,7 @@ public enum MuscleTraining {
     }
 
     static func list(_ names: [String]) -> String {
-        switch names.count {
-        case 0: return ""
-        case 1: return names[0]
-        default: return names.dropLast().joined(separator: ", ") + " and " + names[names.count - 1]
-        }
+        PlanExplanation.list(names)
     }
 
     static func capitalized(_ text: String) -> String { text.prefix(1).uppercased() + text.dropFirst() }

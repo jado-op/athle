@@ -10,6 +10,7 @@ struct WorkoutTabView: View {
     /// Counts Start taps, for the haptic as the workout begins.
     @State private var started = 0
     @State private var overrideTaps = 0
+    @Environment(\.dynamicTypeSize) private var typeSize
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     let apiClient: APIClient
     let week: GeneratedWeek?
@@ -24,6 +25,7 @@ struct WorkoutTabView: View {
     @State private var showingLibrary = false
     /// The week as a timeline that bends when a day changes (owner, 2026-11-27).
     @State private var showingBend = false
+    @State private var showingDayChange = false
     /// A day of the week strip opened as the calendar shows it.
     @State private var weekDay: ProgressTabView.DayBox?
     @ObservedObject private var navigation = WorkoutNavigation.shared
@@ -77,9 +79,9 @@ struct WorkoutTabView: View {
     private var gymSession: (session: GeneratedSession, isToday: Bool)? {
         let sessions = week?.sessions ?? []
         if let today = sessions.first(where: { calendar.isDateInToday($0.date) }) {
-            let own = today.slot.map { PlanCustomizationStore.load().workout(for: .gym($0)) != nil } ?? false
+            let own = today.slot.map { TodayEngine.ownVersion(.gym($0), on: .now, catalogue: catalogue) != nil } ?? false
             if !own, let built = TodayEngine.session(nil, athlete: athlete, sessions: athlete.sessions, catalogue: catalogue, plannedGymDay: true) {
-                return (built, true)
+                return (TodayEngine.insteadOfOwn(built, today.slot.map { .gym($0) }, on: .now, catalogue: catalogue) ?? built, true)
             }
             return (adjusted(today), true)
         }
@@ -141,14 +143,30 @@ struct WorkoutTabView: View {
 
     var body: some View {
         NavigationStack {
-            ScrollView {
+            ScrollViewReader { page in ScrollView {
                 VStack(alignment: .leading, spacing: 0) {
                     ProfileButtonBar(name: athlete.displayName, title: "Workout")
+                        .id("top")
                     // Rhythm: the bar → the first section 24, then 32 between sections.
                     VStack(alignment: .leading, spacing: Layout.section) {
                         // Sport first: today's training, then the drills of the athlete's skill plans.
                         VStack(alignment: .leading, spacing: Space.s) {
-                            recommendedCard
+                            // What the athlete said and kept stands over the workout it changed, with the way back: under the
+                            // card the tab bar covered it (Project 1).
+                            VStack(alignment: .leading, spacing: 0) {
+                                DayChangedLine(athlete: athlete)
+                                recommendedCard
+                            }
+                            // Practice off, less time, no gym: tried out first, then decided.
+                            Button { showingDayChange = true } label: {
+                                ListRow(systemImage: "arrow.triangle.2.circlepath", color: AppTheme.secondaryText, title: "Something different today?",
+                                        detail: "See what changes before you decide")
+                            }
+                            .buttonStyle(.pressable)
+                            .accessibilityIdentifier("day-change-open")
+                            .sheet(isPresented: $showingDayChange) {
+                                DayChangeView(athlete: athlete, onKept: { page.scrollTo("top", anchor: .top) })
+                            }
                             skillDrillsToday
                         }
                         // Owner, 2026-11-29: the push-up counter sits above "This week", one scroll from the top.
@@ -169,7 +187,7 @@ struct WorkoutTabView: View {
                 .padding(.top, Space.xs)
                 .padding(.bottom, Space.xxl)
                 .containerRelativeFrame(.horizontal)
-            }
+            } }
             .scrollIndicators(.hidden)
             .appScreen(.hero)
             .toolbar(.hidden, for: .navigationBar)
@@ -180,6 +198,7 @@ struct WorkoutTabView: View {
                 if DemoData.initialTab == .workout {
                     switch DemoData.initialSheet {
                     case "gym": showingGym = true
+                    case "dayChange", "dayPreview": showingDayChange = true
                     case "live":
                         if let session = TodayEngine.session(.gymDevelopment, athlete: athlete, sessions: athlete.sessions,
                                                              catalogue: catalogue, plannedGymDay: true) {
@@ -188,6 +207,10 @@ struct WorkoutTabView: View {
                     default: break
                     }
                 }
+            }
+            // The exercises arrived while this page was open (a new phone, an update).
+            .onReceive(NotificationCenter.default.publisher(for: CatalogueLoader.changed)) { _ in
+                catalogue = CatalogueLoader.load(from: AppConfig.packsDirectory())
             }
             // Workouts added from a link, or restored from the backup, show up.
             .onAppear {
@@ -323,6 +346,14 @@ struct WorkoutTabView: View {
         }
     }
 
+    /// Nothing is planned today and the card still offers a few easy minutes: said, so an offer never looks like a duty
+    /// (Home, the calendar and "What's different?" call the same day a rest day).
+    private func cardEyebrow(_ mode: WorkoutMode?) -> String {
+        guard status == .active, pick == nil, mode != nil, !TodayEngine.workoutDone(athlete) else { return "Today's training" }
+        let free = !PracticeSchedule.hasPractice(on: .now) && gameToday == nil
+        return free ? "Rest day · only if you feel like it" : "Only if you feel like it"
+    }
+
     /// The session at a glance: its name, three numbers, Start. The reasoning
     /// is one tap away. The list below stays practical.
     private var recommendedCard: some View {
@@ -331,9 +362,10 @@ struct WorkoutTabView: View {
         return AuraCard(.training, focus: UnitPoint(x: 0.22, y: 0.42), radius: 210) {
         VStack(alignment: .leading, spacing: Space.m) {
             VStack(alignment: .leading, spacing: Space.xs) {
-                Text("Today's training")
+                Text(cardEyebrow(rec.mode))
                     .font(.footnote.weight(.medium))
-                    .foregroundStyle(AppTheme.secondaryText)
+                    // The top of the card is its darkest part.
+                    .foregroundStyle(AppTheme.ink.opacity(0.8))
                     .accessibilityAddTraits(.isHeader)
                 Text(status == .active && TodayEngine.workoutDone(athlete) ? "Training done"
                      : recommendedSession?.decision != nil ? (recommendedSession?.title ?? "Rest today")
@@ -368,16 +400,18 @@ struct WorkoutTabView: View {
                     Headline([.soft("Builds "), .strong(PlanExplanation.list(builds))], size: 22)
                         .accessibilityRemoveTraits(.isHeader)
                 }
-                HStack(alignment: .lastTextBaseline, spacing: Space.m) {
-                    BigFigure("\(session.estimatedMinutes)", unit: "min", size: 68)
-                    Spacer(minLength: Space.xs)
-                    VStack(alignment: .trailing, spacing: Space.xxs) {
-                        Text(band == nil ? "Normal" : "Lighter")
-                            .font(.title3.weight(.semibold))
-                            .foregroundStyle(AppTheme.ink)
-                        Text("load")
-                            .font(.caption)
-                            .foregroundStyle(AppTheme.ink.opacity(0.7))
+                if let minutes = session.knownMinutes {
+                    HStack(alignment: .lastTextBaseline, spacing: Space.m) {
+                        BigFigure("\(minutes)", unit: "min", size: 68)
+                        Spacer(minLength: Space.xs)
+                        VStack(alignment: .trailing, spacing: Space.xxs) {
+                            Text(band == nil ? "Normal" : "Lighter")
+                                .font(.title3.weight(.semibold))
+                                .foregroundStyle(AppTheme.ink)
+                            Text("load")
+                                .font(.caption)
+                                .foregroundStyle(AppTheme.ink.opacity(0.7))
+                        }
                     }
                 }
             } else {
@@ -387,7 +421,10 @@ struct WorkoutTabView: View {
                     .fixedSize(horizontal: false, vertical: true)
             }
             // What's in it and why: two quiet taps on one line, not two paragraphs.
-            HStack(spacing: Space.l) {
+            // (Under each other at very large text, so "Why this?" never breaks in two.)
+            let taps = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(alignment: .leading, spacing: 0))
+                : AnyLayout(HStackLayout(spacing: Space.l))
+            taps {
                 if let session = recommendedSession, !session.items.isEmpty {
                     disclosure(tr("\(session.items.count) exercises"), open: showingContents) {
                         showingContents.toggle()
@@ -398,7 +435,7 @@ struct WorkoutTabView: View {
                     showingReason.toggle()
                     if showingReason { showingContents = false }
                 }
-                Spacer(minLength: 0)
+                if !typeSize.isAccessibilitySize { Spacer(minLength: 0) }
             }
             if showingContents, let session = recommendedSession {
                 sessionContents(session)
@@ -407,14 +444,14 @@ struct WorkoutTabView: View {
             if showingReason {
                 VStack(alignment: .leading, spacing: Space.xs) {
                     Text(recommendedSession?.explanation?.summary ?? reason)
-                    if !focusTags.isEmpty { Text(focusTags.joined(separator: " · ")).font(.footnote) }
+                    if !focusTags.isEmpty { Text(focusTags.said(" · ")).font(.footnote) }
                 }
                 .font(.subheadline)
                 .foregroundStyle(AppTheme.ink.opacity(0.8))
                 .fixedSize(horizontal: false, vertical: true)
                 .transition(reduceMotion ? .opacity : .opacity.combined(with: .offset(y: -Space.xs)))
             }
-            if let mode = rec.mode, let session = recommendedSession {
+            if let mode = rec.mode, let session = recommendedSession, !session.items.isEmpty {
                 ButtonRow {
                     Button {
                         started += 1
@@ -433,22 +470,27 @@ struct WorkoutTabView: View {
                 }
                 .padding(.top, Space.xs)
             } else if rec.mode != nil {
-                Text(catalogue.itemsBySlug.isEmpty ? "Loading your exercises…" : "Nothing fits your equipment yet. Add some in Me → Equipment.")
+                // A hold comes first, whatever else is missing.
+                Text(TodayEngine.trainingHold()?.explanation ?? (catalogue.itemsBySlug.isEmpty ? CatalogueLoader.missingNote
+                    : "Nothing fits your equipment yet. Add some in Me → Equipment."))
                     .font(.subheadline)
                     .foregroundStyle(AppTheme.secondaryText)
             }
-            if band != nil || readinessOverridden {
-                Button(readinessOverridden ? "Use the lighter version" : "Train as planned instead") {
+            if !catalogue.itemsBySlug.isEmpty, band != nil || readinessOverridden {
+                Button {
                     // The card changes in place: minutes roll, the words cross-fade.
                     withAnimation(reduceMotion ? nil : .smooth(duration: 0.35)) { readinessOverridden.toggle() }
                     overrideTaps += 1
+                } label: {
+                    // A secondary text action sits centred under the button pair, 44 pt tall — all of it can be tapped.
+                    Text(readinessOverridden ? "Use the lighter version" : "Train as planned instead")
+                        .frame(maxWidth: .infinity, minHeight: 44)
+                        .contentShape(Rectangle())
                 }
                 // Only on the tap (the choice also lapses by itself at midnight — no buzz then).
                 .sensoryFeedback(Haptics.pick, trigger: overrideTaps)
                 .font(.subheadline.weight(.semibold))
                 .foregroundStyle(AppTheme.ink.opacity(0.8))
-                // A secondary text action sits centred under the button pair, 44 pt tall.
-                .frame(maxWidth: .infinity, minHeight: 44)
                 // The card's 16 between groups would leave it floating; it belongs to the buttons above.
                 .padding(.top, -Space.xs)
             }
@@ -550,7 +592,10 @@ struct WorkoutTabView: View {
     }
 
     private func detail(_ mode: WorkoutMode, _ session: GeneratedSession?) -> String {
-        guard let session else { return "Nothing fits your equipment yet" }
+        guard let session, !session.items.isEmpty else {
+            if TodayEngine.trainingHold() != nil { return "Not today" }
+            return catalogue.itemsBySlug.isEmpty ? "Not on this phone yet" : "Nothing fits your equipment yet"
+        }
         if mode == .gymDay, let gym = gymSession, !gym.isToday {
             return tr("\(session.estimatedMinutes) min · next on \(gym.session.date.formatted(.dateTime.weekday(.wide)))")
         }
@@ -646,6 +691,13 @@ struct WorkoutTabView: View {
         }
     }
 
+    /// Under a day's title when it has no detail of its own. Only a day off is recovery; a workout without minutes has no
+    /// exercises on this phone yet.
+    private func emptyLine(_ main: TrainingCalendar.Item?, _ isPast: Bool) -> String {
+        guard let main else { return isPast ? "Nothing logged" : "Recovery is part of the plan" }
+        return main.kind == .workout && main.state == .planned ? "Not on this phone yet" : ""
+    }
+
     private func weekTile(_ day: Date, items: [TrainingCalendar.Item]) -> some View {
         let isToday = calendar.isDateInToday(day)
         let isPast = calendar.startOfDay(for: day) < calendar.startOfDay(for: .now)
@@ -678,9 +730,9 @@ struct WorkoutTabView: View {
                     .foregroundStyle(main == nil || isPast ? AppTheme.secondaryText : AppTheme.ink)
                     .lineLimit(2)
                     .multilineTextAlignment(.leading)
-                if let workout, main?.kind == .workout, main?.state == .planned {
+                if let workout, let minutes = workout.session.knownMinutes, main?.kind == .workout, main?.state == .planned {
                     HStack(alignment: .firstTextBaseline, spacing: 2) {
-                        Text("\(workout.session.estimatedMinutes)")
+                        Text("\(minutes)")
                             .scaledFont(size: 26, weight: .light, relativeTo: .title2, monospacedDigit: true)
                         Text(tr("min · \(workout.session.items.count) exercises"))
                             .font(.footnote)
@@ -688,7 +740,7 @@ struct WorkoutTabView: View {
                     }
                     .foregroundStyle(AppTheme.ink)
                 } else {
-                    Text(items.count > 1 ? TrainingCalendar.line(Array(items.dropFirst())) : (main?.detail ?? (isPast ? "Nothing logged" : "Recovery is part of the plan")))
+                    Text(items.count > 1 ? TrainingCalendar.line(Array(items.dropFirst())) : (main?.detail ?? emptyLine(main, isPast)))
                         .font(.footnote)
                         .foregroundStyle(AppTheme.secondaryText)
                         .lineLimit(2)
@@ -708,7 +760,7 @@ struct WorkoutTabView: View {
             }
         }
         .buttonStyle(.pressable)
-        .accessibilityLabel("\(isToday ? "Today" : day.formatted(.dateTime.weekday(.wide))): \(TrainingCalendar.line(items))")
+        .accessibilityLabel("\(isToday ? tr("Today") : day.formatted(.dateTime.weekday(.wide))): \(TrainingCalendar.line(items))")
         .accessibilityAddTraits(isToday ? .isSelected : [])
     }
 
@@ -720,6 +772,8 @@ struct WorkoutTabView: View {
             return (session, kind(mode), slot(for: mode, session: session), false)
         }
         guard let planned = week?.sessions.first(where: { calendar.isDate($0.date, inSameDayAs: day) }) else { return nil }
+        // Built in place of their own version for that day: an edit here changes this workout, not the saved one.
+        if planned.explanation?.ownIsSetAside == true { return (planned, .gym, nil, false) }
         let yours = planned.slot.map { custom.workout(for: .gym($0)) != nil } ?? false
         return (adjusted(planned), .gym, planned.slot.map { PlanSlot.gym($0) }, yours)
     }
@@ -732,7 +786,7 @@ struct WorkoutTabView: View {
     /// a skill or chosen muscles, the exercise library.
     /// Today's drills from saved skill plans.
     private var skillPlanDays: [SkillPlanDay] {
-        guard !catalogue.itemsBySlug.isEmpty, status != .sick, status != .concussion else { return [] }
+        guard !catalogue.itemsBySlug.isEmpty, TodayEngine.trainingHold() == nil else { return [] }
         return SavedSkillPlans.days(on: .now, athlete: athlete, catalogue: catalogue)
     }
 
@@ -817,9 +871,9 @@ struct WorkoutTabView: View {
                 .lineLimit(2)
                 .multilineTextAlignment(.leading)
                 .fixedSize(horizontal: false, vertical: true)
-            if let session {
+            if let minutes = session?.knownMinutes {
                 HStack(alignment: .firstTextBaseline, spacing: 2) {
-                    Text("\(session.estimatedMinutes)")
+                    Text("\(minutes)")
                         .scaledFont(size: 30, weight: .light, relativeTo: .largeTitle, monospacedDigit: true)
                         .foregroundStyle(AppTheme.ink)
                     Text("min")
@@ -842,7 +896,7 @@ struct WorkoutTabView: View {
         }
         .opacity(session == nil ? 0.5 : 1)
         .accessibilityElement(children: .combine)
-        .accessibilityLabel("\(mode.title), \(detail(mode, session))")
+        .accessibilityLabel("\(AppLanguage.t(mode.title)), \(AppLanguage.t(detail(mode, session)))")
     }
 
     // MARK: - Making it yours
@@ -868,7 +922,7 @@ struct WorkoutTabView: View {
     }
 
     private func slot(for mode: WorkoutMode, session: GeneratedSession) -> PlanSlot? {
-        mode == .gymDay ? session.slot.map { PlanSlot.gym($0) } : PlanSlot.mode(mode)
+        session.explanation?.ownIsSetAside == true ? nil : mode == .gymDay ? session.slot.map { PlanSlot.gym($0) } : PlanSlot.mode(mode)
     }
 
     private func editAction(for box: PreviewBox) -> (() -> Void)? {
@@ -943,8 +997,8 @@ struct WorkoutTabView: View {
         let dayNames = Calendar.current.shortWeekdaySymbols
         let days = settings.weekdays.sorted { ($0 + 5) % 7 < ($1 + 5) % 7 }.map { dayNames[$0 - 1] }.joined(separator: ", ")
         let summary = [
-            settings.weekdays.isEmpty ? (settings.sessionsPerWeek.map { tr("\($0) gym days a week") } ?? "Gym days picked for you") : days,
-            settings.effectiveMinutesPerSession.map { tr("\($0) min each") } ?? "length picked for you",
+            settings.weekdays.isEmpty ? (settings.sessionsPerWeek.map { tr("\($0) gym days a week") } ?? tr("Gym days picked for you")) : days,
+            settings.effectiveMinutesPerSession.map { tr("\($0) min each") } ?? tr("length picked for you"),
         ].joined(separator: " · ")
         return VStack(alignment: .leading, spacing: Space.s) {
             SectionHeader("Your plan")
@@ -1032,7 +1086,8 @@ struct WorkoutTabView: View {
                     Text(workout.title)
                         .scaledFont(size: 20, weight: .medium, relativeTo: .title3)
                         .foregroundStyle(AppTheme.ink)
-                    Text(tr("\(workout.items.count) exercises · about \(workout.estimatedMinutes) min\(workout.shareCode.map { " · shared as \($0)" } ?? "")"))
+                    Text(workout.shareCode.map { tr("\(workout.items.count) exercises · about \(workout.estimatedMinutes) min · shared as \($0)") }
+                         ?? tr("\(workout.items.count) exercises · about \(workout.estimatedMinutes) min"))
                         .font(.subheadline)
                         .foregroundStyle(AppTheme.secondaryText)
                 }

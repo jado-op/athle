@@ -36,7 +36,8 @@ struct ComplicationProvider: TimelineProvider {
 enum ComplicationState {
     case checkIn
     case done
-    case session(title: String, minutes: Int)
+    /// No minutes: planned, but the phone has no exercises for it yet.
+    case session(title: String, minutes: Int?)
     case gameDay
     case countdown(days: Int)
     case rest
@@ -52,8 +53,8 @@ enum ComplicationState {
             self = .done
         } else if !snapshot.checkedIn {
             self = .checkIn
-        } else if let title = snapshot.sessionTitle, let minutes = snapshot.sessionMinutes {
-            self = .session(title: title, minutes: minutes)
+        } else if let title = snapshot.sessionTitle {
+            self = .session(title: title, minutes: snapshot.sessionMinutes)
         } else if let next = snapshot.nextGameDate {
             let days = Calendar.current.dateComponents(
                 [.day], from: Calendar.current.startOfDay(for: .now), to: Calendar.current.startOfDay(for: next)
@@ -78,7 +79,7 @@ enum ComplicationState {
         switch self {
         case .checkIn: "Check in"
         case .done: "Done"
-        case .session(_, let minutes): "\(minutes)m"
+        case .session(_, let minutes): minutes.map { "\($0)m" } ?? "Training"
         case .gameDay: "Game"
         case .countdown(let days): "\(days)d"
         case .rest: "Rest"
@@ -100,7 +101,7 @@ enum ComplicationState {
         switch self {
         case .checkIn: "30 seconds"
         case .done: "Recover well"
-        case .session(_, let minutes): tr("\(minutes) min planned")
+        case .session(_, let minutes): minutes.map { tr("\($0) min planned") } ?? "Planned"
         case .gameDay: "Warm-up only"
         case .countdown: "Stay sharp"
         case .rest: "Recover well"
@@ -172,12 +173,12 @@ struct PushUpComplicationView: View {
     var body: some View {
         switch family {
         case .accessoryInline:
-            Label("\(count) push-ups", systemImage: "figure.strengthtraining.functional")
+            Label(tr("\(count) push-ups"), systemImage: "figure.strengthtraining.functional")
         case .accessoryCorner:
             Image(systemName: "figure.strengthtraining.functional")
                 .font(.title3)
                 .widgetAccentable()
-                .widgetLabel("\(count) push-ups")
+                .widgetLabel(tr("\(count) push-ups"))
         default:
             ZStack {
                 AccessoryWidgetBackground()

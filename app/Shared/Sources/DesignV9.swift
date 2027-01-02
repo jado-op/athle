@@ -439,6 +439,9 @@ struct SheetTopBar<Trailing: View>: View {
                     .font(.headline)
                     .foregroundStyle(AppTheme.ink)
                     .lineLimit(1)
+                    // Like a system bar: the title stops growing where it would be cut off.
+                    .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
+                    .minimumScaleFactor(0.8)
                     .padding(.horizontal, Layout.barButton + Space.m)
                     .accessibilityAddTraits(.isHeader)
             }

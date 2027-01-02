@@ -254,7 +254,7 @@ public struct PaywallView: View {
                             .fixedSize(horizontal: false, vertical: true)
                     } else {
                         Text(isYearly
-                             ? tr("\(product.displayPrice) per year\(product.monthlyEquivalent.map { " · \($0)/month" } ?? "")")
+                             ? product.monthlyEquivalent.map { tr("\(product.displayPrice) per year · \($0)/month") } ?? tr("\(product.displayPrice) per year")
                              : tr("\(product.displayPrice) per month"))
                             .font(.subheadline)
                             .foregroundStyle(AppTheme.secondaryText)
@@ -278,7 +278,7 @@ public struct PaywallView: View {
     private func offerTerms(_ offer: Product.SubscriptionOffer, regular: Product) -> String {
         let total = offer.periodCount * offer.period.value
         let span = "\(total) \(unitWord(offer.period.unit, count: total))"
-        let renewal = "\(regular.displayPrice)/\(regular.subscription.map { unitWord($0.subscriptionPeriod.unit, count: 1) } ?? "month")"
+        let renewal = "\(regular.displayPrice)/\(AppLanguage.t(regular.subscription.map { unitWord($0.subscriptionPeriod.unit, count: 1) } ?? "month"))"
         switch offer.paymentMode {
         case .freeTrial: return tr("Free for your first \(span), then \(renewal)")
         case .payUpFront: return tr("\(offer.displayPrice) for your first \(span), then \(renewal)")
@@ -375,7 +375,7 @@ public struct PaywallView: View {
             .buttonStyle(.primary)
             .disabled(selectedProduct == nil || store.purchaseState == .purchasing || store.purchaseState == .pending)
 
-            Text(footerTerms + "Renews automatically until cancelled. Cancel anytime in Settings → Apple ID → Subscriptions. A parent may need to approve the purchase.")
+            Text(footerTerms + tr("Renews automatically until cancelled. Cancel anytime in Settings → Apple ID → Subscriptions. A parent may need to approve the purchase."))
                 .font(.caption2)
                 .foregroundStyle(AppTheme.secondaryText)
                 .multilineTextAlignment(.center)

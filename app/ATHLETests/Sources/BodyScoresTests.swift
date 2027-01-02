@@ -50,7 +50,7 @@ final class BodyScoresTests: XCTestCase {
 
     func testStrain() {
         XCTAssertEqual(BodyScores.strain([]).value, 0)
-        XCTAssertEqual(BodyScores.strain([]).word, "Rest")
+        XCTAssertEqual(BodyScores.strain([]).word, "Nothing logged", "no entry isn't a rest day")
         let easy = BodyScores.strain([.init(minutes: 30, rpe: 3, name: "Mobility")])
         XCTAssertEqual(easy.value, 1.8)
         let practice = BodyScores.strain([.init(minutes: 90, rpe: 7, name: "Practice")])

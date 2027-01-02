@@ -14,6 +14,7 @@
 // l10n/<lang>.json is { "English key": "translation" }. A missing key falls back to English in the app.
 import fs from 'node:fs';
 import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 
 const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..');
 const DIR = path.join(ROOT, 'l10n');
@@ -22,10 +23,10 @@ const SOURCES = ['app/Shared/Sources', 'app/ATHLE/Sources', 'app/ATHLEWatch/Sour
 // Targets whose bundle gets the .strings (Shared/Sources is compiled into each).
 const TARGETS = ['app/ATHLE/Resources', 'app/ATHLEWatch/Resources', 'app/ATHLEWidget/Resources', 'app/ATHLEWatchWidget/Resources'];
 // Word lists the parsers read (never shown), and Siri phrases (App Intents localize those themselves).
-const SKIP_FILES = /(TellParser|TellSpelling|TellLexicon|TellLexiconBundled|TellModelReader|WorkoutVoice|ScheduleClassifier|AppShortcuts|Localization)\.swift$/;
+const SKIP_FILES = /(TellParser|TellGuard|TellSpelling|TellLexicon|TellLexiconBundled|TellModelReader|WorkoutVoice|ScheduleClassifier|AppShortcuts|Localization)\.swift$/;
 // Intent titles and descriptions are looked up by iOS in Localizable.strings: extract them, but never wrap the Siri
 // phrases ("\(.applicationName)" stays; their translations live in <lang>.lproj/AppShortcuts.strings, written by hand).
-const SKIP_EXTRACT = /(TellParser|TellSpelling|TellLexicon|TellLexiconBundled|TellModelReader|WorkoutVoice|ScheduleClassifier|Localization)\.swift$/;
+const SKIP_EXTRACT = /(TellParser|TellGuard|TellSpelling|TellLexicon|TellLexiconBundled|TellModelReader|WorkoutVoice|ScheduleClassifier|Localization)\.swift$/;
 
 function swiftFiles(dir) {
   const abs = path.join(ROOT, dir);
@@ -40,9 +41,10 @@ function swiftFiles(dir) {
 }
 
 // A small Swift lexer: yields every string literal with its parts (text and interpolations), skipping comments.
-function* literals(src) {
-  let i = 0;
-  const n = src.length;
+// A literal inside another one's \(…) comes with `inside` = the literal around it.
+function* literals(src, from = 0, to = src.length, inside = null) {
+  let i = from;
+  const n = to;
   while (i < n) {
     const c = src[i];
     if (c === '/' && src[i + 1] === '/') { while (i < n && src[i] !== '\n') i++; continue; }
@@ -52,7 +54,9 @@ function* literals(src) {
       const multi = src.startsWith('"""', i);
       const res = readString(src, i, multi);
       i = res.end;
-      yield { start, parts: res.parts, multi };
+      const lit = { start, parts: res.parts, multi, inside };
+      yield lit;
+      for (const p of res.parts) if (p.expr !== undefined) yield* literals(src, p.at, p.at + p.expr.length, lit);
       continue;
     }
     i++;
@@ -80,7 +84,7 @@ function readString(src, i, multi) {
           j++;
         }
         parts.push({ text }); text = '';
-        parts.push({ expr: src.slice(i + 2, j - 1) });
+        parts.push({ expr: src.slice(i + 2, j - 1), at: i + 2 });
         i = j;
         continue;
       }
@@ -103,7 +107,7 @@ function readString(src, i, multi) {
 }
 
 // What the code around a literal says it is for.
-const CODE_CONTEXT = /(forKey|forResource|named|systemName|systemImageName|systemImage|imageName|identifier|kind|key|id|slug|suiteName|withExtension|ofType|keyPath|entityName|accessibilityIdentifier|scheme|path|url|URL|route|host|queryItem|Logger|subsystem|category|print|fatalError|precondition|assert|assertionFailure|NSLog|debugPrint|os_log|log|Notification\.Name|UTType|forHTTPHeaderField|httpMethod|format|dateFormat|regex|Regex|pattern|range\(of|hasPrefix|hasSuffix|contains|replacingOccurrences|components|split|lowercased\(\) ==|== |!= |case )\s*[:(]?\s*$/;
+const CODE_CONTEXT = /(forKey|forResource|named|systemName|systemImageName|systemImage|imageName|identifier|\bkind|\bkey|\bid|\bslug|suiteName|withExtension|ofType|keyPath|entityName|accessibilityIdentifier|scheme|\bpath|\burl|URL|\broute|\bhost|queryItem|Logger|subsystem|category|\bprint|fatalError|precondition|assert|assertionFailure|NSLog|debugPrint|os_log|\blog|Notification\.Name|UTType|forHTTPHeaderField|httpMethod|\bformat|dateFormat|regex|Regex|\bpattern|range\(of|hasPrefix|hasSuffix|contains|replacingOccurrences|components|split|lowercased\(\) ==|== |!= |case )\s*[:(]?\s*$/;
 
 function looksHuman(s) {
   const t = s.trim();
@@ -125,38 +129,74 @@ function looksHuman(s) {
   return true;
 }
 
-function extract() {
+// Where a literal is always shown, however short it is (also as one side of `x ? "a" : "b"`).
+const SHOWN = /(\bText\(|\bButton\(|\bChip\(|\bunit:|\blabel:|\bcaption:|\btrailing:|\.soft\(|\.strong\(|\baccessibilityLabel\(|\baccessibilityHint\()\s*([^"\n]{0,30}\?\s*("[^"\n]*"\s*:\s*)?)?$/;
+// Words the engine hands into sentences as values: qualities, body parts, days, units.
+const SAID_WORDS = new Set(['power', 'strength', 'balance', 'acceleration', 'mobility', 'gym', 'rest', 'legs', 'core', 'chest', 'back',
+  'shoulders', 'arms', 'glutes', 'quads', 'hamstrings', 'calves', 'today', 'yesterday', 'tomorrow', 'reps', 'seconds', 'contacts',
+  'steps', 'floors', 'knee', 'ankle', 'hip', 'shoulder', 'elbow', 'wrist', 'neck', 'sprinting', 'conditioning', 'jumping',
+  'games', 'sleep', 'recovery', 'workout', 'workouts', 'min', 'sec', 'day', 'days', 'week', 'weeks', 'month', 'months', 'year', 'years', 'night', 'nights', 'practice', 'practices']);
+
+// Every text the app shows, with where it first stands. `needsTr` collects sentences not written as tr("…") yet,
+// `pieces` words put into a sentence from inside its \(…) that no translator ever sees (a whole sentence each way is right).
+export function uiKeys(needsTr = new Map(), pieces = new Map()) {
   const keys = new Map();      // key -> first file:line
-  const needsTr = new Map();
   for (const dir of SOURCES) {
     for (const file of swiftFiles(dir)) {
       if (SKIP_EXTRACT.test(file)) continue;
       const src = fs.readFileSync(file, 'utf8');
       const rel = path.relative(ROOT, file);
+      // A sport's competition words are said four ways: "race", "races", "Race day", "Races" (`SportLanguage.events`, `Event`).
+      if (file.endsWith('SportLanguage.swift')) {
+        for (const m of src.matchAll(/\bevent: "([a-z]+)"(?:, events: "([a-z]+)")?/g)) {
+          for (const word of [m[1], m[2] ?? `${m[1]}s`]) {
+            for (const said of [word, word[0].toUpperCase() + word.slice(1)]) {
+              if (!keys.has(said)) keys.set(said, `${rel}:${src.slice(0, m.index).split('\n').length}`);
+            }
+          }
+        }
+      }
       for (const lit of literals(src)) {
-        const before = src.slice(Math.max(0, lit.start - 40), lit.start);
+        const before = src.slice(Math.max(0, lit.start - 90), lit.start);
         const lineNo = src.slice(0, lit.start).split('\n').length;
         const isTr = /\btr\(\s*$/.test(before);
         const hasExpr = lit.parts.some((p) => p.expr !== undefined);
+        if (lit.inside && !isTr && !/AppLanguage\.t\([^)]*$/.test(before)) {
+          const words = lit.parts.map((p) => (p.expr !== undefined ? '%@' : p.text)).join('');
+          const around = src.slice(Math.max(0, lit.inside.start - 90), lit.inside.start);
+          // "…\(done ? " · done" : "")" or "\(name ?? "your sport")", in a sentence that is shown.
+          if (/\p{L}{2}/u.test(words.replace(/%@/g, '')) && /(\?|:|\{)\s*$/.test(before) && (/\btr\(\s*$/.test(around) || SHOWN.test(around))
+            && !/(of|with|separator|key|forKey|format):\s*$/.test(before)) pieces.set(words, `${rel}:${lineNo}`);
+          continue;
+        }
         if (isTr || hasExpr) {
           const key = lit.parts.map((p) => (p.expr !== undefined ? '%@' : p.text.replace(/%/g, '%%'))).join('');
           const english = lit.parts.map((p) => p.text ?? '').join('');
-          if (!looksHuman(english.replace(/%@/g, ''))) continue;
+          // B247: inside tr() any text with a letter is a key ("3 days"); only a bare interpolation is checked.
+          if (isTr ? !/\p{L}/u.test(english.replace(/%@/g, '')) : !looksHuman(english.replace(/%@/g, ''))) continue;
           if (isTr) { if (!keys.has(key)) keys.set(key, `${rel}:${lineNo}`); }
           else if (!CODE_CONTEXT.test(before)) needsTr.set(key, `${rel}:${lineNo}`);
           // The literal parts of an interpolation can be shown alone too ("Ready " + day): not keys.
           continue;
         }
         const text = lit.parts.map((p) => p.text).join('');
-        const asked = /AppLanguage\.t\([^)]*$/.test(before);   // looked up on purpose: always a key
+        const asked = /AppLanguage\.t\([^)]*$/.test(before) && !/[=!]=\s*$/.test(before);   // looked up on purpose: always a key
         // A sport's own words ("race", "raced", "training") go into sentences as values: they need keys too.
         const sportWord = file.endsWith('SportLanguage.swift') && /^[A-Za-z][A-Za-z &'’]*$/.test(text)
           && !/^\s*:/.test(src.slice(readString(src, lit.start, false).end, readString(src, lit.start, false).end + 3));
-        if (!asked && !sportWord && (!looksHuman(text) || CODE_CONTEXT.test(before))) continue;
+        // One lowercase word ("load", "min", "knee") looks like code, unless it stands where the app shows it.
+        const shownWord = /^[a-z][a-z' -]*$/.test(text) && (SHOWN.test(before) || SAID_WORDS.has(text));
+        if (!asked && !sportWord && !shownWord && (!looksHuman(text) || CODE_CONTEXT.test(before))) continue;
         if (!keys.has(text)) keys.set(text, `${rel}:${lineNo}`);
       }
     }
   }
+  return keys;
+}
+
+function extract() {
+  const needsTr = new Map();
+  const keys = uiKeys(needsTr);
   fs.mkdirSync(DIR, { recursive: true });
   const sorted = Object.fromEntries([...keys.keys()].sort().map((k) => [k, keys.get(k)]));
   fs.writeFileSync(path.join(DIR, 'en.json'), JSON.stringify(sorted, null, 1) + '\n');
@@ -175,13 +215,13 @@ const CODE_KEYS = new Set([
   'substitutes', 'commonLoadAreas', 'pattern', 'quality', 'qualities', 'kind', 'type', 'role', 'prop', 'metric',
   'forbiddenInterpretations', 'insight', 'key', 'stage', 'season', 'modality', 'editorialStatus', 'verdict', 'topic',
   'contactLevel', 'unilateralPosePattern', 'unilateralStabilityQuality', 'evidenceClass', 'class', 'regions', 'energy',
-  'constraintAxes', 'axis', 'totalParticipantsMissing', 'route', 'sensitivity', 'next', 'scale', 'side', 'chartType',
+  'constraintAxes', 'axis', 'totalParticipantsMissing', 'route', 'personalRoute', 'sensitivity', 'next', 'scale', 'side', 'chartType',
   'surface', 'subcategory', 'legacyID', 'governing', 'reviewState', 'intervalMissing', 'supervisionLevel', 'sport',
   'position', 'positions_slugs', 'authors', 'journal', 'event', 'events', 'defaultFamily', 'sportFamilies', 'merged',
   'changeSummary', 'contentVersion', 'checked', 'claimIDs', 'claimID', 'lessonID', 'lessonIDs', 'replaces', 'venue',
   'variant', 'muscles', 'qualityProfile', 'format', 'formats', 'icon', 'symbol', 'color', 'tone', 'answerKey', 'restricted', 'revoked', 'heldConcepts', 'requires',
 ]);
-const SKIPPED_SUBTREES = new Set(['sources', 'graph']);
+const SKIPPED_SUBTREES = new Set(['sources', 'graph', 'learningEvidence']);
 
 function translatable(key, value) {
   if (key != null && CODE_KEYS.has(key)) return false;
@@ -199,14 +239,20 @@ const CONTENT_SWIFT = ['CampusPackContent', 'AcademyContent', 'SportGuides', 'Al
 const PACK_DIR = 'content/dist';
 const PACK_SKIP = new Set(['manifest.json', 'animations.json', 'tell-lexicon.json']);
 
-function contentSources() {
+export function contentSources(root = ROOT) {
   const out = [];
   for (const name of CONTENT_SWIFT) {
-    const src = fs.readFileSync(path.join(ROOT, 'app/Shared/Sources/Generated', `${name}.swift`), 'utf8');
-    const m = src.match(/#"""\n([\s\S]*?)\n"""#/);
-    if (m) out.push([name, JSON.parse(m[1])]);
+    const src = fs.readFileSync(path.join(root, 'app/Shared/Sources/Generated', `${name}.swift`), 'utf8');
+    const m = name === 'CampusPackContent'
+      ? src.match(/\bcampusPackJSON\s*=\s*#"""\r?\n([\s\S]*?)\r?\n"""#/)
+      : src.match(/#"""\n([\s\S]*?)\n"""#/);
+    const payload = m && JSON.parse(m[1]);
+    if (name === 'CampusPackContent' && !payload?.lessons?.length) {
+      throw new Error('Campus lesson payload missing. Refusing to overwrite translations.');
+    }
+    if (payload) out.push([name, payload]);
   }
-  const dir = path.join(ROOT, PACK_DIR);
+  const dir = path.join(root, PACK_DIR);
   for (const f of fs.readdirSync(dir).sort()) {
     if (!f.endsWith('.json') || PACK_SKIP.has(f)) continue;
     try { out.push([f, JSON.parse(fs.readFileSync(path.join(dir, f), 'utf8'))]); } catch { /* not a pack */ }
@@ -242,7 +288,7 @@ function wrap() {
       const edits = [];
       for (const lit of literals(src)) {
         if (lit.multi) continue;
-        const before = src.slice(Math.max(0, lit.start - 40), lit.start);
+        const before = src.slice(Math.max(0, lit.start - 90), lit.start);
         if (/\btr\(\s*$/.test(before) || CODE_CONTEXT.test(before)) continue;
         if (/(#Preview|@available|\.init\(|Image\(\s*$)/.test(before)) continue;
         const exprs = lit.parts.filter((p) => p.expr !== undefined).map((p) => p.expr);
@@ -389,7 +435,9 @@ function todo(lang, n = 300) {
   console.log(JSON.stringify(open, null, 1));
 }
 
-const [cmd, ...args] = process.argv.slice(2);
-const commands = { extract, status, build, wrap, todo: () => todo(...args), batches: () => batches(...args), merge: () => merge(...args) };
-if (commands[cmd]) commands[cmd]();
-else console.log('usage: node tools/l10n.mjs extract|status|build|todo <lang> [n]');
+if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+  const [cmd, ...args] = process.argv.slice(2);
+  const commands = { extract, status, build, wrap, todo: () => todo(...args), batches: () => batches(...args), merge: () => merge(...args) };
+  if (commands[cmd]) commands[cmd]();
+  else console.log('usage: node tools/l10n.mjs extract|status|build|todo <lang> [n]');
+}

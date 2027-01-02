@@ -21,6 +21,7 @@ public struct CheckInStore {
         now: Date = .now, calendar: Calendar = .current
     ) throws -> CheckIn {
         let today = calendar.startOfDay(for: now)
+        CheckInMoment.record(now, calendar: calendar)
         let history = athlete.checkIns
             // One-tap days are the athlete's usual repeated: they'd shrink the
             // spread and make every real dip look bigger.
@@ -58,5 +59,23 @@ public struct CheckInStore {
         modelContext.insert(checkIn)
         try modelContext.save()
         return checkIn
+    }
+}
+
+/// When today's check-in was saved on this phone. `CheckIn.date` is the day (midnight), so it can't say the time:
+/// Home read it as one and every check-in was "at 12:00 AM" (Project Zero B2).
+public enum CheckInMoment {
+    static let key = "checkin.moment"
+
+    public static func record(_ now: Date, calendar: Calendar = .current, _ defaults: UserDefaults = .standard) {
+        // Changing the answers later in the day keeps the first time.
+        guard time(on: now, calendar: calendar, defaults) == nil else { return }
+        defaults.set(now.timeIntervalSince1970, forKey: key)
+    }
+
+    public static func time(on day: Date, calendar: Calendar = .current, _ defaults: UserDefaults = .standard) -> Date? {
+        guard let stored = defaults.object(forKey: key) as? Double else { return nil }
+        let moment = Date(timeIntervalSince1970: stored)
+        return calendar.isDate(moment, inSameDayAs: day) ? moment : nil
     }
 }

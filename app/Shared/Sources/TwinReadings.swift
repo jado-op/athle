@@ -234,7 +234,8 @@ public enum TwinReadings {
         let dayName = names.weekdaySymbols[calendar.component(.weekday, from: ready) - 1]
         let slot = input.legsReadyIn <= 0 ? "Ready" : input.legsReadyIn == 1 ? "Tomorrow" : dayName
         let title = input.legsReadyIn <= 0 ? "Your legs are ready for heavy work."
-            : tr("Your legs are still recovering. Ready for heavy work \(input.legsReadyIn == 1 ? "tomorrow" : "on \(dayName)").")
+            : input.legsReadyIn == 1 ? tr("Your legs are still recovering. Ready for heavy work tomorrow.")
+            : tr("Your legs are still recovering. Ready for heavy work on \(dayName).")
         let usual = input.legRecoveryDays ?? TwinKnowledgeEngine.defaultLegRecoveryDays
         return TwinReading(kind: .legs, slotValue: slot, title: title, figure: slot,
                            figureNote: input.legsReadyIn <= 0 ? "for heavy work" : "ready for heavy work",

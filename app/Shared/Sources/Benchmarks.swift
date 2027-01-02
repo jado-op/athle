@@ -22,16 +22,18 @@ public enum BenchmarkUnit: String, Codable, Sendable {
         let better = higherIsBetter ? delta > 0 : delta < 0
         let size = abs(delta)
         switch self {
-        case .centimeters: return "\(Measure.length(cm: size)) \(delta > 0 ? "higher" : "lower")"
+        case .centimeters: return delta > 0 ? tr("\(Measure.length(cm: size)) higher") : tr("\(Measure.length(cm: size)) lower")
         case .seconds:
             let amount = size >= 60 ? Self.minutes(size) : String(format: "%.2f s", size)
-            if higherIsBetter { return "\(amount) \(better ? "longer" : "shorter")" }
-            return "\(amount) \(better ? "faster" : "slower")"
+            if higherIsBetter { return better ? tr("\(amount) longer") : tr("\(amount) shorter") }
+            return better ? tr("\(amount) faster") : tr("\(amount) slower")
         case .reps:
-            return "\(Int(max(-1e9, min(1e9, size.rounded())))) \(delta > 0 ? "more" : "fewer")"
+            let n = Int(max(-1e9, min(1e9, size.rounded())))
+            return delta > 0 ? tr("\(n) more") : tr("\(n) fewer")
         case .outOf10:
             let n = Int(max(-1e9, min(1e9, size.rounded())))
-            return "\(n) \(n == 1 ? "point" : "points") \(delta > 0 ? "higher" : "lower")"
+            if n == 1 { return delta > 0 ? tr("1 point higher") : tr("1 point lower") }
+            return delta > 0 ? tr("\(n) points higher") : tr("\(n) points lower")
         }
     }
 

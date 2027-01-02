@@ -163,7 +163,8 @@ enum AppSearch {
     static func gymDays(_ week: GeneratedWeek?) -> [AppSearchEntry] {
         (week?.sessions ?? []).enumerated().map { index, session in
             AppSearchEntry(id: "gym.\(index)", section: .workouts, title: tr("Gym day \(index + 1): \(session.title)"),
-                           detail: tr("\(session.date.formatted(.dateTime.weekday(.wide))) · \(session.estimatedMinutes) min"),
+                           detail: session.knownMinutes.map { tr("\(session.date.formatted(.dateTime.weekday(.wide))) · \($0) min") }
+                               ?? session.date.formatted(.dateTime.weekday(.wide)),
                            systemImage: "dumbbell.fill", keywords: ["gym", "plan", "week", "session"], target: .gymDay(index))
         }
     }
@@ -182,7 +183,7 @@ enum AppSearch {
                 let done = learned.contains(lesson.id)
                 guard done || index == 0 || learned.contains(topic.lessons[index - 1].id) else { return nil }
                 return AppSearchEntry(id: "lesson.\(lesson.id)", section: .lessons, title: lesson.title,
-                                      detail: tr("\(topic.title) · \(lesson.minutes) min\(done ? " · done" : "")"),
+                                      detail: done ? tr("\(topic.title) · \(lesson.minutes) min · done") : tr("\(topic.title) · \(lesson.minutes) min"),
                                       systemImage: "graduationcap.fill", keywords: [topic.title, topic.subtitle], target: .lesson(lesson.id))
             }
         }

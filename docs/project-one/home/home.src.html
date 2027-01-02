@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Home in twelve situations</title><meta name="viewport" content="width=device-width,initial-scale=1">
+<style>/*CSS*/
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,350px),1fr));gap:44px 24px}.grid section{display:flex;flex-direction:column}.cap{max-width:390px;width:100%;margin:0 auto 12px}.note{max-width:390px;width:100%;margin:12px auto 0;font-size:15px;color:var(--two)}
+.top{display:flex;justify-content:space-between;align-items:center;font-size:.84em}.ava{width:34px;height:34px;border-radius:50%;background:var(--glass);border:1px solid var(--line);display:grid;place-items:center}
+.pain{padding:10px 14px;border-radius:18px;border:1px solid #c4474766;background:#c447471a}.chg{display:flex;justify-content:space-between;align-items:center;gap:12px;padding-left:4px}.chg button{flex:none;min-width:44px;text-decoration:underline;text-underline-offset:3px}
+.tag{justify-self:start;padding:2px 10px;border-radius:12px;background:#1a182014;font-size:.84em}
+[data-q]{position:relative}.five [data-q]::before{content:attr(data-q);position:absolute;z-index:2;right:-14px;top:-8px;min-width:24px;height:24px;border-radius:12px;background:var(--acc);color:var(--on);font:600 14px/24px system-ui;text-align:center;letter-spacing:0;text-decoration:none}
+.key{display:none;flex-wrap:wrap;gap:6px 20px;margin:-14px 0 28px;padding:0;list-style:none}.five .key{display:flex}.key b{display:inline-block;width:24px;height:24px;border-radius:12px;background:var(--acc);color:var(--on);font-size:14px;line-height:24px;text-align:center;margin-right:8px;font-weight:600}
+</style></head><body><div class="wrap">
+<h1>Home in twelve situations</h1>
+<p class="lead">Prototype, not the app. Jacob’s new Home decides the words, ATHLE’s planner makes the workouts. Maya and Maya’s numbers are invented. New here: the “Changed today” line with Undo. Try it.</p>
+<div class="set"><label><input type="checkbox" id="five">Show which part answers what</label><label><input type="checkbox" id="small">Small phone</label><label><input type="checkbox" id="big">Large text</label><label><input type="checkbox" id="dark">Dark</label></div>
+<ol class="key"><li><b>1</b>What matters now?</li><li><b>2</b>What should I do?</li><li><b>3</b>Why?</li><li><b>4</b>What changed?</li><li><b>5</b>What can I change?</li></ol>
+<div class="grid" id="g"></div></div>
+<script>{
+const D=/*DATA*/,$=i=>document.getElementById(i),esc=s=>String(s??'').replace(/&/g,'&amp;').replace(/</g,'&lt;');
+const note={nowatch:'No sleep line and no guess. Open question for Jacob (N24): when a watch does see a short night and nobody checks in, the plan stays normal and Home doesn’t say so.',knee:'Open question for Jacob (N25): “quite a bit” of pain can add a workout on a day that had none. His knee correction has to be in the app before testers get this.',travel:'Travel itself is the reason. Nothing counts as missed.',first:'No sleep, no recovery, no made-up numbers. The line only appears when something was measured.',time:'The planner found a workout that fits. If none fits, the change page says so before anything is saved.',done:'The card goes quiet. No next task is pushed.'};
+const open={},undone={};
+function phone(s0){const s=undone[s0.id]?s0.undone[0]:s0,o=open[s0.id],w=s.work,rows=s.rows,see=w&&s.link&&/exercises|trained/.test(s.link.label),why=!/^\d+ min\.$/.test(s.line),b=s.undone[0],was=!s.changed?'':b?.work&&w&&Math.abs(b.work.minutes-w.minutes)>4?` · was ${b.work.minutes} min`:'';
+ return`<div class="body"><div class="top two"><span class="ava">M</span><span>${esc(s.time)}</span></div>
+ ${s.pain?`<div class="pain" data-q="1">${esc(s.pain)}</div>`:''}
+ <div class="card ${s.tone}"><p class="sm two">Mon, Dec 21 · Hi Maya</p>${s.chip?`<span class="tag">${esc(s.chip)}</span>`:''}<p class="t" data-q="1">${esc(s.title).replace(/-/g,"‑")}</p><p ${why?'data-q="3"':""}>${esc(s.line)}</p>
+ ${s.buttons.map((b,i)=>`<button class="btn" ${i?'':'data-q="2"'}>${esc(b.label)}</button>`).join('')}
+ ${s.link?`<button class="quiet" ${see&&!why?'data-q="3"':''} ${see?`data-see="${s0.id}" aria-expanded="${!!o}"`:''}>${esc(o&&see?'Hide exercises':s.link.label)}</button>`:''}
+ ${o&&see?`<div class="in"><p class="sm" style="margin-bottom:6px">${esc((w.why.find(x=>x[0]==='Why today?')||w.why[0])[1])}</p><ul class="rows sm">${w.items.map(i=>`<li><span>${esc(i[0])}</span><em>${esc(i[1].split(' · ')[0])}</em></li>`).join('')}</ul></div>`:''}</div>
+ ${s.changed?`<div class="chg in" data-q="4"><span class="sm">Changed today: ${esc(s.changed)}${was}</span><button class="quiet sm" data-undo="${s0.id}">Undo</button></div>`:undone[s0.id]?`<div class="chg in"><span class="sm">Back to your usual day.</span><button class="quiet sm" data-undo="${s0.id}">Change again</button></div>`:''}
+ <div class="pills"><button class="pill">Something hurts</button><button class="pill" data-q="5">Change today</button></div>
+ ${rows.length?`<div><h3 class="sm two">Today</h3><ul class="rows">${rows.map(r=>`<li><span>${r.done?'✓ ':''}${esc(r.title)}</span><em>${esc(r.value)}</em></li>`).join('')}</ul></div>`:''}
+ ${s.body?`<p class="sm two">${esc(s.body)}</p>`:''}
+ <div><h3 class="sm two">Next</h3><ul class="rows">${s.next.map(n=>`<li><span>${esc(n[0])}</span><em>${esc(n[1])}</em></li>`).join('')}</ul></div></div>`}
+$('g').innerHTML=D.map(s=>`<section><h2 class="cap">${esc(s.name)}</h2><div class="phone" data-id="${s.id}"></div>${note[s.id]?`<p class="note">${note[s.id]}</p>`:''}</section>`).join('');
+const draw=id=>{document.querySelector(`[data-id="${id}"]`).innerHTML=phone(D.find(s=>s.id===id))};D.forEach(s=>draw(s.id));
+$('g').onclick=e=>{const b=e.target.closest('[data-see],[data-undo]');if(!b)return;const id=b.dataset.see||b.dataset.undo,k=b.dataset.see?'see':'undo',top=b.closest('.body').scrollTop;if(k==='see')open[id]=!open[id];else undone[id]=!undone[id];draw(id);const p=document.querySelector(`[data-id="${id}"]`);p.firstChild.scrollTop=top;p.querySelector(`[data-${k}]`)?.focus({preventScroll:true})};
+for(const k of['five','small','big','dark']){const h=location.hash.includes(k);$(k).checked=h;document.body.classList.toggle(k,h);$(k).onchange=()=>document.body.classList.toggle(k,$(k).checked)}
+}</script></body></html>

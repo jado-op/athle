@@ -98,12 +98,17 @@ struct HomeView: View {
 
     /// The Health workout `WorkoutCheckSheet` asks about.
     @State private var checkSession: Session?
+    /// "I recorded it incorrectly": the workout to correct.
+    @State private var editLog: Session?
     @State private var checkStartStep: WorkoutCheckSheet.Step = .effort
 
     enum HomeSheet: String, Identifiable {
         case checkIn, history, dayStatus, todayPlan, schedule, reflection, search, safety, seasonReview, tournament
         /// "How hard was it, what did it train?" after a workout from Apple Health.
         case workoutCheck
+        case experience
+        /// "Something hurt" after reps were missing twice, and the next season's dates.
+        case painPick, nextSeason
         var id: String { rawValue }
     }
 
@@ -221,8 +226,10 @@ struct HomeView: View {
         return ReadinessApplier.apply(to: safe, band: band).session
     }
 
+    /// Not when today's workout is easy movement itself: one session, said once (the row had its own length beside it).
     private var movementPrep: GeneratedSession? {
-        isTrainingDay ? engine(.mobility) : nil
+        guard isTrainingDay, todaysWorkout?.session.decision?.sessionType != .mobility else { return nil }
+        return engine(.mobility)
     }
 
     // MARK: - Game time
@@ -268,7 +275,7 @@ struct HomeView: View {
             energy: todaysCheckIn?.energy, daysToGame: daysToNextGame, pain: PainStore.report() != nil, examWeek: examWeek,
             gameYesterday: LessonSignals.gameYesterday(athlete), hardDayYesterday: LessonSignals.hardDayYesterday(),
             shortNights: LessonSignals.shortNights(athlete), lowConfidence: LessonSignals.lowConfidence(),
-            trainingToday: todaysWorkout?.session.decision?.primaryTargets.map(\.rawValue) ?? [],
+            trainingToday: todaysWorkout.flatMap { $0.session.decision == nil ? nil : $0.session.focusQualities } ?? [],
             inSeason: LessonSignals.inSeason(athlete), learned: learned,
             planReasons: todaysWorkout?.session.decision?.reasons.map(\.rawValue) ?? []
         )
@@ -385,6 +392,10 @@ struct HomeView: View {
                     askAboutHealthWorkout()
                 }
             }
+            // The exercises arrived while this page was open (a new phone, an update).
+            .onReceive(NotificationCenter.default.publisher(for: CatalogueLoader.changed)) { _ in
+                catalogue = CatalogueLoader.load(from: AppConfig.packsDirectory())
+            }
             // The lock-screen card tapped while the app was open.
             .onReceive(NotificationCenter.default.publisher(for: IntentRoute.didChange)) { _ in
                 switch IntentRoute.take([.checkIn, .reflection, .tell]) {
@@ -423,7 +434,7 @@ struct HomeView: View {
                 let planningContext = PlanningRules.context(athlete, sessions: allSessions)
                 let evaluation = PlanningRules.evaluate(planningContext, disabled: Set(KnowledgeReleaseStore.current.disabledRules))
                 DecisionTraceStore.record(evaluation, context: planningContext,
-                                          selected: todaysWorkout.map { tr("\($0.mode.title) · \($0.session.estimatedMinutes) min") }
+                                          selected: todaysWorkout.map { plan in plan.session.knownMinutes.map { tr("\(plan.mode.title) · \($0) min") } ?? plan.mode.title }
                                               ?? (evaluation.decision.allowsAddedTraining ? "No workout planned" : "No added workout"))
                 status = DayStatusStore.status()
                 refreshTwinBriefing()
@@ -453,7 +464,7 @@ struct HomeView: View {
                 TopBarRoute.shared.revision += 1
                 if openDayStatusNext {
                     openDayStatusNext = false
-                    activeSheet = .dayStatus
+                    activeSheet = dayStatusSheet
                 }
                 refreshTwinBriefing()
                 runPendingSearch()
@@ -464,6 +475,22 @@ struct HomeView: View {
                         .zoomDestination("glance.body", in: zoomFromTile == "glance.body" ? glanceZoom : nil)
                 case .history:
                     SessionHistoryView()
+                case .experience:
+                    ExperienceEditorSheet(onSaved: { onPlanInputsChanged() })
+                case .painPick:
+                    #if os(iOS)
+                    PainPickSheet()
+                    #else
+                    EmptyView()
+                    #endif
+                case .nextSeason:
+                    #if os(iOS)
+                    if let sport = athlete.activeSport {
+                        NextSeasonSheet(sport: sport, offer: NextSeasonStore.offer(athlete), onSaved: onPlanInputsChanged)
+                    }
+                    #else
+                    EmptyView()
+                    #endif
                 case .dayStatus:
                     DayStatusSheet(current: status) { newStatus, days in
                         DayStatusStore.set(newStatus, days: days)
@@ -595,7 +622,7 @@ struct HomeView: View {
 
     /// "11 Dec · Good afternoon, Sam".
     private var greetingLine: String {
-        clock.formatted(.dateTime.day().month(.abbreviated)) + " · " + phase.greeting + (firstName.map { ", \($0)" } ?? "")
+        clock.formatted(.dateTime.day().month(.abbreviated)) + " · " + AppLanguage.t(phase.greeting) + (firstName.map { ", \($0)" } ?? "")
     }
 
     /// Screen 1: the day in one message — last night and recovery, then the plan and the next step — and its one action.
@@ -678,7 +705,8 @@ struct HomeView: View {
             Button { homeScreen = 2 } label: { HeroCTALabel("Check in") }
                 .buttonStyle(.primary)
         case .workout:
-            if let workout = todaysWorkout {
+            // Without its exercises there is nothing to start yet (the message says so).
+            if let workout = todaysWorkout, !workout.session.items.isEmpty {
                 ButtonRow {
                     Button { liveLaunch = LiveSessionLaunch(planned: workout.session, kind: workoutKind(workout.mode)) } label: {
                         HeroCTALabel("Start training")
@@ -723,7 +751,7 @@ struct HomeView: View {
                                 note: bodyToday.sleepLast == nil ? "No night yet" : bodyToday.sleepUsual == nil ? "Learning your usual" : nil)
                     scoreColumn("Recovery", value: bodyToday.recovery.map { "\($0.percent) %" } ?? "–",
                                 bar: bodyToday.recovery.map { Double($0.percent) / 100 },
-                                note: bodyToday.recovery == nil ? "After your check-in" : bodyToday.recovery?.band.word)
+                                note: bodyToday.recovery == nil ? (bodyToday.checkedIn ? "Learning your usual" : "After your check-in") : bodyToday.recovery?.band.word)
                 }
             }
             .buttonStyle(.pressable)
@@ -765,7 +793,7 @@ struct HomeView: View {
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel("\(label): \(value)\(note.map { ", \($0)" } ?? "")")
+        .accessibilityLabel("\(AppLanguage.t(label)): \(value)\(note.map { ", " + AppLanguage.t($0) } ?? "")")
     }
 
     /// The morning check-in, as the owner drew it (a sun and two words); once done, when it was, tap to change it.
@@ -778,7 +806,8 @@ struct HomeView: View {
             } label: {
                 HStack(spacing: Space.s) {
                     Image(systemName: "checkmark.circle").accessibilityHidden(true)
-                    Text(tr("Checked in at \(checkIn.date.formatted(date: .omitted, time: .shortened))"))
+                    // The check-in's own date is only a day; its time is kept beside it (unknown for one from another phone).
+                    Text(CheckInMoment.time(on: checkIn.date).map { tr("Checked in at \($0.formatted(date: .omitted, time: .shortened))") } ?? tr("Checked in today"))
                     Spacer(minLength: 0)
                     Text("Change").foregroundStyle(AppTheme.secondaryText)
                 }
@@ -834,7 +863,7 @@ struct HomeView: View {
             }
             .riseIn(1)
             door("Workout", symbol: "figure.strengthtraining.traditional", tone: .training,
-                 detail: workoutDoneToday ? "Done today" : todaysWorkout.map { tr("\($0.session.estimatedMinutes) min today") } ?? "Your week") {
+                 detail: workoutDoneToday ? "Done today" : todaysWorkout?.session.knownMinutes.map { tr("\($0) min today") } ?? "Your week") {
                 selectedTab = .workout
             }
             .riseIn(2)
@@ -899,6 +928,7 @@ struct HomeView: View {
                             Text("Tomorrow").foregroundStyle(AppTheme.ink)
                             Spacer(minLength: Space.s)
                             tomorrowText(tomorrow)
+                                .accessibilityLabel(tomorrowText(tomorrow, symbol: false))
                                 .lineLimit(1)
                                 .minimumScaleFactor(0.85)
                             Image(systemName: "chevron.right").font(.caption).foregroundStyle(AppTheme.quietText).accessibilityHidden(true)
@@ -968,7 +998,7 @@ struct HomeView: View {
         // The one add-a-game form lives in the Competitions hub.
         case .addGame: openHub(.addGame)
         case .history: activeSheet = .history
-        case .dayStatus: activeSheet = .dayStatus
+        case .dayStatus: activeSheet = dayStatusSheet
         case .schedule: activeSheet = .schedule
         case .reflection: activeSheet = .reflection
         case .safety: activeSheet = .safety
@@ -1095,9 +1125,12 @@ struct HomeView: View {
             .environment(\.topBarAction, TopBarAction { handleTopBar($0) })
     }
 
+    /// "Kind of day" can't end a head-injury pause: while paused it leads to the Safety Center.
+    private var dayStatusSheet: HomeSheet { DayStatusStore.status() == .concussion ? .safety : .dayStatus }
+
     private func handleTopBar(_ request: TopBarRoute.Request) {
         switch request {
-        case .today: activeSheet = status == .active ? .todayPlan : .dayStatus
+        case .today: activeSheet = status == .active ? .todayPlan : dayStatusSheet
         case .search: activeSheet = .search
         }
     }
@@ -1150,7 +1183,8 @@ struct HomeView: View {
             ButtonRow {
                 Button {
                     let logged = Set(open.sets.map(\.itemSlug))
-                    let plan = todaysWorkout.map(\.session).flatMap { logged.isSubset(of: Set($0.items.map(\.itemSlug))) ? $0 : nil }
+                    // The workout as it was when the app closed; from before it was kept, today's plan if it still fits.
+                    let plan = OpenWorkoutStore.load(sessionID: open.clientId)?.planned(on: open.startedAt) ?? todaysWorkout.map(\.session).flatMap { logged.isSubset(of: Set($0.items.map(\.itemSlug))) ? $0 : nil }
                     liveLaunch = LiveSessionLaunch(planned: plan, kind: SessionKinds.kind(of: open.clientId), resuming: open)
                 } label: { Text("Resume") }
                 .buttonStyle(.primary)
@@ -1252,7 +1286,7 @@ struct HomeView: View {
 
     /// V8: the day in one sentence — what matters bright, the rest dimmed.
     private var headlineParts: [Headline.Part] {
-        let hello: Headline.Part = .soft(firstName.map { "\(phase.greeting), \($0). " } ?? "\(phase.greeting). ")
+        let hello: Headline.Part = .soft(AppLanguage.t(phase.greeting) + (firstName.map { ", \($0). " } ?? ". "))
         guard loaded else { return [hello] }
         if status == .concussion {
             return [hello, .soft("Training is "), .strong("paused"), .soft(" until a doctor clears you.")]
@@ -1274,9 +1308,12 @@ struct HomeView: View {
         case .workout:
             if let workout = todaysWorkout {
                 let after = workout.mode == .afterPractice
-                    ? " after \(SportLanguage.of(athlete.activeSport?.sportSlug, format: athlete.activeSport?.formatSlug).practice)" : ""
+                    ? tr(" after \(SportLanguage.of(athlete.activeSport?.sportSlug, format: athlete.activeSport?.formatSlug).practice)") : ""
+                guard workout.session.knownMinutes != nil else {
+                    return [hello, .strong("Training is next."), .soft(" "), .soft(CatalogueLoader.missingNote)]
+                }
                 return [hello, .soft("Today: "), .icon("flame.fill"), .strong(tr(" \(workout.session.estimatedMinutes) min of training")),
-                        .soft(after + (readinessBand != nil ? ", lighter than usual." : ".")), progress]
+                        .soft(after), .soft(readinessBand != nil ? ", lighter than usual." : "."), progress]
             }
             return [hello, .strong("Training is next."), progress]
         case .lesson:
@@ -1322,7 +1359,7 @@ struct HomeView: View {
     /// Today's workout as "title|minutes" ("|" alone without one): what the plan reaction compares.
     private var workoutSignature: String {
         guard let workout = todaysWorkout else { return "|" }
-        return "\(focusTitle(workout.session, mode: workout.mode))|\(workout.session.estimatedMinutes)"
+        return "\(focusTitle(workout.session, mode: workout.mode))|\(workout.session.knownMinutes.map(String.init) ?? "")"
     }
 
     /// "Changed: Legs → Upper body", "Changed: 45 → 30 min", "Changed: no workout today" — nil when nothing a person would see.
@@ -1334,7 +1371,8 @@ struct HomeView: View {
         if b[0].isEmpty { return "Changed: no workout today" }
         if a[0].isEmpty { return tr("Changed: \(b[0]) added") }
         if a[0] != b[0] { return tr("Changed: \(a[0]) → \(b[0])") }
-        if a[1] != b[1] { return tr("Changed: \(a[1]) → \(b[1]) min") }
+        // The exercises arriving gives the workout its length; the plan didn't change.
+        if a[1] != b[1], !a[1].isEmpty, !b[1].isEmpty { return tr("Changed: \(a[1]) → \(b[1]) min") }
         return nil
     }
 
@@ -1413,6 +1451,49 @@ struct HomeView: View {
                     }
                     .transition(noticeTransition)
                 }
+                #if os(iOS)
+                // Reps missing twice in a row at one weight: "What was it?" — once, skippable (`LiftQuestion`).
+                if let ask = LiftQuestionStore.due(athlete, catalogue: catalogue) {
+                    LiftQuestionCard(ask: ask, name: catalogue.item(ask.slug)?.name ?? displayName(forSlug: ask.slug)) { answer in
+                        LiftQuestionStore.markAsked(ask.slug)
+                        withAnimation { revision += 1 }
+                        switch answer {
+                        case .hurt: activeSheet = .painPick
+                        case .wrongLog:
+                            editLog = athlete.sessions.filter { $0.sets.contains { $0.itemSlug == ask.slug } }.max { $0.startedAt < $1.startedAt }
+                        default: break
+                        }
+                    } onWeight: { kg in
+                        LiftQuestionStore.setOwnWeight(kg, for: ask.slug)
+                        LiftQuestionStore.markAsked(ask.slug)
+                        withAnimation { revision += 1 }
+                    }
+                    .transition(noticeTransition)
+                }
+                // The season and its recovery weeks are over: the next one is offered, never assumed.
+                if let offer = NextSeasonStore.offer(athlete), let sport = athlete.activeSport {
+                    NextSeasonCard(offer: offer) { dates in
+                        sport.seasonStart = dates.start
+                        sport.seasonEnd = dates.end
+                        try? modelContext.save()
+                        withAnimation { revision += 1 }
+                        onPlanInputsChanged()
+                    } onEdit: {
+                        activeSheet = .nextSeason
+                    } onOtherSport: {
+                        searchDestination = SearchBox(target: .sports)
+                    } onLater: {
+                        NextSeasonStore.quiet(sport.sportSlug)
+                        withAnimation { revision += 1 }
+                    }
+                    .transition(noticeTransition)
+                }
+                #endif
+                // Set up before the setup asked: until they say, the plan assumes some experience (Project Zero A3).
+                if TrainingExperience.wasNeverAsked {
+                    ExperienceAskCard { activeSheet = .experience }
+                        .transition(noticeTransition)
+                }
                 // Morning reminders are off by default: offered once, after a couple of
                 // check-ins (a tap on it opens the check-in itself).
                 if showsReminderOffer {
@@ -1443,6 +1524,7 @@ struct HomeView: View {
                 } else if !scheduleIsSet && status == .active { scheduleCard }
             }
             .sheet(item: $weekReview) { WeekReviewSheet(content: $0) }
+            .sheet(item: $editLog, onDismiss: { onPlanInputsChanged() }) { SessionEditSheet(session: $0, catalogue: catalogue) }
         }
     }
 
@@ -1503,7 +1585,7 @@ struct HomeView: View {
         let because = workout?.session.decision.flatMap { PlanExplanation.because($0.reasons, event: eventWord) }
         return VStack(alignment: .leading, spacing: Space.s) {
             NextStepEyebrow("Already planned for you", accent: AppTheme.ink)
-            heroTitle(workout.map { tr("\($0.session.estimatedMinutes) min · \($0.session.title)") } ?? "Rest day")
+            heroTitle(workout.map { plan in plan.session.knownMinutes.map { tr("\($0) min · \(plan.session.title)") } ?? plan.session.title } ?? "Rest day")
             if let because { heroMeta(tr("Because: \(because)")) }
             Button {
                 QuickCheckIn.save(athlete, context: modelContext)
@@ -1575,7 +1657,7 @@ struct HomeView: View {
                 NextStepEyebrow(tr("\(eventWord) day"), accent: AppTheme.ink)
                 heroTitle(gameTitle(game))
                 clockNumber(game.date)
-                heroMeta(game.isHome ? "Home" : "Away")
+                heroMeta(game.isHome ? tr("home") : tr("away"))
             }
             .frame(maxWidth: .infinity, alignment: .leading)
         }
@@ -1583,7 +1665,14 @@ struct HomeView: View {
 
     @ViewBuilder
     private var workoutHero: some View {
-        if let workout = todaysWorkout {
+        if let workout = todaysWorkout, workout.session.items.isEmpty {
+            VStack(alignment: .leading, spacing: Space.s) {
+                NextStepEyebrow("Next step · training", accent: AppTheme.ink)
+                heroTitle(focusTitle(workout.session, mode: workout.mode))
+                heroMeta(CatalogueLoader.missingNote)
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+        } else if let workout = todaysWorkout {
             let session = workout.session
             VStack(alignment: .leading, spacing: Space.s) {
                 NextStepEyebrow("Next step · training", accent: AppTheme.ink)
@@ -1729,10 +1818,10 @@ struct HomeView: View {
     /// "Normal load · 12 exercises": the hero's one data line.
     private func loadLine(_ session: GeneratedSession) -> String {
         var parts: [String] = []
-        parts.append(loadWord == "Optional" ? "Optional" : loadWord + " load")
+        parts.append(loadWord == "Optional" ? "Optional" : tr("\(loadWord) load"))
         if session.decision == nil { parts.append(tr("\(session.items.count) exercises")) }
         if let tag = focusTag, tag != "Lighter today" { parts.append(tag) }
-        return parts.joined(separator: " · ")
+        return parts.said(" · ")
     }
 
     private var loadWord: String {
@@ -1792,13 +1881,14 @@ struct HomeView: View {
     }
 
     private func qualityLine(_ session: GeneratedSession) -> String? {
-        if let decision = session.decision {
-            let line = decision.primaryTargets.prefix(3).map(\.title).joined(separator: " · ")
+        if session.decision != nil {
+            // What the finished workout trains, not only what the day was planned for.
+            let line = session.focusQualities.compactMap(Capacity.init(rawValue:)).prefix(3).map(\.title).said(" · ")
             return line.isEmpty ? nil : line.prefix(1).uppercased() + line.dropFirst()
         }
         var seen: Set<String> = []
         let names = session.focusQualities.compactMap { qualitiesBySlug[$0]?.shortName }.filter { seen.insert($0).inserted }
-        return names.count > 1 ? names.prefix(3).joined(separator: " · ") : nil
+        return names.count > 1 ? names.prefix(3).said(" · ") : nil
     }
 
     private var focusTag: String? {
@@ -1877,7 +1967,7 @@ struct HomeView: View {
             return ("Team practice", practiceStart?.formatted(date: .omitted, time: .shortened))
         case .workout:
             guard let workout = todaysWorkout else { return ("Workout", nil) }
-            return (focusTitle(workout.session, mode: workout.mode), done ? nil : tr("\(workout.session.estimatedMinutes) min"))
+            return (focusTitle(workout.session, mode: workout.mode), done ? nil : workout.session.knownMinutes.map { tr("\($0) min") })
         case .rest:
             return (status == .sick ? "Rest and recover" : "Rest day", nil)
         case .lesson:
@@ -1903,6 +1993,7 @@ struct HomeView: View {
             }
         case .workout:
             if workoutDoneToday { activeSheet = .history } else if let workout = todaysWorkout {
+                guard !workout.session.items.isEmpty else { selectedTab = .workout; return }
                 // From a plan row, not the card: a plain sheet (the zoom comes from what was tapped).
                 preview = PreviewBox(session: workout.session, kind: workoutKind(workout.mode))
             }
@@ -1948,12 +2039,17 @@ struct HomeView: View {
         if isTrainingDay {
             for assignment in CoachAssignments.today() {
                 rows.append(AnyView(HomeDetailRow(systemImage: "megaphone.fill", color: AppTheme.brand, title: assignment.title) {
-                    startButton { liveLaunch = LiveSessionLaunch(planned: CoachAssignments.session(assignment, catalogue: catalogue), kind: .coach) }
+                    // Visible either way: the coach's plan is the athlete's own information.
+                    if TodayEngine.trainingHold() == nil {
+                        startButton { liveLaunch = LiveSessionLaunch(planned: CoachAssignments.session(assignment, catalogue: catalogue), kind: .coach) }
+                    } else {
+                        Text("Not today")
+                    }
                 }))
             }
         }
         // Saved skill plans: today's drills (the sport-first part of the day).
-        if isTrainingDay {
+        if isTrainingDay, TodayEngine.trainingHold() == nil {
             for day in skillPlanDays {
                 rows.append(AnyView(Button { preview = PreviewBox(session: day.session) } label: {
                     HomeDetailRow(systemImage: "target", color: AppTheme.orange, title: tr("\(day.skillName) drills")) {
@@ -2005,6 +2101,7 @@ struct HomeView: View {
                     .font(.subheadline.weight(.medium))
                     .foregroundStyle(AppTheme.ink)
                     .frame(minHeight: 44)
+                    .contentShape(Rectangle())
                 }
                 .buttonStyle(.pressable)
                 if showingWhy {
@@ -2102,6 +2199,7 @@ struct HomeView: View {
                 VStack(alignment: .leading, spacing: Space.s) {
                     SectionLabel("Tomorrow")
                     tomorrowText(tomorrow)
+                        .accessibilityLabel(tomorrowText(tomorrow, symbol: false))
                         .scaledFont(size: 28, weight: .regular, relativeTo: .largeTitle)
                         .tracking(-0.5)
                         .fixedSize(horizontal: false, vertical: true)
@@ -2140,14 +2238,15 @@ struct HomeView: View {
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel("\(row.title): \(row.value)")
+        .accessibilityLabel("\(AppLanguage.t(row.title)): \(AppLanguage.t(row.value))")
     }
 
     /// Tomorrow in one line: the activity's symbol in its colour, the words, the time dimmed.
-    private func tomorrowText(_ tomorrow: (title: String, detail: String?, kind: TrainingCalendar.Item.Kind?)) -> Text {
+    /// Without the symbol it is what VoiceOver reads: inside a sentence a symbol is spoken by its file name.
+    private func tomorrowText(_ tomorrow: (title: String, detail: String?, kind: TrainingCalendar.Item.Kind?), symbol: Bool = true) -> Text {
         let style = tomorrowStyle(tomorrow.kind)
-        var text = Text(Image(systemName: style.icon)).foregroundColor(style.color)
-            + Text(" \(tomorrow.title)").foregroundColor(AppTheme.ink)
+        var text = (symbol ? Text(Image(systemName: style.icon)).foregroundColor(style.color) : Text(""))
+            + Text(" \(AppLanguage.t(tomorrow.title))").foregroundColor(AppTheme.ink)
         if let detail = tomorrow.detail {
             text = text + Text(" · \(detail)").foregroundColor(AppTheme.quietText)
         }
@@ -2438,9 +2537,11 @@ struct SessionPreviewSheet: View {
                             row(item, number: index + 1)
                         }
                     }
-                    Button { onStart(session) } label: { Label("Start", systemImage: "play.fill") }
-                        .buttonStyle(.primary)
-                        .padding(.top, Space.s)
+                    GatedStart(session: session, athlete: context?.athlete) {
+                        Button { onStart(session) } label: { Label("Start", systemImage: "play.fill") }
+                            .buttonStyle(.primary)
+                    }
+                    .padding(.top, Space.s)
                     ButtonRow {
                         Button { edit() } label: { Label("Edit exercises", systemImage: "pencil") }
                             .buttonStyle(.secondary)

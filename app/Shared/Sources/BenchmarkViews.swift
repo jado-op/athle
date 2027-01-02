@@ -147,7 +147,7 @@ struct BenchmarksView: View {
                         if let change {
                             BigFigure(test.unit.format(change.latest.value), size: 30)
                             if let delta = change.delta, let improved = change.improved {
-                                Text(test.unit.formatChange(delta, higherIsBetter: test.higherIsBetter) + " than last time")
+                                Text(tr("\(test.unit.formatChange(delta, higherIsBetter: test.higherIsBetter)) than last time"))
                                     .font(.caption.weight(.semibold))
                                     .foregroundStyle(improved ? AppTheme.green : AppTheme.secondaryText)
                             }
@@ -537,7 +537,7 @@ struct BenchmarkRunView: View {
                     .foregroundStyle(AppTheme.secondaryText)
                 BigFigure(test.unit.format(value), size: 72)
                 if let delta = change?.delta, let improved = change?.improved {
-                    Text(test.unit.formatChange(delta, higherIsBetter: test.higherIsBetter) + " than last time")
+                    Text(tr("\(test.unit.formatChange(delta, higherIsBetter: test.higherIsBetter)) than last time"))
                         .font(.title3.monospacedDigit())
                         .foregroundStyle(improved ? AppTheme.ink : AppTheme.secondaryText)
                     if !improved {

@@ -41,6 +41,8 @@ jobs:
           git diff --exit-code devportal/sim/scenarios devportal/sim/selftest || { echo "scenarios/ or selftest/ is stale: run node devportal/sim/make-scenarios.mjs"; exit 1; }
           docker run --rm -e SWIFT_DETERMINISTIC_HASHING=1 -v "$RUNNER_TEMP/sim:/w" -v "$PWD:/repo" -w /w -e AOS_CONTENT_DIST=/repo/content/dist swift:6.0 \
             .build/release/aos-engine suite /repo/devportal/sim/selftest /w/selftest > /dev/null
+      - name: The simulator feeds the engine what the app feeds it
+        run: python3 devportal/sim/parity.py
       - name: Run every scenario
         run: |
           docker run --rm -e SWIFT_DETERMINISTIC_HASHING=1 -v "$RUNNER_TEMP/sim:/w" -v "$PWD:/repo" -w /w -e AOS_CONTENT_DIST=/repo/content/dist swift:6.0 \

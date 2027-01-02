@@ -61,4 +61,11 @@ final class TwinAgentTests: XCTestCase {
         XCTAssertEqual(Set(effects.map(\.id)), ["body.flat", "agent.sleep"])
         XCTAssertTrue(effects.allSatisfy(\.now))
     }
+
+    /// No workout today (can't train, a rest day): the twin doesn't talk about a session that isn't there.
+    func testNoTalkOfTodaysSessionOnADayWithoutOne() {
+        let effects = TwinPage.effects(legRecoveryDays: 4, legsReadyIn: nil, steers: [.flatDays, .shortSleepRun, .loadSpike], games: [],
+                                       event: "game", trainsToday: false, now: now, calendar: calendar)
+        XCTAssertEqual(Set(effects.map(\.id)), [TwinInsightKind.loadSpike.rawValue, "body.legs"])
+    }
 }

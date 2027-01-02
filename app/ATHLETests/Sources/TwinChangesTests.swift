@@ -21,15 +21,15 @@ final class TwinChangesTests: XCTestCase {
         return PerformanceRecord(id: "lift.\(name)", name: name, unit: unit, higherIsBetter: higherIsBetter, history: history, source: .custom(name))
     }
 
-    func testPerformancesRunFromTheFirstResultToTheBestBiggestFirst() {
+    func testPerformancesRunFromTheFirstResultToTheNewestBiggestFirst() {
         var input = ChangesInput(now: now)
         input.performances = [lift("Squat", [80, 85, 82.5, 92.5, 90]), lift("Pull-ups", [6, 7, 8], unit: "reps"),
                               lift("Sprint", [3.31, 3.30, 3.24], higherIsBetter: false, unit: "s")]
         let changes = TwinChanges.build(input, calendar: calendar)
         XCTAssertEqual(changes.map(\.name), ["Pull-ups", "Squat", "Sprint"])
         let squat = changes.first { $0.name == "Squat" }
-        XCTAssertEqual(squat?.change, "+12.5 kg")
-        XCTAssertEqual(squat?.fromTo, "80 kg → 92.5 kg")
+        XCTAssertEqual(squat?.change, "+10 kg")
+        XCTAssertEqual(squat?.fromTo, "80 kg → 90 kg")
         XCTAssertEqual(changes.first { $0.name == "Sprint" }?.change, "−0.07 s")
     }
 

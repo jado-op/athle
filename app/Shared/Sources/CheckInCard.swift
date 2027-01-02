@@ -7,17 +7,24 @@ extension DailyLoop {
     /// reflection. Nil before anything is known.
     @MainActor
     static func today(_ athlete: Athlete, now: Date = .now) -> (level: TodayReadiness, reason: String)? {
+        decided(athlete, now: now).map { ($0.level, $0.reason) }
+    }
+
+    /// The same, with what asked for it (`TrainingDay.readinessCauses`).
+    @MainActor
+    static func decided(_ athlete: Athlete, now: Date = .now) -> (level: TodayReadiness, reason: String, causes: Set<ReadinessCause>)? {
         let checkIn = AthleteStats.todaysCheckIn(athlete)
         let answers = checkIn.map {
             MorningAnswers(sleepQuality: $0.sleepQuality, sleepHours: $0.sleepHours, energy: $0.energy, soreness: $0.soreness, stress: $0.stress)
         }
-        return readiness(answers: answers, personalBand: checkIn?.readinessBand, pain: PainStore.report(on: now),
-                         yesterday: MindsetStore.yesterdaySignal(now: now),
-                         painFollowUp: PainFollowUp.pending(on: now),
-                         wearable: WearableLoad.reason(ExternalWorkoutStore.recent, now: now,
-                                                       age: PlanGenerator.ageInYears(birthDate: athlete.birthDate, now: now),
-                                                       practiceToday: PracticeSchedule.hasPractice(on: now) ? PracticeSchedule.time(on: now) : nil),
-                         measuredSleep: MeasuredSleepStore.recent(now: now))
+        return ReadinessRule.decided(
+            answers: answers, personalBand: checkIn?.readinessBand, pain: PainStore.report(on: now),
+            yesterday: MindsetStore.yesterdaySignal(now: now),
+            painFollowUp: PainFollowUp.pending(on: now),
+            wearable: WearableLoad.reason(ExternalWorkoutStore.recent, now: now,
+                                          age: PlanGenerator.ageInYears(birthDate: athlete.birthDate, now: now),
+                                          practiceToday: PracticeSchedule.hasPractice(on: now) ? PracticeSchedule.time(on: now) : nil),
+            measuredSleep: MeasuredSleepStore.recent(now: now))
     }
 
     /// How today's training is adjusted (nil: as planned).
@@ -309,7 +316,7 @@ struct CheckInSheet: View {
             let chosen = contextAnswers[question.id]
             let backAction: (() -> Void)? = hasSummary || index > 0 ? { back() } : nil
             QuestionPage(progress: progress, question: question.question,
-                         hint: [question.eyebrow, question.context].compactMap { $0 }.joined(separator: " · "),
+                         hint: [question.eyebrow, question.context].compactMap { $0 }.said(" · "),
                          buttonTitle: chosen == nil ? nil : "Next", onClose: { dismiss() },
                          onBack: backAction, onButton: { next(from: current) }, tone: .body) {
                 AnswerList(question.options.map(\.answer), title: { (answer: ContextQuestion.Answer) -> String in
@@ -535,7 +542,7 @@ struct CheckInSheet: View {
                 Button { edit(from: .sleepHours) } label: {
                     ListRow(systemImage: "moon", color: AppTheme.secondaryText,
                             title: healthHours.map { tr("Sleep · \(SleepMath.label($0))") } ?? "Sleep · not recorded",
-                            detail: sleepQuality.map { tr("Quality: \($0.title.lowercased())") + (lastCheckIn == nil ? "" : " · like yesterday") } ?? "Tap to answer") { editMark }
+                            detail: sleepQuality.map { tr("Quality: \($0.title.lowercased())") + (lastCheckIn == nil ? "" : tr(" · like yesterday")) } ?? "Tap to answer") { editMark }
                 }
                 .buttonStyle(.pressable)
                 // The divider starts at the text: ListRow's 28 pt glyph column + its 14 pt gap.

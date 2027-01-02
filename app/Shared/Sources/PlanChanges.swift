@@ -91,10 +91,10 @@ public enum PlanChanges {
     public static func line(_ change: PlanChange, event: String = "Game", calendar: Calendar = .current, now: Date = .now) -> String {
         let name = dayName(change.date, calendar: calendar, now: now)
         let what = change.before.title == change.after.title
-            ? "\(change.after.title) \(change.before.minutes.map { "\($0)" } ?? "?") → \(change.after.minutes.map { "\($0) min" } ?? "?")"
-            : "\(change.before.title) → \(change.after.title)"
+            ? "\(AppLanguage.t(change.after.title)) \(change.before.minutes.map { "\($0)" } ?? "?") → \(change.after.minutes.map { tr("\($0) min") } ?? "?")"
+            : "\(AppLanguage.t(change.before.title)) → \(AppLanguage.t(change.after.title))"
         let why = cause(change, event: event) ?? (change.after.kind == .off ? nil : change.after.because)
-        return [ "\(name): \(what)", why ].compactMap { $0 }.joined(separator: " · ")
+        return [ "\(name): \(what)", why ].compactMap { $0 }.said(" · ")
     }
 
     /// One headline for a batch: the line itself, or a summary past three days (P4).
@@ -106,7 +106,7 @@ public enum PlanChanges {
                 let name = dayName(change.date, calendar: calendar, now: now)
                 return name == "Today" || name == "Tomorrow" ? name.lowercased() : name
             }
-            return "Your plan changed for " + names.formattedList()
+            return tr("Your plan changed for \(names.formattedList())")
         }
         return tr("Your plan changed on \(changes.count) days")
     }
@@ -126,7 +126,6 @@ public enum PlanChanges {
 private extension Array where Element == String {
     /// "Tuesday and Thursday", "Monday, Tuesday and Friday".
     func formattedList() -> String {
-        guard count > 1 else { return first ?? "" }
-        return dropLast().joined(separator: ", ") + " and " + (last ?? "")
+        PlanExplanation.list(self)
     }
 }

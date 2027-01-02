@@ -98,6 +98,7 @@ struct TabTopBar: View {
     let name: String?
     let title: String
     @Environment(\.topBarAction) private var action
+    @Environment(\.dynamicTypeSize) private var typeSize
     @ObservedObject private var route = TopBarRoute.shared
     @State private var appeared = 0
 
@@ -114,28 +115,45 @@ struct TabTopBar: View {
         return first.systemImage
     }
 
+    private func chipLabel(arrow: Bool) -> some View {
+        HStack(spacing: Space.xs) {
+            Image(systemName: chipImage)
+                .foregroundStyle(status == .active ? AppTheme.secondaryText : AppTheme.brand)
+                .accessibilityHidden(true)
+            // At the accessibility sizes there is room for one letter at most: the symbol stands for it (VoiceOver
+            // reads the day, and the sheet behind it says it in full).
+            if !typeSize.isAccessibilitySize {
+                Text(chipTitle)
+                    .lineLimit(1)
+                    .truncationMode(.tail)
+                    .minimumScaleFactor(0.85)
+            }
+            if arrow {
+                Image(systemName: "chevron.down")
+                    .font(.caption2.weight(.medium))
+                    .foregroundStyle(AppTheme.secondaryText)
+                    .accessibilityHidden(true)
+            }
+        }
+    }
+
     var body: some View {
         HStack(spacing: Space.xs) {
             ProfileButton(name: name)
             TabTitle(title: title)
-                .fixedSize()
+                // Gets its room first; at the largest text it shrinks a little instead of pushing the page off the screen.
+                .minimumScaleFactor(0.6)
+                .layoutPriority(1)
                 .padding(.horizontal, Space.xxs)
-            Spacer(minLength: Space.xxs)
+            if action == nil { Spacer(minLength: 0) }
             if let action {
                 // A normal day: what's on today (the athlete's word), changeable any time. Sick, travel or holiday:
                 // that status.
                 Button { action(.today) } label: {
-                    HStack(spacing: Space.xs) {
-                        Image(systemName: chipImage)
-                            .foregroundStyle(status == .active ? AppTheme.secondaryText : AppTheme.brand)
-                            .accessibilityHidden(true)
-                        Text(chipTitle)
-                            .lineLimit(1)
-                            .truncationMode(.tail)
-                        Image(systemName: "chevron.down")
-                            .font(.caption2.weight(.medium))
-                            .foregroundStyle(AppTheme.secondaryText)
-                            .accessibilityHidden(true)
+                    // A small iPhone gives up the arrow before the words.
+                    ViewThatFits(in: .horizontal) {
+                        chipLabel(arrow: true)
+                        chipLabel(arrow: false)
                     }
                     .font(.footnote.weight(.medium))
                     .foregroundStyle(AppTheme.ink)
@@ -147,8 +165,10 @@ struct TabTopBar: View {
                 }
                 .buttonStyle(.pressable)
                 .accessibilityLabel(tr("Today is: \(chipTitle). Change what's on today."))
+                // All the room the title leaves is the chip's (no spacer to share it with), so "Normal day" isn't cut off
+                // beside empty space.
+                .frame(maxWidth: .infinity, alignment: .trailing)
                 // A long day ("game + something light") truncates instead of pushing search off the screen
-                // (profile, name and search have fixed sizes; the spacer gives way first).
                 Button { action(.search) } label: {
                     Image(systemName: "magnifyingglass")
                         .font(.subheadline)

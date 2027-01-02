@@ -34,11 +34,11 @@ enum HealthTime {
     static func updated(_ date: Date?, prefix: String = "Updated", now: Date = .now) -> String? {
         guard let date else { return nil }
         let calendar = Calendar.current
-        if calendar.isDate(date, inSameDayAs: now) { return prefix + " " + date.formatted(date: .omitted, time: .shortened) }
+        if calendar.isDate(date, inSameDayAs: now) { return AppLanguage.t(prefix) + " " + date.formatted(date: .omitted, time: .shortened) }
         if let yesterday = calendar.date(byAdding: .day, value: -1, to: now), calendar.isDate(date, inSameDayAs: yesterday) {
-            return prefix + " yesterday"
+            return AppLanguage.t(prefix) + " " + AppLanguage.t("yesterday")
         }
-        return prefix + " " + date.formatted(.dateTime.month(.abbreviated).day())
+        return AppLanguage.t(prefix) + " " + date.formatted(.dateTime.month(.abbreviated).day())
     }
 }
 
@@ -123,7 +123,7 @@ struct HealthMetricCard: View {
         .contentShape(Rectangle())
         .onTapGesture(perform: open)
         .accessibilityElement(children: .combine)
-        .accessibilityLabel("\(metric.title): \(summary.shownValue.map { "\(metric.format($0)) \(metric.unit())" } ?? "no reading"). \(summary.line())")
+        .accessibilityLabel("\(AppLanguage.t(metric.title)): \(summary.shownValue.map { "\(metric.format($0)) \(metric.unit())" } ?? tr("no reading")). \(summary.line())")
         .accessibilityAddTraits(.isButton)
         .accessibilityAction(named: "More") { open() }
     }
@@ -163,7 +163,7 @@ struct HealthMetricTile: View {
             }
         }
         .buttonStyle(.pressable)
-        .accessibilityLabel("\(metric.title): \(summary.shownValue.map { "\(metric.format($0)) \(metric.unit())" } ?? "no reading"). \(summary.line())")
+        .accessibilityLabel("\(AppLanguage.t(metric.title)): \(summary.shownValue.map { "\(metric.format($0)) \(metric.unit())" } ?? tr("no reading")). \(summary.line())")
     }
 }
 
@@ -181,7 +181,7 @@ enum HealthNotes {
         case .average:
             guard let current = summary.current, let usual = summary.usual, usual != 0 else { return nil }
             if abs(current - usual) / abs(usual) < 0.03 { return "Your usual" }
-            return tr("\(metric.format(abs(current - usual))) \(current > usual ? "above" : "below") usual")
+            return current > usual ? tr("\(metric.format(abs(current - usual))) above usual") : tr("\(metric.format(abs(current - usual))) below usual")
         }
     }
 }
@@ -350,7 +350,7 @@ struct HealthRecoveryWidget: View {
                                 }
                                 .frame(maxWidth: .infinity)
                                 .accessibilityElement(children: .ignore)
-                                .accessibilityLabel("\(day.date.formatted(.dateTime.weekday(.wide))): \(day.band.map(TwinTrends.readinessWord) ?? "no check-in")")
+                                .accessibilityLabel("\(day.date.formatted(.dateTime.weekday(.wide))): \(AppLanguage.t(day.band.map(TwinTrends.readinessWord) ?? "No check-in"))")
                             }
                         }
                     }
@@ -765,7 +765,7 @@ struct HealthMetricDetail: View {
                     }
                     .cardStyle()
                     Text(([series.latestSource.map { tr("Recorded by \($0)") }, HealthTime.updated(summary.currentDate)].compactMap { $0 }
-                           + ["From Apple Health, compared only with your own usual, never a diagnosis."]).joined(separator: " · "))
+                           + ["From Apple Health, compared only with your own usual, never a diagnosis."]).said(" · "))
                         .font(.footnote)
                         .foregroundStyle(AppTheme.quietText)
                         .fixedSize(horizontal: false, vertical: true)

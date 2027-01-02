@@ -67,7 +67,7 @@ struct PerformanceTile: View {
         .background(AppTheme.glass, in: RoundedRectangle(cornerRadius: Radius.tile, style: .continuous))
         .overlay { RoundedRectangle(cornerRadius: Radius.tile, style: .continuous).strokeBorder(AppTheme.glassEdge, lineWidth: 1) }
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel(tr("\(record.name): best \(record.best.map { record.formatted($0.value) } ?? "none")"))
+        .accessibilityLabel(record.best.map { tr("\(record.name): best \(record.formatted($0.value))") } ?? tr("\(record.name): no best yet"))
     }
 }
 
@@ -151,7 +151,7 @@ struct PerformanceDetailSheet: View {
                         Button("Remove this performance", role: .destructive) { confirmDelete = true }
                             .font(.subheadline)
                             .frame(maxWidth: .infinity)
-                            .confirmationDialog("Remove \(record.name) and all its results?", isPresented: $confirmDelete, titleVisibility: .visible) {
+                            .confirmationDialog(tr("Remove \(record.name) and all its results?"), isPresented: $confirmDelete, titleVisibility: .visible) {
                                 Button("Remove", role: .destructive) {
                                     AcademyStore.save(AcademyStore.removingPerformance(id, in: AcademyStore.load()))
                                     dismiss()

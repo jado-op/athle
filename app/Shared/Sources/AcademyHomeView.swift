@@ -144,7 +144,7 @@ struct AcademyHomeView: View {
         }
         parts.append(AthleteStats.sportName(athlete))
         parts.append(AthleteStats.phaseLabel(PhaseCalculator.phase(today: .now, seasonStart: sport.seasonStart, seasonEnd: sport.seasonEnd)))
-        return parts.joined(separator: " · ")
+        return parts.said(" · ")
     }
 
     private var visibleLines: [KnowledgeLine] { TwinKnowledgeStore.visible(knowledge, state: state) }
@@ -232,6 +232,8 @@ struct AcademyHomeView: View {
             if DemoData.initialTab == .academy, DemoData.initialSheet == "intake" { showingInterview = true }
             // Screenshots: `-tab academy -sheet week` opens "Your last 7 days".
             if DemoData.initialTab == .academy, DemoData.initialSheet == "week" { showingWeek = true }
+            // `-tab academy -sheet tell`, with the words in `-intent.tellText "…"`.
+            if DemoData.initialTab == .academy, DemoData.initialSheet == "tell" { showingTell = true }
             openPendingBriefing()
             openPendingInterview()
             openPendingTwinSheet()
@@ -239,6 +241,11 @@ struct AcademyHomeView: View {
         .task { await health.load() }
         .onChange(of: scenePhase) { _, phase in
             if phase == .active { reload(); Task { await health.load() } }
+        }
+        // The exercises arrived while the twin was open (a new phone, an update).
+        .onReceive(NotificationCenter.default.publisher(for: CatalogueLoader.changed)) { _ in
+            catalogue = Catalogue()
+            reload()
         }
         // A workout from Health imported or answered while the twin is open.
         .onChange(of: athlete.sessions.count) { reload() }
@@ -445,7 +452,7 @@ struct AcademyHomeView: View {
         return VStack(alignment: .leading, spacing: Space.xs) {
             // Whose twin, then one quiet line: the sport, the season, how much it has seen.
             Headline([.strong(name.isEmpty ? "Your twin" : name)], size: 36)
-            Text(headerFacts.joined(separator: " · "))
+            Text(headerFacts.said(" · "))
                 .font(.subheadline)
                 .foregroundStyle(AppTheme.secondaryText)
                 .fixedSize(horizontal: false, vertical: true)
@@ -456,7 +463,8 @@ struct AcademyHomeView: View {
     private var headerFacts: [String] {
         var facts = [meta]
         if let seasonNote { facts.append(seasonNote) }
-        if let report { facts.append(countedNoun(report.counts.weeks, "week") + " of your data") }
+        // Not on day one: a week of data is one that has passed.
+        if let report, report.counts.days >= 7 { facts.append(tr("\(countedNoun(report.counts.weeks, "week")) of your data")) }
         return facts
     }
 
@@ -610,7 +618,7 @@ struct AcademyHomeView: View {
                     correctedNote = nil
                     reload()
                 } label: {
-                    Text(tr("Show \(hiddenCount) hidden \(hiddenCount == 1 ? "line" : "lines") again"))
+                    Text(hiddenCount == 1 ? tr("Show 1 hidden line again") : tr("Show \(hiddenCount) hidden lines again"))
                         .font(.subheadline.weight(.medium))
                         .frame(maxWidth: .infinity, minHeight: Layout.barButton)
                 }
@@ -649,7 +657,7 @@ struct AcademyHomeView: View {
                 Text("Your goals")
                     .font(.subheadline.weight(.medium))
                     .foregroundStyle(AppTheme.secondaryText)
-                Text("Workouts lean towards " + goals.joined(separator: ", ").lowercased() + ".")
+                Text(tr("Workouts lean towards \(goals.map { AppLanguage.t($0).inSentence }.joined(separator: ", "))."))
                     .font(.body)
                     .foregroundStyle(AppTheme.ink)
                     .fixedSize(horizontal: false, vertical: true)

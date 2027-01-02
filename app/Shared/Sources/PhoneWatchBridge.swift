@@ -29,6 +29,12 @@ public final class PhoneWatchBridge: NSObject, WCSessionDelegate, @unchecked Sen
         if !session.receivedApplicationContext.isEmpty {
             receive(session.receivedApplicationContext)
         }
+        // Said while the connection wasn't up: sent now. The phone files each report once.
+        if activationState == .activated, session.outstandingUserInfoTransfers.isEmpty,
+           let open = WatchPain.pending(WatchTodayPayload.loadFromDevice()) {
+            session.transferUserInfo(["day": DayKey.of(Date(timeIntervalSince1970: open.at)), "pain": true, "painAt": open.at,
+                                      "painAreas": open.areas.map(\.rawValue).sorted(), "painLevel": PainLevel.some.rawValue])
+        }
         #endif
     }
 
@@ -53,10 +59,11 @@ public final class PhoneWatchBridge: NSObject, WCSessionDelegate, @unchecked Sen
         let level = (userInfo["painLevel"] as? String).flatMap(PainLevel.init(rawValue:))
         let pushUps = userInfo["pushUpsTotal"] as? Int
         let checkIn = WatchCheckInInbox.Entry(day: day, userInfo: userInfo)
+        let painAt = userInfo["painAt"] as? Double
         Task { @MainActor in
             if let pushUps { PushUpStore.applyWatch(total: pushUps, on: day) }
             if let checkIn { WatchCheckInInbox.add(checkIn) }
-            Self.apply(day: day, hardness: hardness, body: body, pain: pain, areas: areas, level: level)
+            Self.apply(day: day, hardness: hardness, body: body, pain: pain, areas: areas, level: level, painAt: painAt)
         }
     }
 
@@ -64,14 +71,16 @@ public final class PhoneWatchBridge: NSObject, WCSessionDelegate, @unchecked Sen
     /// one for that day yet; pain only when none is reported.
     @MainActor
     static func apply(day: String, hardness: Int?, body: Int?, pain: Bool, areas: [PainArea] = [], level: PainLevel? = nil,
-                      calendar: Calendar = .current) {
+                      painAt: Double? = nil, calendar: Calendar = .current) {
         let parts = day.split(separator: "-").compactMap { Int($0) }
         guard parts.count == 3, let date = calendar.date(from: DateComponents(year: parts[0], month: parts[1], day: parts[2])) else { return }
         if hardness != nil || body != nil, MindsetStore.reflection(on: date, calendar: calendar) == nil {
             MindsetStore.saveEvening(hardness: hardness, body: body, practice: nil, wentWell: [], needsWork: [], learned: nil, on: date, calendar: calendar)
         }
         // Where it hurts, said on the Watch: merged into the day's report (a head always wins: pause).
-        if pain {
+        if pain, painAt.map({ WatchPain.acknowledge($0) }) ?? true {
+            // The plan changes now, not at the next app open, and goes back to the Watch (stage 1C).
+            defer { NotificationCenter.default.post(name: WeeklyPlan.inputsChanged, object: nil) }
             let existing = PainStore.report(on: date, calendar: calendar)
             let said = areas.isEmpty ? [PainArea.other] : areas
             if existing == nil || !areas.isEmpty {
@@ -99,6 +108,10 @@ public final class PhoneWatchBridge: NSObject, WCSessionDelegate, @unchecked Sen
     public func sendToPhone(day: String, hardness: Int? = nil, body: Int? = nil, pain: Bool = false,
                             painAreas: [PainArea] = [], painLevel: PainLevel? = nil, pushUpsTotal: Int? = nil,
                             checkIn: WatchCheckInInbox.Entry? = nil) {
+        // Kept on the wrist first: it counts there whether or not the phone can be reached.
+        let plan = WatchTodayPayload.loadFromDevice()
+        var painAt: Double?
+        if pain { for area in painAreas { painAt = WatchPain.report(area, plan: plan) } }
         guard WCSession.isSupported(), WCSession.default.activationState == .activated else { return }
         var info: [String: Any] = ["day": day, "pain": pain]
         if let checkIn { info.merge(checkIn.userInfo) { _, new in new } }
@@ -106,6 +119,7 @@ public final class PhoneWatchBridge: NSObject, WCSessionDelegate, @unchecked Sen
         if let body { info["body"] = body }
         if !painAreas.isEmpty { info["painAreas"] = painAreas.map(\.rawValue) }
         if let painLevel { info["painLevel"] = painLevel.rawValue }
+        if let painAt { info["painAt"] = painAt }
         if let pushUpsTotal { info["pushUpsTotal"] = pushUpsTotal }
         WCSession.default.transferUserInfo(info)
     }

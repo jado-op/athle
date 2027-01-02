@@ -181,6 +181,54 @@ final class WorkoutEngineTests: XCTestCase {
         XCTAssertTrue(decision.reasons.contains(.lowReadiness))
     }
 
+    /// A sore knee lightened the day and the page said "Your check-in was below your normal" to an athlete who never
+    /// checked in. The plan is the same whatever asked for it; only the words follow the cause.
+    func testALighterDayNamesWhatMadeItLighter() throws {
+        let checkIn = day("tennis", phase: .offSeason, readiness: .belowNormal)
+        let usual = build(checkIn, sport: "tennis")
+        XCTAssertTrue(usual.0.reasons.contains(.belowNormalReadiness))
+        for (cause, code) in [(ReadinessCause.pain, PlanReason.lighterDay), (.shortNight, .shortNight), (.hardWorkout, .hardWorkoutLately),
+                              (.maybeIll, .maybeIll), (.hardYesterday, .lighterDay)] {
+            var other = checkIn
+            other.readinessCauses = [cause]
+            let (decision, session) = build(other, sport: "tennis")
+            XCTAssertTrue(decision.reasons.contains(.lighterDay))
+            XCTAssertTrue(decision.reasons.contains(code), cause.rawValue)
+            XCTAssertFalse(decision.reasons.contains(.belowNormalReadiness), cause.rawValue)
+            XCTAssertEqual(session.items.map(\.itemSlug), usual.1.items.map(\.itemSlug), "the words change, never the workout")
+            XCTAssertEqual(session.estimatedMinutes, usual.1.estimatedMinutes)
+            let said = try XCTUnwrap(session.explanation)
+            let words = ([said.summary] + said.parts.map(\.answer)).joined(separator: " ")
+            XCTAssertFalse(words.contains("check-in"), words)
+            XCTAssertTrue(words.contains("easier"), "one notch easier still stands: \(words)")
+            XCTAssertFalse((PlanExplanation.because(decision.reasons) ?? "").contains("your normal"))
+            XCTAssertNil(PlanExplanation.lockScreenBecause(decision.reasons.filter { [.lighterDay, code].contains($0) }), "never on a Lock Screen")
+        }
+        var low = day("tennis", phase: .offSeason, readiness: .low)
+        low.readinessCauses = [.pain]
+        low.painAreas = [.knee]
+        XCTAssertEqual(build(low, sport: "tennis").1.explanation?.summary, "Because you reported pain, your training is reduced today.")
+    }
+
+    /// "Range for your hip flexors" stood behind seven exercises, an ankle one and a shoulder one among them.
+    func testEveryExerciseIsNamedWithTheReasonItWasPickedFor() throws {
+        for sport in ["tennis", "soccer", "swimming-diving"] {
+            for readiness in [ReadinessLevel.normal, .low] {
+                let today = day(sport, phase: .offSeason, readiness: readiness)
+                let session = build(today, sport: sport).1
+                let answer = try XCTUnwrap(session.explanation?.parts.first { $0.question == "Why these exercises?" }?.answer)
+                for item in session.items where item.block != nil {
+                    let name = try XCTUnwrap(Self.catalogue.item(item.itemSlug)?.name)
+                    // What follows the names this one stands with is its own reason.
+                    let told = answer.components(separatedBy: name).dropFirst().contains { rest in
+                        rest.range(of: ": ").map { rest[$0.upperBound...].hasPrefix(item.rationale) } ?? false
+                    }
+                    XCTAssertTrue(told, "\(name) (\(item.rationale)): \(answer)")
+                }
+            }
+        }
+    }
+
     // Lower-body patterns alternate through the week.
     func testMainLowerPatternAlternates() {
         let afterSquat = RecentLoad(days: [DayLoad(daysAgo: 2, lowerPattern: "squat", upperPattern: "push", sessionType: .gymDevelopment)])

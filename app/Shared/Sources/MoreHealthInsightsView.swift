@@ -116,7 +116,7 @@ struct MoreHealthInsightsView: View {
             VStack(alignment: .leading, spacing: 0) {
                 Headline([.soft("More insights into "), .strong("your health.")], size: 34)
                 if let measured = HealthTime.updated(model.snapshot.lastMeasured, prefix: "last measured") {
-                    Text("From Apple Health · " + measured)
+                    Text(["From Apple Health", measured].said(" · "))
                         .font(.footnote)
                         .foregroundStyle(AppTheme.quietText)
                         .padding(.top, Space.xs)
@@ -275,14 +275,9 @@ struct HealthInsightsSection: View {
     /// "Sleep, heart, activity and body · 14 measurements"
     private var countLine: String {
         let names = model.sections.map { $0.category.title.lowercased() }.filter { $0 != "this morning" }
-        let list: String
-        switch names.count {
-        case 0: list = ""
-        case 1: list = names[0]
-        default: list = names.dropLast().joined(separator: ", ") + " and " + names[names.count - 1]
-        }
+        let list = PlanExplanation.list(names)
         let count = model.widgets.count
-        let cards = "\(count) \(count == 1 ? "card" : "cards")"
+        let cards = count == 1 ? tr("1 card") : tr("\(count) cards")
         guard let first = list.first else { return cards }
         let capitalised = String(first).uppercased() + String(list.dropFirst())
         return capitalised + " · " + cards

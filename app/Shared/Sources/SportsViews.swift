@@ -170,7 +170,8 @@ struct SportsManagerSheet: View {
                         } label: { Label("Add a sport", systemImage: "plus") }
                         .buttonStyle(.secondary)
                         if !canAdd {
-                            Text(tr("Free covers one sport, and you can change it \(ProLimits.freeSportSwitchesPerMonth) times a month\(SportSwitchLedger.remaining.map { " (\($0) left)" } ?? ""). Pro adds every sport you play."))
+                            Text(SportSwitchLedger.remaining.map { tr("Free covers one sport, and you can change it \(ProLimits.freeSportSwitchesPerMonth) times a month (\($0) left). Pro adds every sport you play.") }
+                ?? tr("Free covers one sport, and you can change it \(ProLimits.freeSportSwitchesPerMonth) times a month. Pro adds every sport you play."))
                                 .font(.caption)
                                 .foregroundStyle(AppTheme.secondaryText)
                                 .frame(maxWidth: .infinity)

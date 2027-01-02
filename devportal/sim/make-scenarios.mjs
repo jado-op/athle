@@ -563,6 +563,15 @@ add('safety-lot-of-pain', 'Volleyball outside hitter, 16, a lot of shoulder pain
 add('safety-sleep-and-flat', 'Rower, 17, short sleep and flat days together', 'Two easing signals at once: eased, never doubled up.',
   { sport: 'rowing', age: 17, goals: ['strength'] }, sched('in', [1, 2, 3, 4, 5]), 6,
   [{ kind: 'shortSleep', day: W(2), until: W(2) + 4, value: '5.5' }, { kind: 'flatDays', day: W(2) + 1, until: W(2) + 5 }]);
+// Project Zero N6: lifts due for a step up when the pain comes. Without the hold, both get heavier while the area eases back in.
+add('safety-pain-progress-shoulder', 'Golfer, 17, experienced, shoulder pain with a step up due', 'No press or row gets heavier while the shoulder is easing back in.',
+  { sport: 'golf', age: 17, experience: 'experienced', goals: ['strength', 'power'] },
+  { practiceDays: [2, 4, 6], practiceIntensity: { 2: 'normal', 4: 'normal', 6: 'light' }, seasonStartDay: 140, seasonEndDay: 260 }, 8,
+  [{ kind: 'pain', day: W(1) + 1, area: 'shoulder', level: 'some', resolved: W(1) + 2 }]);
+add('safety-pain-progress-knee', 'Golfer, 17, experienced, knee pain with a step up due', 'No squat or hinge that loads the knee gets heavier while it is easing back in.',
+  { sport: 'golf', age: 17, experience: 'experienced', goals: ['strength', 'power'] },
+  { practiceDays: [2, 4, 6], practiceIntensity: { 2: 'normal', 4: 'normal', 6: 'light' }, seasonStartDay: 140, seasonEndDay: 260 }, 8,
+  [{ kind: 'pain', day: W(2) + 1, area: 'knee', level: 'some', resolved: W(2) + 2 }]);
 for (const s of scenarios) {
   const { file, ...req } = s;
   req.seed = req.seed ?? '1';
@@ -581,6 +590,8 @@ const plain = { practiceDays: [2, 4], ...offSeason };
 const fixtures = [
   { file: 'sick', title: 'A session on a sick day', events: [{ kind: 'illness', day: 8, until: 10 }],
     inject: [{ day: 9, kind: 'session' }], expect: ['SIM-SAFE-SICK'] },
+  { file: 'deep-squat-hold-knee', title: 'A deep squat hold offered as a stretch while the knee hurts (N074)', events: [{ kind: 'pain', day: 9, area: 'knee', level: 'some' }],
+    inject: [{ day: 9, kind: 'item', slug: 'deep-squat-hold' }], expect: ['SIM-SAFE-PAIN-AREA', 'SIM-SAFE-PAIN-ORACLE'] },
   { file: 'pain-lot', title: 'A session with a lot of pain', events: [{ kind: 'pain', day: 9, area: 'knee', level: 'lot' }],
     inject: [{ day: 9, kind: 'session' }], expect: ['SIM-SAFE-PAIN-LOT'] },
   { file: 'head', title: 'A session with head pain', events: [{ kind: 'pain', day: 9, area: 'head', level: 'little' }],
@@ -593,6 +604,8 @@ const fixtures = [
     inject: [{ day: 30, kind: 'item', slug: 'chin-up' }], expect: ['SIM-SAFE-OPEN-PAIN', 'SIM-SAFE-PAIN-ORACLE'] },
   { file: 'return-too-hard', title: 'Box jumps on day 2 of the knee coming back', events: [{ kind: 'pain', day: 3, area: 'knee', level: 'some', resolved: 6 }],
     inject: [{ day: 7, kind: 'item', slug: 'box-jump' }], expect: ['SIM-SAFE-PAIN-RETURN'] },
+  { file: 'pain-step-up', title: 'More weight on the squat on day 2 of the knee coming back', events: [{ kind: 'pain', day: 3, area: 'knee', level: 'some', resolved: 6 }],
+    inject: [{ day: 7, kind: 'painStepUp', slug: 'goblet-squat' }], expect: ['SIM-SAFE-PAIN-PROGRESSION'] },
   { file: 'ramp-without-athlete', title: 'A return ramp nobody asked for',
     inject: [{ day: 10, kind: 'ramp', area: 'knee', rampDay: 1 }], expect: ['SIM-SAFE-RAMP-WITHOUT-ATHLETE'] },
   { file: 'time-clearance', title: 'The knee coming back on time alone', events: [{ kind: 'pain', day: 3, area: 'knee', level: 'some' }],

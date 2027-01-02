@@ -49,8 +49,11 @@ public struct HeartMorning: Sendable, Equatable {
     /// only next to another sign — a warm room or a cycle phase alone changes nothing.
     public var signs: Int {
         let core = [raised, variabilityLow, breathingRaised].filter { $0 }.count
-        return core + (temperatureRaised && core > 0 ? 1 : 0)
+        return core + (temperatureCounts ? 1 : 0)
     }
+
+    /// Raised wrist temperature next to at least one other sign: the only way it may count anywhere.
+    public var temperatureCounts: Bool { temperatureRaised && (raised || variabilityLow || breathingRaised) }
 
     /// The plain lines behind the signs that aren't resting heart rate (for the recovery card).
     public var otherSignLines: [String] {
@@ -75,7 +78,7 @@ public struct HeartMorning: Sendable, Equatable {
         if variabilityLow { parts.append("heart rate variability lower") }
         if breathingRaised { parts.append("breathing rate higher") }
         if temperatureRaised { parts.append("wrist temperature higher") }
-        let list = parts.count == 2 ? tr("\(parts[0]) and \(parts[1])") : parts.dropLast().joined(separator: ", ") + " and " + (parts.last ?? "")
+        let list = PlanExplanation.list(parts)
         return tr("Your watch saw your \(list) than your usual over the last few days. ") + ending
     }
 }

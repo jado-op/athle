@@ -75,7 +75,8 @@ public struct WidgetSnapshot: Codable, Sendable, Equatable {
 
 @MainActor
 enum WidgetSnapshotWriter {
-    static func write(for athlete: Athlete, week: GeneratedWeek?) {
+    /// What the widget will say, without writing it.
+    static func snapshot(for athlete: Athlete, week: GeneratedWeek?) -> WidgetSnapshot {
         let calendar = Calendar.current
         let today = Date.now
         let checkIn = AthleteStats.todaysCheckIn(athlete)
@@ -94,7 +95,7 @@ enum WidgetSnapshotWriter {
             day: today,
             sportName: AthleteStats.sportName(athlete),
             sessionTitle: adjusted?.title,
-            sessionMinutes: adjusted?.estimatedMinutes,
+            sessionMinutes: adjusted?.knownMinutes,
             exerciseCount: adjusted?.items.count ?? 0,
             isGameDay: athlete.competitions.contains { calendar.isDateInToday($0.date) },
             checkedIn: checkIn != nil,
@@ -123,6 +124,11 @@ enum WidgetSnapshotWriter {
             snapshot.tomorrowMinutes = day.minutes
             snapshot.tomorrowWhy = off && day.title != PlanRecord.cantTrain ? nil : day.publicBecause
         }
+        return snapshot
+    }
+
+    static func write(for athlete: Athlete, week: GeneratedWeek?) {
+        let snapshot = Self.snapshot(for: athlete, week: week)
         guard let url = WidgetSnapshot.fileURL, let data = try? JSONEncoder().encode(snapshot) else { return }
         try? data.write(to: url, options: .atomic)
         #if canImport(WidgetKit)

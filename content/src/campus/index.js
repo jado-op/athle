@@ -8,6 +8,7 @@ import path from 'node:path';
 import { CLAIMS, LESSONS, SOURCES, VISUALS } from './all.js';
 import { CONCEPTS } from './curriculum.js';
 import { SUBCATEGORIES } from './taxonomy.js';
+import { isPublished } from './publication.js';
 import { eligibility } from './legacy.js';
 import { KIND_FOR_VERDICT, SCENARIO_KINDS } from './scenario-kinds.js';
 import { shippedGraph, shippedGraphProblems, shippedGraphTexts, validateGraph } from './graph.js';
@@ -141,7 +142,7 @@ export function appLessonIDsIfPresent() {
 }
 
 export function campusPayload({ appLessonIDs = appLessonIDsIfPresent() } = {}) {
-  const published = LESSONS.filter((l) => (l.publish ?? 'published') === 'published');
+  const published = LESSONS.filter(isPublished);
   const claimIDs = new Set(), visualIDs = new Set();
   for (const l of published) for (const b of l.blocks) {
     if (b.type === 'evidence') b.claimIDs.forEach((id) => claimIDs.add(id));

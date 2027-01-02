@@ -11,6 +11,10 @@ struct BodyToday: Equatable {
     var recovery: BodyScores.Recovery?
     var strain: BodyScores.Strain
     var muscles: [BodyScores.Muscle]
+    /// Today's check-in is in: an empty Recovery is then still learning, not waiting for the check-in.
+    var checkedIn = false
+    /// Something was ever logged (a workout, a practice, a game). Without it, "ready" and "rest" would be guesses.
+    var hasHistory = true
 
     static let empty = BodyToday(sleepLast: nil, sleepUsual: nil, recovery: nil, strain: BodyScores.strain([]), muscles: [])
 }
@@ -35,7 +39,8 @@ enum BodyScoresStore {
         input.sleepUsual = usual
         input.checkInZ = athlete.checkIns.first { calendar.isDate($0.date, inSameDayAs: now) }?.readinessZ
         input.breathingRaised = morning.breathingRaised
-        input.temperatureRaised = morning.temperatureRaised
+        // Never on its own (a cycle, a warm room): only next to another sign, the rule `HeartMorning.signs` uses.
+        input.temperatureRaised = morning.temperatureCounts
         var recovery = BodyScores.recovery(input)
         // Sick or concussed: the body is busy getting well, whatever the watch says.
         let status = DayStatusStore.status()
@@ -64,8 +69,12 @@ enum BodyScoresStore {
 
         var tired: Set<GymRegion> = []
         for (region, level) in AthleteContextStore.signals(on: now).fatigue where level >= 2 { tired.insert(region) }
-        let muscles = history.map { BodyScores.muscles($0, tired: tired) } ?? []
-        return BodyToday(sleepLast: last, sleepUsual: usual, recovery: recovery, strain: BodyScores.strain(efforts), muscles: muscles)
+                let hasHistory = !athlete.sessions.isEmpty || !PracticeLogStore.logs.isEmpty || !games.isEmpty
+            || athlete.competitions.contains { $0.date < now } || !ExternalWorkoutStore.recent.isEmpty
+        // Nothing ever logged: no region is "ready", it is unknown.
+        let muscles = hasHistory ? history.map { BodyScores.muscles($0, tired: tired) } ?? [] : []
+        return BodyToday(sleepLast: last, sleepUsual: usual, recovery: recovery, strain: BodyScores.strain(efforts), muscles: muscles,
+                         checkedIn: athlete.checkIns.contains { calendar.isDate($0.date, inSameDayAs: now) }, hasHistory: hasHistory)
     }
 
     /// Hours asleep by morning: the check-in's answer, a measured night over it (measured counts for more).
@@ -280,7 +289,7 @@ struct BodyScoreDetail: View {
                 HStack(spacing: Space.s) {
                     MuscleScoreBox(score: muscle.score)
                     VStack(alignment: .leading, spacing: Space.xxs) {
-                        Text("\(muscle.label) · \(muscle.word)").font(.body).foregroundStyle(AppTheme.ink)
+                        Text([muscle.label, muscle.word].said(" · ")).font(.body).foregroundStyle(AppTheme.ink)
                         Text(muscle.reason).font(.footnote).foregroundStyle(AppTheme.secondaryText)
                     }
                     Spacer(minLength: 0)
@@ -309,16 +318,11 @@ struct BodyScoreDetail: View {
     private var explanation: String {
         switch kind {
         case .recovery:
-            return "Your recovery compares this morning with your own usual: heart rate variability, resting heart, last night's sleep "
-                + "and your check-in. 67 % and up is recovered, 34–66 % moderate, 33 % and under low. It describes your body; "
-                + "your plan still decides from everything ATHLE knows, and pain always goes its own way."
+            return "Your recovery compares this morning with your own usual: heart rate variability, resting heart, last night's sleep and your check-in. 67 % and up is recovered, 34–66 % moderate, 33 % and under low. It describes your body; your plan still decides from everything ATHLE knows, and pain always goes its own way."
         case .strain:
-            return "Strain adds up minutes × effort for everything you did today — workouts, practice, games — on a curve where each "
-                + tr("extra hour counts a bit less. Minutes nobody rated count as moderate (\(BodyScores.unratedEffort) of 10). ")
-                + "It's not a target: rest days are part of training."
+            return tr("Strain adds up minutes × effort for everything you did today — workouts, practice, games — on a curve where each extra hour counts a bit less. Minutes nobody rated count as moderate (\(BodyScores.unratedEffort) of 10). It's not a target: rest days are part of training.")
         case .muscles:
-            return "Each region gets the rest your gym plan gives it after hard work (legs about three days, upper body two, core "
-                + "a day), longer after a hard run or game on the legs, or when you said they're tired."
+            return "Each region gets the rest your gym plan gives it after hard work (legs about three days, upper body two, core a day), longer after a hard run or game on the legs, or when you said they're tired."
         }
     }
 }
@@ -347,9 +351,9 @@ struct TwinBodyWidgets: View {
     @Environment(\.accessibilityVoiceOverEnabled) private var voiceOver
     @State private var tick = 0
 
-    /// The biggest changes, without the lift the Strength widget already shows.
+    /// The biggest improvements (never a longer week or a later bedtime under that title), without the lift the Strength widget already shows.
     private var improvements: [TwinChange] {
-        Array(changes.filter { change in strength.map { change.name != $0.name } ?? true }.sorted { $0.size > $1.size }.prefix(5))
+        Array(changes.filter { $0.better == true }.filter { change in strength.map { change.name != $0.name } ?? true }.sorted { $0.size > $1.size }.prefix(5))
     }
 
     var body: some View {
@@ -390,7 +394,7 @@ struct TwinBodyWidgets: View {
                 .lineLimit(1).minimumScaleFactor(0.8)
             if week.count > 1 { TwinSparkline(points: week, tone: AppTheme.ink).frame(height: 22) }
         }
-        .accessibilityLabel(tr("Sleep, last 7 nights: \(average.map(BodyScores.hours) ?? "none") a night"))
+        .accessibilityLabel(average.map { tr("Sleep, last 7 nights: \(BodyScores.hours($0)) a night") } ?? tr("Sleep, last 7 nights: no data"))
     }
 
     private var hrvWidget: some View {
@@ -404,7 +408,7 @@ struct TwinBodyWidgets: View {
                 .lineLimit(1).minimumScaleFactor(0.8)
             if recent.count > 1 { TwinSparkline(points: recent, tone: AppTheme.ink).frame(height: 22) }
         }
-        .accessibilityLabel(tr("Heart rate variability: \(recent.last.map { "\(Int($0.value.rounded())) milliseconds" } ?? "no data")"))
+        .accessibilityLabel(recent.last.map { tr("Heart rate variability: \(Int($0.value.rounded())) milliseconds") } ?? tr("Heart rate variability: no data"))
     }
 
     private var strengthWidget: some View {

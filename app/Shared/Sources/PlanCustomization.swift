@@ -59,6 +59,18 @@ public struct CustomWorkout: Codable, Sendable, Hashable, Identifiable {
         max(1, items.reduce(0) { $0 + PlanGenerator.estimatedMinutes(dose: $1.dose, restSec: $1.restSec) })
     }
 
+    /// Whether it can be done in the time and with the equipment told for a day (nil: nothing was told about it). The longer
+    /// of the two estimates counts: a limit that was said is a limit.
+    public func fits(minutes: Int?, equipment: Set<String>?, catalogue: Catalogue) -> Bool {
+        if let minutes {
+            let planned = session(date: .now, catalogue: catalogue).items
+            let measured = SessionDuration.of(planned, loaded: { catalogue.item($0).map(SessionDuration.isLoaded) ?? false }, conditioningMinutes: nil)
+            guard max(estimatedMinutes, measured.totalMinutes) <= minutes else { return false }
+        }
+        guard let equipment else { return true }
+        return items.allSatisfy { catalogue.item($0.itemSlug).map { PlanGenerator.hasEquipment($0, available: equipment) } ?? true }
+    }
+
     /// As a session the app can show, start and log.
     public func session(date: Date, catalogue: Catalogue? = nil, slot: Int? = nil,
                         rationale: String = "You chose this one.") -> GeneratedSession {

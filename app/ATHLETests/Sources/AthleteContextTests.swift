@@ -293,6 +293,28 @@ final class AthleteContextTests: XCTestCase {
         }
     }
 
+    /// Undo inside a longer note: the part before that day may already be over, which is not the athlete changing their mind.
+    func testTakingBackADayInsideANoteThatBeganEarlier() throws {
+        func note(_ from: Int, _ until: Int, _ tags: [String], _ status: ContextResolution) -> AthleteContextEvent {
+            var event = AthleteContextEvent(createdAt: morning(0), from: dayStart(from), until: dayStart(until), kind: .equipment, source: .tellATHLE,
+                                            reported: tags, equipment: tags)
+            event.status = status
+            return event
+        }
+        let whole = note(0, 5, ["dumbbell"], .superseded), early = note(0, 1, ["dumbbell"], .expired)
+        let told = note(2, 2, ["none"], .open), later = note(3, 5, ["dumbbell"], .open)
+        let added = [early, told, later].map(\.id)
+        let back = try XCTUnwrap(AthleteContext.takingBack(added: added, replaced: [whole.id], in: [whole, early, told, later]))
+        XCTAssertEqual(back.map(\.id), [whole.id])
+        XCTAssertEqual(back.first?.status, .open)
+        XCTAssertEqual(AthleteContext.signals(back, on: morning(2), calendar: calendar).equipment, ["dumbbell"])
+        // Answered or replaced since: the later word stays.
+        var answered = later
+        answered.status = .superseded
+        XCTAssertNil(AthleteContext.takingBack(added: added, replaced: [whole.id], in: [whole, early, told, answered]))
+        XCTAssertNil(AthleteContext.takingBack(added: added, replaced: [whole.id], in: [whole, early, told]))
+    }
+
     func testNewEquipmentReplacesTheOldForTheSameDays() {
         let none = AthleteContextEvent(from: dayStart(1), until: dayStart(4), kind: .equipment, source: .tellATHLE, equipment: [])
         let better = AthleteContextEvent(from: dayStart(2), until: dayStart(4), kind: .equipment, source: .tellATHLE, equipment: ["dumbbell", "cable-machine"])

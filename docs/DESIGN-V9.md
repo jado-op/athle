@@ -4,6 +4,51 @@ The owner sent 14 reference shots on 2026-12-07: a half-marathon running app con
 pastel cards and dotted footprints. Their brief: "Redesign the whole App after these pictures… the foot graphic: put
 the twin overview into the exact same style… really think through how to do it the smartest way possible."
 
+## How we design (standing direction)
+
+Dominik, 2026-12-26 ([P10](DECISIONS.md)). It holds for every feature, alongside the look below. Intelligence, architecture and what the
+athlete touches are built together: a feature without an intended experience isn't finished, however good its logic.
+
+**ATHLE feels** intelligent, premium, athletic, calm, precise, personal, alive and effortless, and is recognizable without its logo.
+Not: a generic fitness dashboard, cards inside cards, gradients without a job, numbers nobody uses, an interface that looks generated.
+
+**Before the code**, answer in one line each: the athlete's problem · what they want · what they already understand · what must be clear at once ·
+which information is really needed · the most natural way to do it · what can go · whether something fundamentally better exists.
+Picture the ideal interaction first; then find the simplest way to build it. For a major new experience, make two or three *different*
+versions that can be tapped, fed by real decisions, and choose by ease, number of taps, hierarchy, feeling, use, accessibility, effort,
+consistency and whether it holds for other athletes ([example](project-one/day-change/README.md)).
+
+**Every button and gesture**
+
+| Ask | |
+|---|---|
+| Purpose | Needed at all? Could it happen by itself, or in something that exists? |
+| Place | Where it's expected; one clear main action; reachable with one thumb, walking or between sets |
+| Look | The label says what will happen. Enough contrast, at every text size |
+| Behaviour | Tapped twice, not possible now, loading, offline, failed, change of mind, undo, harm by accident |
+| Answer | Movement, haptic, open in place, a new screen, or deliberately nothing |
+
+**Every state that really occurs:** first use · returning · full, missing and partial data · no wearable · no account · offline · loading · done · failed ·
+out of date · empty history · interrupted · after a restart · cancelled · edited · a safety hold · small and large phone · large text · VoiceOver ·
+Reduce Motion · light · dark · the longest translation. A screen that is only beautiful with perfect demo data is unfinished.
+
+**Motion** shows what caused what, what moved and where something went. It never delays, never covers safety, and has a still version.
+
+**Adapts to the moment** (morning, school, before, during and after training, rest, competition, travel, coming back), while navigation and
+controls stay where they are. Never pretend to know the athlete better than the data does.
+
+**One foundation:** the tokens and pieces of `DesignSystem`, `DesignV8` and `DesignV9`. Reuse first; a new shared piece only when it is needed a second time.
+Wording and places follow the newest agreed interface rules (Jacob's canon, once it is on master).
+
+**Look at the real render** before calling it done: alignment, spacing, clipping, wrapping, contrast, touch targets, scrolling, keyboard, timing,
+languages, small screen. Go through it as an athlete with one hand between sets, as a first-time user, and as someone with five seconds. Then ask
+again: simpler, more natural, more beautiful, less effort, clearer, more useful? Refine, then report.
+Review pictures come from `review-pictures.yml`; it sends nothing to App Store Connect and starts no distribution.
+
+**Done has eight levels. Name each one separately, open ones included:** logic implemented · interface implemented · interaction verified ·
+automated tests passed · visually inspected · accessibility checked · verified on a device · validated with athletes.
+Passing tests are never proof that something looks right.
+
 ## What the reference does
 
 | Element | In the shots | What it does for the reader |

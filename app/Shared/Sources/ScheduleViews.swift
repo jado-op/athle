@@ -271,7 +271,7 @@ struct ScheduleSheet: View {
                                             .contentShape(Capsule())
                                     }
                                     .buttonStyle(.pressable)
-                                    .accessibilityLabel("\(symbols[weekday - 1]): \(kind.name)")
+                                    .accessibilityLabel("\(symbols[weekday - 1]): \(AppLanguage.t(kind.name))")
                                     .accessibilityAddTraits(on ? .isSelected : [])
                                 }
                             }

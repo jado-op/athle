@@ -55,6 +55,29 @@ public struct AthleteKit: Sendable {
 }
 
 public enum SessionBuilder {
+    /// A sport's load area ("hip-flexors") as the athlete reads it.
+    static func areaWord(_ area: String) -> String {
+        switch area {
+        case "achilles": AppLanguage.t("Achilles tendon")
+        case "ankles": AppLanguage.t("ankles")
+        case "elbow", "elbows": AppLanguage.t("elbows")
+        case "fingers": AppLanguage.t("fingers")
+        case "forearms": AppLanguage.t("forearms")
+        case "groin": AppLanguage.t("groin")
+        case "hamstrings": AppLanguage.t("hamstrings")
+        case "hip-flexors": AppLanguage.t("hip flexors")
+        case "hips": AppLanguage.t("hips")
+        case "knee", "knees", "front-knee": AppLanguage.t("knees")
+        case "lower-back": AppLanguage.t("lower back")
+        case "neck": AppLanguage.t("neck")
+        case "shins": AppLanguage.t("shins")
+        case "shoulder", "shoulders": AppLanguage.t("shoulders")
+        case "upper-back": AppLanguage.t("upper back")
+        case "wrist", "wrists", "lead-wrist": AppLanguage.t("wrists")
+        default: AppLanguage.t(area.replacingOccurrences(of: "-", with: " "))
+        }
+    }
+
     /// Groups that protect the areas a sport loads most.
     static let resilienceGroups: [String: [String]] = [
         "hamstrings": ["hamstring-eccentric"], "groin": ["hip-adductor"], "hips": ["hip-adductor", "hip-activation"], "hip-flexors": ["hip-adductor"],
@@ -95,6 +118,16 @@ public enum SessionBuilder {
             return build(easy, day: day, kit: kit)
         }
         state.fit()
+        // The same for a gym session: a warm-up alone is no "Upper body".
+        if [.gymDevelopment, .afterPractice].contains(decision.sessionType), state.conditioning == nil,
+           state.picks.allSatisfy({ [.prep, .mobility, .cooldown].contains($0.block) }) {
+            var easy = decision
+            easy.sessionType = .mobility
+            easy.mobilityPurpose = .targeted
+            easy.gymFocus = nil
+            if !easy.reasons.contains(.nothingToTrain) { easy.reasons.append(.nothingToTrain) }
+            return build(easy, day: day, kit: kit)
+        }
         return state.session()
     }
 
@@ -254,7 +287,7 @@ private struct BuildState {
         let quality: String = best?.key ?? ""
         if item.venue == .open, indoorSession, block != .prep {
             outdoorPicks += 1
-            picks.append((item, block, why + " On a field or track next to the gym, if you have one.", quality))
+            picks.append((item, block, AppLanguage.t(why) + tr(" On a field or track next to the gym, if you have one."), quality))
         } else {
             picks.append((item, block, why, quality))
         }
@@ -463,7 +496,7 @@ private struct BuildState {
             var anchorRng = SeededGenerator(seed: "\(seed)|\(group)")
             let item = choices[Int(anchorRng.next() % UInt64(choices.count))].item
             let replaced = matching.prefix(2).contains { stalled.contains($0.item.slug) } && !stalled.contains(item.slug)
-            let why = replaced ? slot.why + " New variation: the last one stopped going up." : slot.why
+            let why = replaced ? AppLanguage.t(slot.why) + tr(" New variation: the last one stopped going up.") : slot.why
             let quality = item.qualities.max { $0.value != $1.value ? $0.value < $1.value : $0.key > $1.key }?.key ?? ""
             picks.append((item, slot.block, why, quality))
             used.insert(item.slug)
@@ -707,7 +740,7 @@ private struct BuildState {
                                                     afterLifting: decision.reasons.contains(.strengthBeforeCardio), usable: usable),
               let item = kit.catalogue.item(rx.itemSlug) else { return }
         conditioning = rx
-        picks.append((item, .conditioning, "\(type.title): \(rx.summary).", item.qualities.max { $0.value < $1.value }?.key ?? ""))
+        picks.append((item, .conditioning, "\(AppLanguage.t(type.title)): \(AppLanguage.t(rx.summary)).", item.qualities.max { $0.value < $1.value }?.key ?? ""))
         used.insert(item.slug)
     }
 
@@ -776,7 +809,7 @@ private struct BuildState {
                 let group = ["hamstrings": "mobility-hamstring", "hips": "mobility-hip", "hip-flexors": "mobility-hip", "groin": "mobility-hip",
                              "ankles": "mobility-ankle", "shoulder": "mobility-shoulder", "shoulders": "mobility-shoulder",
                              "upper-back": "mobility-thoracic", "lower-back": "mobility-spine"][area] ?? "mobility-hip"
-                pickGroup(.mobility, [group, "mobility-hip"], why: tr("Range for your \(area.replacingOccurrences(of: "-", with: " ")), which your sport loads."))
+                pickGroup(.mobility, [group, "mobility-hip"], why: tr("Range for your \(SessionBuilder.areaWord(area)), which your sport loads."))
             }
             pickGroup(.mobility, ["mobility-flow"], why: "Moves everything once.")
             pickGroup(.mobility, ["mobility-thoracic"], why: "Upper-back rotation for throwing, swinging and breathing.")
@@ -1063,7 +1096,7 @@ private struct BuildState {
         var trimmedHard = false
         // The time there is, is a ceiling (phase 2.5): a session that runs over loses its least important work
         // until it fits; it never runs a few minutes over because they're "close enough".
-        while minutes(planned()) > target, guardCount < 24 {
+        while minutes(planned()) > target || runsOver, guardCount < 32 {
             guardCount += 1
             if let i = picks.lastIndex(where: { $0.block == .cooldown }), picks.filter({ $0.block == .cooldown }).count > 1 { picks.remove(at: i); continue }
             // A core session is its trunk work: a long sport drill (a steady erg) goes before the session's own purpose does.
@@ -1085,11 +1118,37 @@ private struct BuildState {
             if let i = picks.lastIndex(where: { $0.block == .power }) { picks.remove(at: i); trimmedHard = true; continue }
             if picks.filter({ $0.block == .prep }).count > 2, let i = picks.lastIndex(where: { $0.block == .prep }) { picks.remove(at: i); trimmedHard = true; continue }
             if let i = trimmableAccessory { picks.remove(at: i); trimmedHard = true; continue }
+            // Minutes the athlete said they have are a limit, not a wish: whole exercises go until it fits. Never the last
+            // two warm-up moves or the lighter sets before a heavy lift; when that is still too long, the page says so.
+            if runsOver, let i = expendable { picks.remove(at: i); trimmedHard = true; continue }
             break
         }
         // Trimmed to fit: never grown back past the time.
         if trimmedHard { return }
+        let fitted = self
         grow()
+        if runsOver { self = fitted }
+    }
+
+    /// Longer than the minutes the athlete said they have today, to the second.
+    var runsOver: Bool {
+        guard let told = day.context.minutes else { return false }
+        return duration(planned()).totalSeconds > told * 60
+    }
+
+    /// The next thing to leave out when nothing smaller is left: the finisher, the sport drill, the second main lift.
+    /// The day before a game the sharp drill stays and the light lift goes, unless the drill alone is too long.
+    var expendable: Int? {
+        let primer = decision.sessionType == .primer
+        if ![.conditioning, .recovery].contains(decision.sessionType), let i = picks.lastIndex(where: { $0.block == .conditioning }) { return i }
+        if let i = picks.lastIndex(where: { $0.block == .skill }) {
+            var sharp = self
+            sharp.picks.removeAll { ![.prep, .skill].contains($0.block) }
+            if !primer || sharp.runsOver { return i }
+        }
+        if picks.filter({ $0.block == .primaryStrength }).count > (primer ? 0 : 1) { return picks.lastIndex { $0.block == .primaryStrength } }
+        if picks.filter({ $0.block == .mobility }).count > 1 { return picks.lastIndex { $0.block == .mobility } }
+        return nil
     }
 
     /// Fills a session that came out well short of its target with the
@@ -1168,6 +1227,7 @@ private struct BuildState {
 
     func session() -> GeneratedSession {
         let items = planned()
+        let trained = SessionTrains.trained(decision.primaryTargets, by: items, catalogue: kit.catalogue)
         let title: String
         switch decision.sessionType {
         case .mobility: title = decision.mobilityPurpose?.title ?? "Mobility"
@@ -1176,12 +1236,12 @@ private struct BuildState {
             let focus = decision.gymFocus ?? .full
             title = focus == .lower && decision.legBudget < 2 ? "Legs, kept light" : focus.title
         case .gymDevelopment:
-            let focus = decision.primaryTargets.first.map { $0 == .strength ? "Strength" : $0 == .upperStrength ? "Upper-body strength" : $0.title.capitalized } ?? "Development"
+            let focus = trained.first.map { $0 == .strength ? "Strength" : $0 == .upperStrength ? "Upper-body strength" : $0.title.capitalized } ?? "Development"
             title = tr("\(focus) day")
         default: title = decision.sessionType.title
         }
-        var session = GeneratedSession(date: day.date, title: title, focusQualities: decision.primaryTargets.map(\.rawValue),
-                                       estimatedMinutes: decision.sessionType == .rest ? 0 : max(5, minutes(items)), items: items)
+        var session = GeneratedSession(date: day.date, title: title, focusQualities: trained.map(\.rawValue),
+                                       estimatedMinutes: decision.sessionType == .rest ? 0 : max(1, minutes(items)), items: items)
         session.duration = decision.sessionType == .rest ? nil : duration(items)
         // What the builder itself decided joins the decision's reasons.
         var built = decision

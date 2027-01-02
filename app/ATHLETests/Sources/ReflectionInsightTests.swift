@@ -42,7 +42,8 @@ final class ReflectionInsightTests: XCTestCase {
                               reflection: ReflectionSignal(dayFelt: 4, bodyFelt: 3))
         let decision = SessionPlanner.decide(day)
         XCTAssertTrue(decision.reasons.contains(.reflectionVeryHard))
-        XCTAssertTrue(decision.reasons.contains(.belowNormalReadiness))
+        XCTAssertTrue(decision.reasons.contains(.lighterDay))
+        XCTAssertFalse(decision.reasons.contains(.belowNormalReadiness), "nobody checked in, so the plan doesn't say a check-in was low")
         XCTAssertLessThan(decision.durationTarget, 65)
     }
 

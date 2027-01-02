@@ -21,14 +21,19 @@ struct PushUpCard: View {
     @State private var floats: [Int] = []
     @State private var glow = false
     @Environment(\.scenePhase) private var scenePhase
+    @Environment(\.dynamicTypeSize) private var typeSize
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
         let today = PushUpStore.today()
         let count = log.count(on: today)
         let chart = log.bars(today: .now)
+        // Very large text: the number goes under the title, so neither cuts the other off.
+        let large = typeSize.isAccessibilitySize
+        let header = large ? AnyLayout(VStackLayout(alignment: .leading, spacing: Space.xs))
+            : AnyLayout(HStackLayout(alignment: .top, spacing: Space.s))
         VStack(alignment: .leading, spacing: Space.m) {
-            HStack(alignment: .top, spacing: Space.s) {
+            header {
                 VStack(alignment: .leading, spacing: Space.xxs) {
                     Text("Push-ups")
                         .scaledFont(size: 20, weight: .medium, relativeTo: .title3)
@@ -37,10 +42,10 @@ struct PushUpCard: View {
                         .font(.subheadline.monospacedDigit())
                         .foregroundStyle(AppTheme.secondaryText)
                         .contentTransition(.numericText())
-                        .lineLimit(1)
+                        .lineLimit(large ? nil : 1)
                         .minimumScaleFactor(0.8)
                 }
-                Spacer(minLength: Space.xs)
+                if !large { Spacer(minLength: Space.xs) }
                 todayFigure(count)
             }
             if !chart.bars.isEmpty {
@@ -97,7 +102,7 @@ struct PushUpCard: View {
     private func todayFigure(_ count: Int) -> some View {
         BigFigure("\(count)", unit: "today", size: 44)
             .animation(.smooth(duration: 0.25), value: count)
-            .scaleEffect(glow && !reduceMotion ? 1.06 : 1, anchor: .trailing)
+            .scaleEffect(glow && !reduceMotion ? 1.06 : 1, anchor: typeSize.isAccessibilitySize ? .leading : .trailing)
             .overlay(alignment: .topLeading) {
                 ZStack {
                     ForEach(floats, id: \.self) { id in
@@ -261,7 +266,8 @@ struct PushUpCard: View {
 
     private func chartSummary(_ bars: [PushUpLog.Bar], weekly: Bool) -> String {
         let best = bars.map(\.count).max() ?? 0
-        return tr("Push-ups \(weekly ? "per week" : "per day") since you started. Most in one \(weekly ? "week" : "day"): \(best).")
+        return weekly ? tr("Push-ups per week since you started. Most in one week: \(best).")
+            : tr("Push-ups per day since you started. Most in one day: \(best).")
     }
 }
 

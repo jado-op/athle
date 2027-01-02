@@ -122,7 +122,9 @@ public enum BodyScores {
         public var unratedMinutes: Int
 
         public var word: String {
-            switch value {
+            // No entry isn't a rest day: the athlete may just not have logged it.
+            if parts.isEmpty { return "Nothing logged" }
+            return switch value {
             case ..<0.1: "Rest"
             case ..<3: "Light"
             case ..<6: "Moderate"
@@ -202,7 +204,7 @@ public enum BodyScores {
                 if cardioScore > score {
                     score = cardioScore
                     let left = cardio.recoveryDays - cardio.daysAgo
-                    reason = tr("\(cardio.activity) · ready \(left == 1 ? "tomorrow" : "in \(left) days")")
+                    reason = left == 1 ? tr("\(cardio.activity) · ready tomorrow") : tr("\(cardio.activity) · ready in \(left) days")
                 }
             }
             if full.contains(region), score < 2 { score = 2; reason = "A full week of sets" }

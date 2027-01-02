@@ -122,6 +122,8 @@ public struct GymHistory: Sendable, Equatable {
     public var stalledAnchors: Set<String>
     /// Regions with a stalled anchor.
     public var stalledRegions: Set<GymRegion>
+    /// Regions with a lift that may be on a plateau (`LiftStanding`): only then is a related lift explained by it.
+    public var plateauRegions: Set<GymRegion> = []
     /// The accessories of the last session per focus, so the next one rotates.
     public var lastAccessories: [GymFocus: Set<String>]
     /// Hours slept last night when a watch or Health measured it (nil: not measured).
@@ -271,16 +273,19 @@ public enum GymAdvisor {
         else if day.practice == .hard { legsBlocked = "Hard practice today already loads your legs" }
         else if let left = history.legsHeldByTwin, let days = history.legsTwinDays {
             // The twin's own finding, said as such (one analyst, every why traceable).
-            legsBlocked = tr("Your legs usually need \(days) days after a hard session — ready \(left == 1 ? "tomorrow" : "in \(left) days")")
+            legsBlocked = left == 1 ? tr("Your legs usually need \(days) days after a hard session — ready tomorrow")
+                : tr("Your legs usually need \(days) days after a hard session — ready in \(left) days")
         }
         else if let since = history.daysSince[.lower], since < history.recoveryDays(.lower) {
             let left = history.recoveryDays(.lower) - since
             legsBlocked = since == 0 ? "Legs trained today" : since == 1 ? "Legs trained yesterday"
-                : tr("Legs trained \(since == 2 ? "two" : "\(since)") days ago — \(left == 1 ? "one more day" : "\(left) more days") to recover")
+                : left == 1 ? tr("Legs trained \(since) days ago — one more day to recover")
+                : tr("Legs trained \(since) days ago — \(left) more days to recover")
         }
         else if let cardio = history.legsHeldByCardio {
             let left = cardio.daysLeft
-            legsBlocked = tr("Your \(cardio.noun) \(ago(cardio.daysAgo)) was hard on the legs — ready \(left == 1 ? "tomorrow" : "in \(left) days")")
+            legsBlocked = left == 1 ? tr("Your \(cardio.noun) \(ago(cardio.daysAgo)) was hard on the legs — ready tomorrow")
+                : tr("Your \(cardio.noun) \(ago(cardio.daysAgo)) was hard on the legs — ready in \(left) days")
         }
         else if let hours = history.measuredSleepHours, hours < 6 { legsBlocked = "Under 6 h of sleep — no heavy legs today" }
         else if let heavy = day.recent.daysSinceHeavyLower, heavy <= 1 { legsBlocked = "Legs trained yesterday" }
@@ -440,24 +445,26 @@ public enum GymAdvisor {
         for region in others {
             if region == .lower, legsNote != nil, (history.daysSince[.lower] ?? 99) < history.recoveryDays(.lower) { continue }
             if region == .upper, let push = history.pushUps, history.daysSince[.upper] == push.daysAgo {
-                parts.append("\(push.count) push-ups \(ago(push.daysAgo))")
-            } else if let days = history.daysSince[region], days <= 3 { parts.append("\(region.title) \(ago(days))") }
+                parts.append(tr("\(push.count) push-ups \(ago(push.daysAgo))"))
+            } else if let days = history.daysSince[region], days <= 3 { parts.append("\(AppLanguage.t(region.title)) \(AppLanguage.t(ago(days)))") }
         }
         var sentence = tr("\(focus.title) today")
         if focus == .full {
-            if parts.isEmpty { parts.append("everything is fresh") }
+            if parts.isEmpty { parts.append(AppLanguage.t("everything is fresh")) }
         } else if let own = focus.regionsInOrder.first, let days = history.daysSince[own], days >= 3 {
             parts.append(tr("\(own.title) last \(ago(days))"))
         } else if let own = focus.regionsInOrder.first, history.daysSince[own] == nil {
-            parts.append(tr("\(own.title) not trained in two weeks"))
+            parts.append(tr("No \(own.title.lowercased()) workout in two weeks"))
         }
         var notes: [String] = []
         if let legsNote { notes.append(legsNote) }
-        if let region = focus.regionsInOrder.first(where: history.stalledRegions.contains) { notes.append(tr("\(region.title) stalled — new angle on it")) }
+        if let region = focus.regionsInOrder.first(where: history.plateauRegions.contains) {
+            notes.append(tr("No new best lately on a main lift (\(region.title)), so a related one may take its place"))
+        }
         if day.daysToNextGame == 2, notToday[.lower] == nil {
             notes.append(focus.regions.contains(.lower) ? tr("\(day.event) in two days, so legs stay short and light") : tr("\(day.event) in two days, legs stay fresh"))
         } else if day.phase == .inSeason, focus.regions.contains(.lower), (history.daysSince[.lower] ?? 14) >= 8 {
-            notes.append("a week without heavy legs is when strength starts to fade in season")
+            notes.append(AppLanguage.t("a week without heavy legs is when strength starts to fade in season"))
         }
         if focus.regions.contains(.upper), history.sides.pullBehind {
             let sides = history.sides

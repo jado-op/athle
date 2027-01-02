@@ -5,50 +5,17 @@ import Foundation
 /// Fetches a newer Campus pack from the server (owner, 2026-12-09: "ja" to a signed pack; spec §7.10).
 /// Order: the manifest's Ed25519 signature against the key built into the app → schema, release, app
 /// build and size limits → the pack → its exact size and sha256 → it decodes with lessons → installed
-/// (`CampusPackCache.install`), used from the next launch. Any failure leaves everything as it was;
-/// the bundled pack always works offline. Nothing about the athlete is sent: two plain GETs.
+/// (`CampusSignedCache.commit`), used from the next launch. Any failure leaves everything as it was;
+/// an unverifiable policy never restores an older lesson. Nothing about the athlete is sent: two plain GETs.
 enum CampusPackUpdater {
-    /// The public half of the server's signing key (`backend/routes/campus.js`, key id campus-2026-12).
-    static let publicKey = "I3Fh9v6f6Kz8RTPq6XMP1IE5CMq7G1oSBs7PbaOKzgg="
-    static let maxBytes = 8_000_000
-
-    struct Envelope: Decodable {
-        let manifest: String
-        let signature: String
+    typealias Manifest = CampusSignedCache.Manifest
+    typealias Envelope = CampusSignedCache.Envelope
+    static func verified(_ envelope: Envelope, key: String = CampusSignedCache.publicKey) -> Manifest? {
+        CampusSignedCache.verified(envelope, key: key)
     }
-
-    struct Manifest: Decodable {
-        let release: Int
-        let schemaVersion: Int
-        let sha256: String
-        let bytes: Int
-        let minimumAppBuild: Int
-        let alg: String
-        /// Pack features a build must understand (Project 3 §17); absent on older servers = none.
-        let requires: [String]?
-    }
-
-    /// Whether a verified manifest may be installed by this build: the right signature scheme and schema, a
-    /// newer release, a build at least the manifest's minimum, and every required feature known to this build
-    /// (checked before download, again on the decoded pack). Explicit features and the build number both hold.
     static func accepts(_ manifest: Manifest, activeRelease: Int, appBuild: Int,
                         knownFeatures: Set<String> = CampusPackContent.knownFeatures) -> Bool {
-        manifest.alg == "Ed25519"
-            && manifest.schemaVersion == CampusPackCache.schemaVersion
-            && manifest.release > activeRelease
-            && manifest.minimumAppBuild <= appBuild
-            && Set(manifest.requires ?? []).isSubset(of: knownFeatures)
-            && manifest.bytes > 0 && manifest.bytes <= maxBytes
-    }
-
-    /// The manifest, only when its signature is valid for this exact text.
-    static func verified(_ envelope: Envelope, key: String = publicKey) -> Manifest? {
-        guard let text = envelope.manifest.data(using: .utf8),
-              let signature = Data(base64Encoded: envelope.signature),
-              let raw = Data(base64Encoded: key),
-              let publicKey = try? Curve25519.Signing.PublicKey(rawRepresentation: raw),
-              publicKey.isValidSignature(signature, for: text) else { return nil }
-        return try? JSONDecoder().decode(Manifest.self, from: text)
+        CampusSignedCache.accepts(manifest, activeRelease: activeRelease, appBuild: appBuild, knownFeatures: knownFeatures)
     }
 
     static func refresh(packsBaseURL: URL, session: URLSession = .shared) async {
@@ -59,18 +26,13 @@ enum CampusPackUpdater {
             guard (response as? HTTPURLResponse)?.statusCode == 200,
                   let envelope = try? JSONDecoder().decode(Envelope.self, from: data),
                   let manifest = verified(envelope) else { return }
-            let active = max(campusPackRelease, CampusPackCache.info()?.release ?? 0)
-            let build = Int(Double(Bundle.main.infoDictionary?["CFBundleVersion"] as? String ?? "") ?? 0)
-            guard accepts(manifest, activeRelease: active, appBuild: build) else { return }
+            guard let dir = CampusPackCache.directory,
+                  CampusSignedCache.wants(manifest, in: dir) else { return }
             var packRequest = URLRequest(url: packsBaseURL.appending(path: "campus/pack.json"))
             packRequest.timeoutInterval = 60
             let (pack, packResponse) = try await session.data(for: packRequest)
-            guard (packResponse as? HTTPURLResponse)?.statusCode == 200, pack.count == manifest.bytes,
-                  CampusPackCache.sha256Hex(pack) == manifest.sha256,
-                  let json = String(data: pack, encoding: .utf8),
-                  let decoded = CampusPackStore.decode(json), !decoded.lessons.isEmpty, decoded.isSupported else { return }
-            try CampusPackCache.install(pack, info: .init(release: manifest.release, sha256: manifest.sha256,
-                                                          schemaVersion: manifest.schemaVersion))
+            guard (packResponse as? HTTPURLResponse)?.statusCode == 200 else { return }
+            try CampusSignedCache.commit(pack, envelope: envelope, in: dir)
         } catch {
             // Offline or a bad answer: the pack in use stays.
         }

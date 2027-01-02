@@ -175,7 +175,7 @@ struct TodayWidgetView: View {
         guard let snapshot else { return "—" }
         if snapshot.isGameDay { return event }
         if snapshot.doneToday == true { return "Done" }
-        return snapshot.sessionMinutes.map { "\($0)" } ?? "Rest"
+        return snapshot.sessionMinutes.map { "\($0)" } ?? (snapshot.sessionTitle == nil ? "Rest" : "Training")
     }
 
     private var event: String { snapshot?.eventWord ?? "Game" }
@@ -361,7 +361,7 @@ struct MorningCard: Equatable {
             if snapshot.doneToday == true {
                 return MorningCard(headline: "Done for today", because: "Recovery is training too", link: URL(string: "athle://today")!)
             }
-            let headline = snapshot.sessionMinutes.map { tr("\($0) min · \(snapshot.sessionTitle ?? "Training")") } ?? "Rest day"
+            let headline = snapshot.sessionMinutes.map { tr("\($0) min · \(snapshot.sessionTitle ?? "Training")") } ?? snapshot.sessionTitle ?? "Rest day"
             // Before the check-in the card still shows the plan; the tap opens the check-in.
             return MorningCard(headline: headline, because: snapshot.why,
                                link: URL(string: snapshot.checkedIn ? "athle://workout" : "athle://checkin")!)

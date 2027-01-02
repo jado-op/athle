@@ -276,6 +276,75 @@ final class SubstitutionTests: XCTestCase {
         }
     }
 
+    /// Project 1B: "I have 15 minutes" gave up to 23. The minutes said are a limit, to the second, on every kind of day; the
+    /// warm-up and the lighter sets before a heavy lift are never what goes, and when that can't fit the plan says so.
+    func testMinutesTheAthleteSaidAreALimitAndTheWarmUpStays() {
+        for sport in ["soccer", "rowing", "volleyball", "ice-hockey"] {
+            for experience in [TrainingExperience.beginner, .experienced] {
+                for asked in [SessionType.gymDevelopment, .conditioning, .recovery, .mobility, .travel, .primer] {
+                    for minutes in [5, 10, 15, 20, 25, 30, 45] {
+                        var d = day(experience: experience)
+                        d.demands = SportDemandsTable.demands(sport: Self.catalogue.sportsBySlug[sport], position: nil)
+                        d.context.minutes = minutes
+                        let k = AthleteKit(catalogue: Self.catalogue, sport: Self.catalogue.sportsBySlug[sport], positionSlug: nil,
+                                           equipment: fullGym, trainsUnderCoach: false, seed: "test")
+                        let decision = SessionPlanner.decide(d, requested: asked)
+                        let session = SessionBuilder.build(decision, day: d, kit: k)
+                        let what = "\(sport), \(experience), \(asked), \(minutes) min: \(session.items.map(\.itemSlug))"
+                        XCTAssertFalse(session.items.isEmpty, what)
+                        let seconds = session.duration?.totalSeconds ?? 0
+                        if seconds > minutes * 60 {
+                            XCTAssertLessThan(minutes, 10, "\(seconds) s, \(what)")
+                            if session.estimatedMinutes > minutes {
+                                XCTAssertTrue(session.explanation?.summary.contains("shortest useful version") == true, session.explanation?.summary ?? what)
+                            }
+                        }
+                        guard asked == .gymDevelopment else { continue }
+                        XCTAssertGreaterThanOrEqual(session.items.filter { $0.block == .prep }.count, 2, what)
+                        XCTAssertTrue(session.items.contains { $0.block == .primaryStrength }, what)
+                    }
+                }
+            }
+        }
+    }
+
+    /// Project 1B: the plan said "lower-body strength and power" over a ten-minute workout without one fast exercise. What the
+    /// sentence, the line on Home and the reasons name has to be in the workout, and the minutes said are the workout's own.
+    func testThePlanOnlyNamesWhatTheWorkoutContains() {
+        let fast = ["vertical-power", "horizontal-power", "rotational-power", "overhead-power", "reactive-strength"]
+        var named = 0, left = 0
+        for sport in ["soccer", "volleyball", "golf", "swimming"] {
+            for experience in [TrainingExperience.beginner, .experienced] {
+                for equipment in [fullGym, []] {
+                    for minutes in [nil, 10, 15, 20, 45] as [Int?] {
+                        var d = day(experience: experience)
+                        d.demands = SportDemandsTable.demands(sport: Self.catalogue.sportsBySlug[sport], position: nil)
+                        d.context.minutes = minutes
+                        let k = AthleteKit(catalogue: Self.catalogue, sport: Self.catalogue.sportsBySlug[sport], positionSlug: nil,
+                                           equipment: equipment, trainsUnderCoach: false, seed: "test")
+                        let session = SessionBuilder.build(SessionPlanner.decide(d), day: d, kit: k)
+                        guard let explanation = session.explanation, let decision = session.decision, decision.primaryTargets.contains(.power) else { continue }
+                        let what = "\(sport), \(experience), \(minutes ?? 0) min: \(explanation.summary) \(session.items.map(\.itemSlug))"
+                        let hasFast = session.items.contains { item in
+                            guard item.block != .prep, item.block != .cooldown, let entry = Self.catalogue.item(item.itemSlug) else { return false }
+                            return entry.planProfile.role == "power" || fast.contains { (entry.qualities[$0] ?? 0) >= 0.5 }
+                        }
+                        let focus = explanation.parts.first { $0.question == "Why these qualities?" }?.answer ?? ""
+                        XCTAssertEqual(explanation.summary.contains(Capacity.power.title), hasFast, what)
+                        XCTAssertEqual(focus.contains(Capacity.power.title), hasFast, what)
+                        XCTAssertEqual(session.focusQualities.contains(Capacity.power.rawValue), hasFast, what)
+                        XCTAssertFalse(explanation.summary.contains(": ."), what)
+                        let long = explanation.parts.first { $0.question == "Why this long?" }?.answer ?? ""
+                        XCTAssertTrue(long.hasPrefix("About \(session.estimatedMinutes) minutes"), "\(session.estimatedMinutes): \(long)")
+                        if hasFast { named += 1 } else { left += 1 }
+                    }
+                }
+            }
+        }
+        XCTAssertGreaterThan(named, 10, "the check has to see both cases")
+        XCTAssertGreaterThan(left, 10, "the check has to see both cases")
+    }
+
     func testADeloadIsNotStackedOnATaper() {
         var d = day()
         d.deloadWeek = true
