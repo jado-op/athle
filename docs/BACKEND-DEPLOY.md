@@ -92,7 +92,8 @@ Apache is not touched by a backend deploy. If its config changed: `systemctl res
 deletes again what was deleted since (accounts, logged-out devices) and only then switches; any failure before that leaves
 the live database as it was. Never load a dump into the live database by hand: deleted accounts would come back.
 
-- `deletion-list.sh` (cron, every 5 minutes) keeps that list outside the database. After losing the whole server, fetch the
+- `deletion-list.sh` (root cron, every 5 minutes; the line is in the script) keeps that list outside the database and
+  deletes sign-ins that ran out. The first deploy with it must add the cron line and run it once by hand. After losing the whole server, fetch the
   remote copy of the list before restoring.
 - Everything written after the backup is only in the old database, which the script keeps and names. Drop it when it is
   no longer needed: it still holds the deleted accounts.

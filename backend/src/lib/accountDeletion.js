@@ -1,4 +1,5 @@
 import { recordDeletion } from './deletionList.js';
+import { lockSignIns } from './signIns.js';
 
 /**
  * Deletes an account and everything kept for it. Used by Me → Delete account
@@ -22,6 +23,8 @@ export async function deleteAccount(prisma, id, { appleRevoker = null, at = new 
     }
   }
   await prisma.$transaction([
+    // First, like every log-out: taking the rows in another order could block both.
+    lockSignIns(prisma, id),
     prisma.rtpEntry.deleteMany({ where: { athleteId: id } }),
     prisma.report.deleteMany({ where: { reporterId: id } }),
     prisma.partnerProgress.deleteMany({ where: { athleteId: id } }),

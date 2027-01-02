@@ -39,6 +39,7 @@ function fakePrisma() {
     partnerSession: table('partnerSession'),
     webLogin: table('webLogin'),
     deletionRecord: { upsert({ create }) { return async () => { db.deletionRecord.push(create); return create; }; } },
+    $queryRaw() { return async () => []; },
     async $transaction(ops) {
       const out = [];
       for (const op of ops) out.push(await op());

@@ -16,14 +16,41 @@ LIST="$DIR/deletions.list"
 KEEP_DAYS=90
 cd "$(dirname "$0")/.."
 mkdir -p "$DIR"
+REMOTE="$(cat "$CONF/remote" 2>/dev/null || echo blomp:athleteos-backups)-deletions"
 say() { echo "$(date -u +%FT%TZ) $*"; }
 new=$(mktemp "$DIR/.deletions.XXXXXX")
-trap 'rm -f "$new" "$new.all" "$new.sent" "$new.gpg"' EXIT
+trap 'rm -f "$new" "$new.old" "$new.all" "$new.sent" "$new.gpg"' EXIT
 trap 'exit 129' HUP; trap 'exit 130' INT; trap 'exit 143' TERM
 if [ "$MODE" != local ]; then
   # One cron run at a time: a slow remote never piles them up.
   exec 8> "$DIR/.deletions.cron.lock"
   flock -n 8 || exit 0
+fi
+remote_configured() {
+  [ -f "$CONF/rclone.conf" ] || return 1
+  remotes=$(timeout 30 rclone listremotes --config "$CONF/rclone.conf") || { say "the remote can't be read"; exit 1; }
+  echo "$remotes" | grep -q '^blomp:$'
+}
+
+# ---- a server that never sent its list (new, or rebuilt after a loss): the remote may hold the only one left, so it
+# is merged in before anything is written or sent. Only "there is none" counts as a first run, never an error.
+if [ "$MODE" != local ] && [ ! -f "$DIR/.deletions.sent" ] && remote_configured; then
+  found=$(timeout 60 rclone lsf "$REMOTE" --include deletions.list.gpg --config "$CONF/rclone.conf" 2>/dev/null) && rc=0 || rc=$?
+  # 3 = rclone's "directory not found"
+  [ "$rc" = 0 ] || [ "$rc" = 3 ] || { say "the remote list can't be read, nothing written"; exit 1; }
+  if [ "$rc" = 0 ] && [ -n "$found" ]; then
+    timeout 120 rclone copyto "$REMOTE/deletions.list.gpg" "$new.gpg" --config "$CONF/rclone.conf" >/dev/null \
+      && gpg --batch --yes --quiet --decrypt --passphrase-file "$CONF/passphrase" -o "$new.old" "$new.gpg" \
+      || { say "the remote list can't be read, nothing written"; exit 1; }
+    exec 9> "$DIR/.deletions.lock"
+    flock -w 60 9
+    # The remote knows since when it is complete; a line written here meanwhile would claim less.
+    if [ -f "$LIST" ]; then grep -v '^complete_since ' "$LIST" >> "$new.old" || true; fi
+    sort -u "$new.old" > "$new.all"
+    mv "$new.all" "$LIST"
+    exec 9>&-
+    say "took over the remote list"
+  fi
 fi
 
 # ---- read; a lock of its own, held for seconds
@@ -55,11 +82,9 @@ DELETE FROM "SignIn" WHERE "expiresAt" < now() AT TIME ZONE 'UTC';
 SQL
 
 # ---- the remote copy
-if ! cmp -s "$new.sent" "$DIR/.deletions.sent" && [ -f "$CONF/rclone.conf" ] \
-  && timeout 30 rclone listremotes --config "$CONF/rclone.conf" 2>/dev/null | grep -q '^blomp:$'; then
-  REMOTE=$(cat "$CONF/remote" 2>/dev/null || echo blomp:athleteos-backups)
+if ! cmp -s "$new.sent" "$DIR/.deletions.sent" && remote_configured; then
   gpg --batch --yes --quiet --symmetric --cipher-algo AES256 --passphrase-file "$CONF/passphrase" -o "$new.gpg" "$new.sent"
-  timeout 120 rclone copyto "$new.gpg" "${REMOTE}-deletions/deletions.list.gpg" --config "$CONF/rclone.conf" >/dev/null \
+  timeout 120 rclone copyto "$new.gpg" "$REMOTE/deletions.list.gpg" --config "$CONF/rclone.conf" >/dev/null \
     || { say "the remote copy failed; the next run tries again"; exit 1; }
   mv "$new.sent" "$DIR/.deletions.sent"
 fi

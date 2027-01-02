@@ -50,7 +50,7 @@ fresh || [ "${ACCEPT_LIST_AS_IS:-}" = yes ] \
   || die "the live database can't be read, so the list may miss the last minutes before it broke. Go on with: ACCEPT_LIST_AS_IS=yes"
 since=$(sed -nE 's/^complete_since - ([0-9T:-]+)\.[0-9]{3}Z$/\1Z/p' "$LIST" | sort | tail -1)
 if [ -z "$since" ] || [ "$(date -d "$taken" +%s)" -lt "$(date -d "$since" +%s)" ]; then
-  [ "${ACCEPT_GAP:-}" = yes ] || die "the backup is from before the deletion list (complete since ${since:-never}): an account deleted in between would return. Take a newer backup, or go on with: ACCEPT_GAP=yes"
+  [ "${ACCEPT_GAP:-}" = yes ] || die "the backup is from before the deletion list (complete since ${since:-never}): an account deleted in between would return. After losing the server, first put the remote copy of the list at $LIST. Otherwise take a newer backup, or go on with: ACCEPT_GAP=yes"
 fi
 
 replay() {
@@ -69,7 +69,7 @@ cleanup() {
     why="stopped right after switching: the restored database is live, the old one is $OLD"
   else
     echo "DROP DATABASE IF EXISTS \"$NEW\" WITH (FORCE);" | sql postgres >/dev/null 2>&1 || true
-    why="restore failed; the live database was not changed"
+    why="restore failed; the live database was not changed (if this came while switching, check that no database $OLD exists)"
   fi
   [ "$stopped" = no ] || docker compose up -d --no-build api >/dev/null 2>&1 || why="$why. The API did NOT start: docker compose up -d api"
   die "$why"
