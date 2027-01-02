@@ -63,44 +63,6 @@ public struct WatchPlanItem: Codable, Sendable, Hashable {
     }
 }
 
-/// Today's body on the Watch (V10's scores, worked out on the phone by `BodyScoresStore`).
-public struct WatchBody: Codable, Sendable, Equatable {
-    public struct Reading: Codable, Sendable, Equatable, Hashable {
-        public var name: String
-        public var value: String
-        public init(name: String, value: String) { self.name = name; self.value = value }
-    }
-    public struct Muscle: Codable, Sendable, Equatable, Hashable {
-        public var label: String
-        /// 1 = ready … 4 = most tired.
-        public var score: Int
-        public var word: String
-        public init(label: String, score: Int, word: String) { self.label = label; self.score = score; self.word = word }
-    }
-    public var recoveryPercent: Int?
-    public var recoveryWord: String?
-    public var recoveryParts: [Reading]
-    public var strain: Double
-    public var strainWord: String
-    public var strainMinutes: Int
-    public var sleepLast: Double?
-    public var sleepUsual: Double?
-    public var muscles: [Muscle]
-
-    public init(recoveryPercent: Int?, recoveryWord: String?, recoveryParts: [Reading], strain: Double, strainWord: String,
-                strainMinutes: Int, sleepLast: Double?, sleepUsual: Double?, muscles: [Muscle]) {
-        self.recoveryPercent = recoveryPercent
-        self.recoveryWord = recoveryWord
-        self.recoveryParts = recoveryParts
-        self.strain = strain
-        self.strainWord = strainWord
-        self.strainMinutes = strainMinutes
-        self.sleepLast = sleepLast
-        self.sleepUsual = sleepUsual
-        self.muscles = muscles
-    }
-}
-
 /// The Campus lesson the phone recommends today, short enough for the wrist: title, why, the fact, the takeaways.
 public struct WatchLesson: Codable, Sendable, Equatable {
     public var id: String
@@ -274,12 +236,13 @@ public struct WatchTodayPayload: Codable, Sendable, Equatable {
             .session.decision.flatMap { PlanExplanation.because($0.reasons, event: event) }
         // B221: muscle readiness needs the gym history; the catalogue is loaded above.
         let gym: GymHistory? = catalogue.itemsBySlug.isEmpty ? nil : GymHistoryBuilder.history(athlete, catalogue: catalogue)
-        payload.body = watchBody(BodyScoresStore.today(athlete, history: gym))
+        let today = BodyScoresStore.today(athlete, history: gym)
+        payload.body = watchBody(today)
         payload.days = PlanStore.shared.record?.days.filter { $0.date >= calendar.startOfDay(for: .now) }
         let pushDay = PushUpStore.today()
         payload.pushUpsToday = PushUpStore.load().count(on: pushDay)
         payload.pushUpsFromWatch = PushUpStore.watchTaps(on: pushDay)
-        payload.lesson = watchLesson(athlete, body: payload.body)
+        payload.lesson = watchLesson(athlete, today: today)
         payload.usesPounds = WeightUnit.current == .lb
         payload.hold = TodayEngine.trainingHold()
         payload.painAcknowledgedAt = WatchPain.acknowledged()
@@ -298,24 +261,19 @@ public struct WatchTodayPayload: Codable, Sendable, Equatable {
     }
 
     static func watchBody(_ today: BodyToday) -> WatchBody {
-        WatchBody(
-            recoveryPercent: today.recovery?.percent, recoveryWord: today.recovery?.band.word,
-            recoveryParts: (today.recovery?.parts ?? []).map { WatchBody.Reading(name: $0.name, value: $0.value) },
-            strain: today.strain.value, strainWord: today.strain.word, strainMinutes: today.strain.minutes,
-            sleepLast: today.sleepLast, sleepUsual: today.sleepUsual,
-            muscles: today.muscles.map { WatchBody.Muscle(label: $0.label, score: $0.score, word: $0.word) }
-        )
+        WatchBody.shown(recovery: today.shownRecovery, strain: today.strain, sleepLast: today.sleepLast, sleepUsual: today.sleepUsual, muscles: today.muscles)
     }
 
-    /// The same pick Campus makes from the twin's reading and the day, kept to what fits a wrist.
+    /// The same pick Campus makes from the twin's reading and the day, kept to what fits a wrist. It reads the same numbers
+    /// Campus does on the phone, not the ones `WatchBody.shown` held back: both must name the same lesson.
     @MainActor
-    static func watchLesson(_ athlete: Athlete, body: WatchBody?) -> WatchLesson? {
+    static func watchLesson(_ athlete: Athlete, today: BodyToday) -> WatchLesson? {
         let calendar = Calendar.current
         let heart = HeartStore.morning()
         let checkIn = athlete.checkIns.first { calendar.isDateInToday($0.date) }
         let learned = CampusProgress.learned(UserDefaults.standard.string(forKey: CampusProgress.learnedKey) ?? "")
-        let reading = CampusRecommend.Body(lastNight: body?.sleepLast, usualNight: body?.sleepUsual, hrvLow: heart.variabilityLow,
-                                           restingRaised: heart.raised, recoveryPercent: body?.recoveryPercent, strain: body?.strain)
+        let reading = CampusRecommend.Body(lastNight: today.sleepLast, usualNight: today.sleepUsual, hrvLow: heart.variabilityLow,
+                                           restingRaised: heart.raised, recoveryPercent: today.recovery?.percent, strain: today.strain.value)
         let day = LessonPicker.Context(
             sleepHours: checkIn?.sleepHours, sleepQuality: checkIn?.sleepQuality, soreness: checkIn?.soreness, energy: checkIn?.energy,
             daysToGame: AthleteStats.upcomingCompetitions(athlete).first.map { AthleteStats.daysUntil($0.date) },

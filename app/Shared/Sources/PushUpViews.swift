@@ -187,6 +187,7 @@ struct PushUpCard: View {
         var fresh = PushUpStore.load()
         edit(&fresh)
         PushUpStore.save(fresh)
+        PushUpStore.tellWatch()
         log = fresh
     }
 
@@ -376,6 +377,7 @@ struct PushUpRow: View {
         var fresh = PushUpStore.load()
         edit(&fresh)
         PushUpStore.save(fresh)
+        PushUpStore.tellWatch()
         withAnimation(reduceMotion ? nil : .smooth(duration: 0.25)) { log = fresh }
     }
 }
@@ -434,5 +436,15 @@ private struct NarrowStart: ViewModifier {
         } else {
             content
         }
+    }
+}
+
+private extension PushUpStore {
+    /// After a tap on the phone: the Watch shows the same number within a moment (B227).
+    @MainActor
+    static func tellWatch() {
+        #if os(iOS) && canImport(WatchConnectivity) && !APP_EXTENSION
+        PhoneWatchBridge.shared.pushUpsChanged()
+        #endif
     }
 }

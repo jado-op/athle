@@ -9,11 +9,11 @@ import SwiftData
 /// athlete's identity and the session token as application context (the
 /// latest value always wins, delivered whenever the Watch next wakes); the
 /// Watch keeps it on its own disk so a session works with the phone off.
-/// Logged sessions never flow back this way — the Watch syncs straight to
-/// the backend with the same clientId idempotency as the phone. Two small
-/// things do: the evening reflection and "I have pain" from the Watch's
-/// two-tap check-ins (queued with transferUserInfo, so they arrive even when
-/// the phone is asleep).
+/// Back to the phone go, queued with transferUserInfo so they arrive even when
+/// the phone is asleep or off: the check-ins, the evening reflection, "I have
+/// pain", push-up taps, and every finished workout (`WatchSessionSender`, B217).
+/// The Watch also syncs workouts straight to the backend; both copies carry the
+/// same clientId, so a workout exists once.
 public final class PhoneWatchBridge: NSObject, WCSessionDelegate, @unchecked Sendable {
     public static let shared = PhoneWatchBridge()
     public static let payloadDidChange = Notification.Name("PhoneWatchBridge.payloadDidChange")
@@ -73,6 +73,14 @@ public final class PhoneWatchBridge: NSObject, WCSessionDelegate, @unchecked Sen
     }
 
     public func session(_ session: WCSession, didReceiveUserInfo userInfo: [String: Any]) {
+        // A workout finished on the Watch: a message of its own, without a day (B217).
+        if let finished = WatchFinishedSession.read(userInfo) {
+            Task { @MainActor in
+                guard WatchGate.accepts(from: finished.athleteId, athletes: WatchPain.athletes()) else { return }
+                WatchSessionInbox.add(finished)
+            }
+            return
+        }
         guard let day = userInfo["day"] as? String else { return }
         let hardness = userInfo["hardness"] as? Int
         let body = userInfo["body"] as? Int

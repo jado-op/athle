@@ -57,6 +57,29 @@ final class DataKeepingTests: XCTestCase {
         WatchSessionInbox.add(sent, suite)
         XCTAssertFalse(WatchSessionInbox.file(athlete: athlete, context: context, suite), "already here")
         XCTAssertEqual(athlete.sessions.count, 1)
+
+        // Done as a guest, arrived after signing in: the athlete has a new id, the workout is still theirs.
+        WatchPain.setAthlete("guest", suite)
+        WatchPain.setAthlete(athlete.id, suite)
+        WatchSessionInbox.add(workout("w3", athlete: "guest"), suite)
+        XCTAssertTrue(WatchSessionInbox.file(athlete: athlete, context: context, suite))
+        XCTAssertEqual(Set(athlete.sessions.map(\.clientId)), ["w1", "w3"])
+    }
+
+    /// B089: the open pages are told first; the workout stops counting at once and its row goes after they closed.
+    func testARemovedWatchWorkoutClosesItsPagesBeforeItGoes() async throws {
+        let (athlete, context) = try makeAthlete()
+        let session = Session(startedAt: .now.addingTimeInterval(-3600), endedAt: .now, minutes: 60, source: .watch, clientId: "leaving-1", athlete: athlete)
+        context.insert(session)
+        try context.save()
+        let told = expectation(forNotification: SessionRemoval.leaving, object: "leaving-1")
+        HealthWorkoutInbox.remove(session, context: context)
+        await fulfillment(of: [told], timeout: 1)
+        XCTAssertFalse(SessionRemoval.isGone(session), "a page may still draw it")
+        XCTAssertTrue(athlete.sessions.isEmpty, "but it doesn't count any more")
+        try await Task.sleep(for: .seconds(1.5))
+        XCTAssertEqual(try context.fetchCount(FetchDescriptor<Session>()), 0)
+        XCTAssertNil(UserDefaults.standard.stringArray(forKey: "health.leavingSessions"))
     }
 
     func testARemovedGameComesBackWithItsResult() throws {
