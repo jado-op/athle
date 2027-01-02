@@ -57,6 +57,14 @@ public enum CloudSync {
 
     private static let metaKey = "cloud.meta"
     private static let lastRowPullKey = "cloud.lastRowPull"
+    /// Private groups this phone has never been able to open (no key yet). What the athlete writes meanwhile is joined
+    /// with the backup once the key is here.
+    private static let waitingForKeyKey = "cloud.waitingForKey"
+
+    private static var waitingForKey: Set<String> {
+        get { Set(UserDefaults.standard.stringArray(forKey: waitingForKeyKey) ?? []) }
+        set { UserDefaults.standard.set(newValue.sorted(), forKey: waitingForKeyKey) }
+    }
 
     // MARK: - Running a sync
 
@@ -117,17 +125,24 @@ public enum CloudSync {
         // one under the same Keychain name could replace it on all the athlete's phones, and nothing sealed would open again.
         let anySealed = remote.values.contains { CloudSeal.isEnvelope($0.json) }
         var toPush: [String: APIClient.SyncedDoc] = [:]
+        var waiting = waitingForKey
         for (key, local) in exportAll(athlete: athlete, now: now) {
             // Private groups go up sealed (CloudSeal); without a key they stay on this phone.
             let seals = CloudSeal.isSealed(documentKey: key, onServer: remote[key]?.json)
             let sealKey = seals ? CloudSeal.key(createIfMissing: !anySealed) : nil
-            if seals, sealKey == nil { continue }
+            if seals, sealKey == nil {
+                if meta[key] == nil { waiting.insert(key) }
+                continue
+            }
             var server = remote[key]
             var serverIsPlain = false
             if let sealKey, let stored = server {
                 if CloudSeal.isEnvelope(stored.json) {
                     // Sealed with a key this phone doesn't have: leave it alone.
-                    guard let plain = CloudSeal.open(stored.json, key: sealKey) else { continue }
+                    guard let plain = CloudSeal.open(stored.json, key: sealKey) else {
+                        if meta[key] == nil { waiting.insert(key) }
+                        continue
+                    }
                     server = .init(json: plain, updatedAt: stored.updatedAt)
                 } else {
                     serverIsPlain = true
@@ -142,6 +157,14 @@ public enum CloudSync {
                let both = GuestMerge.merged(key, phone: local, account: stored.json, gameIDs: pending.gameIDs) {
                 apply(key, both, athlete: athlete, context: context, now: now)
                 meta[key] = nil
+                toPush[key] = .init(json: export(key, athlete: athlete, now: now),
+                                    updatedAt: max(now, stored.updatedAt.addingTimeInterval(0.01)))
+                continue
+            }
+            // Written here while the key was missing: joined the same way, never replaced by the backup.
+            if waiting.contains(key), meta[key] == nil, local != Data("{}".utf8), let stored = server,
+               let both = GuestMerge.merged(key, phone: local, account: stored.json) {
+                apply(key, both, athlete: athlete, context: context, now: now)
                 toPush[key] = .init(json: export(key, athlete: athlete, now: now),
                                     updatedAt: max(now, stored.updatedAt.addingTimeInterval(0.01)))
                 continue
@@ -166,6 +189,7 @@ public enum CloudSync {
         }
         try? context.save()
         saveMeta(meta)
+        waitingForKey = waiting.subtracting(meta.keys)
         // Kept until every document is up: a lost connection merges again, it never replaces.
         if let guest, GuestMerge.pending() != nil { GuestMerge.setPending(guest) }
 
@@ -205,6 +229,7 @@ public enum CloudSync {
             if winner.updatedAt.timeIntervalSince(sent.updatedAt) > 0.001 {
                 // A guest's copy that isn't merged yet: the next sync merges with the newer one.
                 if let guest, !guest.done.contains(key) { continue }
+                if waiting.contains(key), meta[key] == nil { continue }
                 // Another phone wrote a newer copy between our pull and push.
                 apply(key, winner.json, athlete: athlete, context: context, now: now)
                 meta[key] = Meta(hash: digest(export(key, athlete: athlete, now: now)), updatedAt: winner.updatedAt)
@@ -217,6 +242,7 @@ public enum CloudSync {
         finishGuestMerge(meta, remote: remote)
         try? context.save()
         saveMeta(meta)
+        waitingForKey = waiting.subtracting(meta.keys)
         return true
     }
 
@@ -598,6 +624,7 @@ public enum CloudSync {
         var meta = loadMeta()
         meta[key] = nil
         saveMeta(meta)
+        waitingForKey.remove(key)
         if !pendingDeletes.contains(key) { pendingDeletes.append(key) }
         guard !DemoData.isEnabled, let token = try? tokenStore.read(),
               (try? await apiClient.deleteState(key, sessionToken: token)) != nil else { return false }
