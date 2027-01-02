@@ -55,5 +55,6 @@ EXPOSE 8080
 
 # §19: `prisma migrate deploy` runs in the CMD, not in a separate deploy step, so
 # a redeploy can never come up against a stale schema. If the migration fails the
-# container does not start, which is the intended outcome.
-CMD ["sh", "-c", "npx prisma migrate deploy && node src/server.js"]
+# container does not start, which is the intended outcome. `exec`: node gets docker's stop signal itself and finishes
+# the requests it is serving; behind a shell it never heard it and was killed after ten seconds.
+CMD ["sh", "-c", "npx prisma migrate deploy && exec node src/server.js"]
