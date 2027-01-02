@@ -681,3 +681,6 @@ the page it is on: today's workout, the competitions, the practice days.
 
 Limits: English and German. Not answered: "When do we play Central?", "Is practice cancelled today?", "Can I train today?".
 Also found: the typo correction turned the German "sieht" into "steht". Tests: `testQuestionsAboutTheOwnPlan`, `testAPlanQuestionIsAnsweredFromThePlan`, `testWhatComesNext`.
+
+Found on the way: "I did legs today and no practice tomorrow" took *today's* practice off and lost the workout, and "I did legs today and we have a game on Saturday" was not read at all.
+Something done and something coming now keep their own days (`testAWorkoutDoneAndWhatIsComingKeepTheirDays`).

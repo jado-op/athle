@@ -1187,7 +1187,7 @@ public enum TellGuard {
             let wish = wishes && (focusWish(left) != nil || focusWish(right) != nil)
             // "I'm a goalie now and we have a game Saturday", "team lifting on Tuesday and a game on Saturday".
             let apart = (readsAlone(left) || readsAlone(right)) && (readsAlone(left) || namesOwnThing(left)) && (readsAlone(right) || namesOwnThing(right))
-            guard apart || namesOwnThing(left) && namesOwnThing(right) || finalsApart(left, right) || twoWorkouts(left, right) || saysTimeLeft(right) || wish || trainedInstead(left, right), !isOneLength(left, rest), !sharesTheDay(left, right),
+            guard apart || namesOwnThing(left) && namesOwnThing(right) || finalsApart(left, right) || twoWorkouts(left, right) || saysTimeLeft(right) || wish || trainedInstead(left, right) || trainedBefore(left, right), !isOneLength(left, rest), !sharesTheDay(left, right),
                   !(TellParser.mentionsNoGym(left) && saysADay(left) && !saysADay(right) && matches(right, #"\b(on holiday|on vacation|vacation|away|travell?ing|traveling|urlaub|verreist|unterwegs)\b"#)) else { continue }
             joins.append(text.substring(with: match.range))
             parts.append(left)
@@ -1239,10 +1239,18 @@ public enum TellGuard {
         saysADay(left) && saysADay(right) && matches(left, #"\b(did|trained|hit|lifted|gemacht|trainiert)\b"#) && !TellParser.workoutParts(left).names.isEmpty && !TellParser.workoutParts(right).names.isEmpty
     }
 
+    private static let didAWorkout = #"^(so |then |dann )?(today |this morning |yesterday |heute |gestern )?(i |ich )?(just |still |then |heute |gestern |habe? |bin |dann |einfach )*(did (?!nothing|not\b|n't)|lifted|trained|worked out|ran (?!late|out|into)|biked|cycled|swam|rode|went (for a |to the gym|to the pool|running|swimming|biking|cycling|lifting)|hit the (gym|weights)|war (ich )?(im gym|laufen|joggen|schwimmen)|\w+ (trainiert|gemacht)|gelaufen|joggen gegangen)"#
+
+    /// "I did legs today | and no practice tomorrow": a workout that is done, and what is coming with a day of its own.
+    private static func trainedBefore(_ left: String, _ right: String) -> Bool {
+        saysADay(right) && (matches(left, didAWorkout) && namesOwnThing(right)
+            || saysADay(left) && matches(right, #"^(there's |there is |we have |wir haben |es ist )?(no|kein) (team )?(practice|training|gym)\b"#))
+    }
+
     /// "Practice was cancelled so | I did a workout": what they did instead is its own thing.
     private static func trainedInstead(_ left: String, _ right: String) -> Bool {
         matches(left, #"\b(practice|training)\b.*\b(off|cancell?ed|called off|rained out|abgesagt|ausgefallen|aus|gestrichen)\b|^no (team )?practice\b|\bkein training\b"#)
-            && matches(right, #"^(so |then |dann )?(i |ich )?(just |still |then |habe? |bin |dann |einfach )*(did (?!nothing|not\b|n't)|lifted|trained|worked out|ran (?!late|out|into)|biked|cycled|swam|rode|went (for a |to the gym|to the pool|running|swimming|biking|cycling|lifting)|hit the (gym|weights)|war (ich )?(im gym|laufen|joggen|schwimmen)|\w+ (trainiert|gemacht)|gelaufen|joggen gegangen)"#)
+            && matches(right, didAWorkout)
     }
 
     /// "I have a game | a test on Friday", "On Friday practice | a game": two things on the one day that is said.

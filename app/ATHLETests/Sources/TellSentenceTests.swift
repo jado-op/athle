@@ -220,6 +220,15 @@ final class TellSentenceTests: XCTestCase {
     }
 
     /// The team lifts: weekly, once, or said without a day. Pain, a hit and feeling sick beside it are never lost.
+    /// A workout that is done and something coming, in one sentence: each keeps its own day.
+    func testAWorkoutDoneAndWhatIsComingKeepTheirDays() {
+        check([("I did legs today and no practice tomorrow", "practice off 12-17 | workout legs 2 12-16"),
+               ("Today I did legs and tomorrow is a rest day", "day off 12-17 | workout legs 2 12-16"),
+               ("I did legs today and we have a game on Saturday", "game 12-19 | workout legs 2 12-16")])
+        check([("I did nothing today and no practice tomorrow", "practice off 12-17 | not used"),
+               ("I lifted today and my back hurts and no practice tomorrow", "pain back some | practice off 12-17 | ask what was trained 12-16")])
+    }
+
     /// A question about the athlete's own plan is answered from the plan. With pain or illness in it, it never is.
     func testQuestionsAboutTheOwnPlan() {
         check([
