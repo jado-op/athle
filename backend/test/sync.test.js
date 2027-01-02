@@ -34,11 +34,14 @@ function fakePrisma() {
         sessionsByClientId.set(clientId, row);
         return row;
       },
-      async delete({ where: { id } }) {
-        const row = sessionsById.get(id);
-        sessionsById.delete(id);
-        if (row) sessionsByClientId.delete(row.clientId);
-        return row;
+      async deleteMany({ where: { clientId, athleteId } }) {
+        const row = sessionsByClientId.get(clientId);
+        if (row?.athleteId !== athleteId) return { count: 0 };
+        sessionsById.delete(row.id);
+        sessionsByClientId.delete(clientId);
+        // The database takes the sets along (onDelete: Cascade).
+        for (const [key, set] of setsByClientId) if (set.sessionId === row.id) setsByClientId.delete(key);
+        return { count: 1 };
       },
     },
     setLog: {

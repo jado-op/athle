@@ -97,6 +97,20 @@ test('the same check-in sent three times at once is one check-in, and every one 
   assert.deepEqual(bad, []);
 });
 
+test('deleting a workout twice at once, and somebody else\'s, is always answered', async () => {
+  const [a, other] = [await phone(await account()), await phone(await account())];
+  for (let round = 0; round < 10; round += 1) {
+    const session = workout();
+    await server.call(a.token, 'POST', '/sync/sessions', { session, sets: [set(0), set(1)] });
+    assert.equal((await server.call(other.token, 'DELETE', `/sync/sessions/${session.clientId}`)).status, 204);
+    assert.equal((await server.call(a.token, 'GET', '/sync/sessions')).body.sessions.length, 1, 'not theirs to delete');
+    const answers = await Promise.all([1, 2, 3].map(() => server.call(a.token, 'DELETE', `/sync/sessions/${session.clientId}`)));
+    assert.deepEqual(answers.map((r) => r.status), [204, 204, 204]);
+    assert.equal((await server.call(a.token, 'GET', '/sync/sessions')).body.sessions.length, 0);
+  }
+  assert.equal(await prisma.setLog.count({ where: { session: { athleteId: a.id } } }), 0);
+});
+
 test('a check-in sent again under another day moves, and never blocks the queue', async () => {
   const a = await phone(await account());
   const checkIn = { clientId: uuid(), date: '2027-01-02', sleepQuality: 3, soreness: 2, energy: 4, stress: 2 };

@@ -24,11 +24,8 @@ export function syncRouter({ prisma, sessionSecret }) {
   // cascade) so a restore on a new phone doesn't bring it back. Idempotent,
   // and someone else's clientId is answered the same way without touching it.
   router.delete('/sessions/:clientId', async (req, res) => {
-    const existing = await prisma.session.findUnique({ where: { clientId: req.params.clientId } });
-    if (existing && existing.athleteId === req.athleteId) {
-      await prisma.setLog.deleteMany({ where: { sessionId: existing.id } });
-      await prisma.session.delete({ where: { id: existing.id } });
-    }
+    // Its sets go with it. Gone already, or another athlete's: the same answer, and nothing happens.
+    await prisma.session.deleteMany({ where: { clientId: req.params.clientId, athleteId: req.athleteId } });
     res.status(204).end();
   });
 
