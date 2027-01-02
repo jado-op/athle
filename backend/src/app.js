@@ -79,7 +79,9 @@ export function createApp({
   const guess = rateLimit({ name: 'codes', max: 30 });
   app.get(['/codes/:code', '/team/:code', '/workout/:code', '/c/:code', '/workouts/shared/:code'], guess);
   app.post(['/teams/join', '/teams/join-staff', '/partner/:code/join'], guess);
-  app.use('/auth', rateLimit({ name: 'auth', max: 20 }));
+  // Per address, and a whole team signs in on one school Wi-Fi. What comes in is an identity token Apple or Google
+  // signed: there is no password to guess here, the limit only keeps the signature checks cheap.
+  app.use('/auth', rateLimit({ name: 'auth', max: 60 }));
   // Asking a parent needs no account, so it is held to a few an hour.
   app.post('/consent/requests', rateLimit({ name: 'consent', max: 5, windowMs: 3_600_000 }));
   app.post(['/consent/:token/approve', '/consent/:token/decline'], guess);

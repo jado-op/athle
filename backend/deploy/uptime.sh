@@ -35,5 +35,14 @@ if [ -z "$latest" ] || [ -n "$(find "$latest" -mmin +1560)" ]; then
 else
   rm -f "$flag"
 fi
+# The list of deleted accounts (deletion-list.sh, every 5 minutes): while it stands still, a restore could bring an
+# account back that was deleted since.
+list=/root/backups/fitness/.deletions.checked
+flag="$OPS/deletions-alerted"
+if [ -z "$(find "$list" -mmin -60 2>/dev/null)" ]; then
+  [ -f "$flag" ] || { mail "ATHLE deletion list stands still" "Not read from the database for an hour. See /var/log/fitness-deletion-list.log"; touch "$flag"; }
+else
+  rm -f "$flag"
+fi
 # Facts for the admin panel's Server page, and the jobs it asks for (website deploy).
 python3 "$(dirname "$0")/ops-report.py" "$code" "$secs" >> /var/log/fitness-ops-report.log 2>&1 || true
