@@ -717,7 +717,11 @@ async function accountPage() {
       h('div.glass.card', {},
         h('h3', {}, 'This computer'),
         h('p.muted', {}, `Signed in until ${s ? new Date(s.expiresAt).toLocaleString(undefined, { weekday: 'short', hour: 'numeric', minute: '2-digit' }) : '—'}. Sign out on shared computers.`),
-        h('button.btn.primary', { onclick: () => { session.clear(); teamsCache = null; go('#/login'); } }, 'Sign out')),
+        h('button.btn.primary', { onclick: async () => {
+          // End it on the server too, so a copied session is worth nothing. Offline it still signs out here.
+          await api('DELETE', '/athlete/devices/current').catch(() => {});
+          session.clear(); teamsCache = null; go('#/login');
+        } }, 'Sign out')),
       h('div.glass.card', {},
         h('h3', {}, 'ATHLE Pro'),
         h('p.muted', {}, me ? (me.athlete.isPro ? `Active${me.athlete.proUntil ? ` until ${new Date(me.athlete.proUntil).toLocaleDateString()}` : ''}.` : 'Not active. Sending workouts to the team needs Pro; everything else here is free.') : "Couldn't load."),

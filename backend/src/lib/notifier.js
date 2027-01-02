@@ -1,3 +1,5 @@
+import { pushText } from './pushWords.js';
+
 /**
  * Push notifications for things that happen to a team: a coach's new workout
  * or announcement, a private shout-out, a health note for the trainer, a
@@ -10,13 +12,14 @@ export const PUSH_KINDS = ['assignment', 'announcement', 'shoutout', 'health', '
 const DEAD = new Set(['BadDeviceToken', 'Unregistered', 'DeviceTokenNotForTopic']);
 
 export function createNotifier({ prisma, apns = null, log = console }) {
-  async function deliver(athleteIds, { kind, title, body, teamId }) {
+  async function deliver(athleteIds, { kind, title, body, words, detail, teamId }) {
     const ids = [...new Set(athleteIds)].filter(Boolean);
     if (!apns || ids.length === 0) return 0;
     const devices = await prisma.pushDevice.findMany({ where: { athleteId: { in: ids } } });
-    const payload = {
+    // `words` names one of our own sentences, said in each phone's language; `body` is what a coach typed.
+    const payloadFor = (language) => ({
       aps: {
-        alert: { title, body },
+        alert: { title, body: words ? pushText(words, language, detail) : body },
         sound: 'default',
         'thread-id': teamId ?? kind,
         // Lets the app refresh what the push is about while it is in the background.
@@ -24,10 +27,10 @@ export function createNotifier({ prisma, apns = null, log = console }) {
       },
       kind,
       ...(teamId ? { teamId } : {}),
-    };
+    });
     let sent = 0;
     await Promise.all(devices.filter((d) => !(d.muted ?? []).includes(kind)).map(async (device) => {
-      const result = await apns.send(device.token, payload);
+      const result = await apns.send(device.token, payloadFor(device.language));
       if (result.ok) sent += 1;
       else if (DEAD.has(result.reason) || result.status === 410) {
         await prisma.pushDevice.deleteMany({ where: { token: device.token } });

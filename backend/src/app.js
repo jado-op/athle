@@ -6,6 +6,7 @@ import { createAppleKeyStore } from './lib/appleIdentity.js';
 import { createGoogleKeyStore } from './lib/googleIdentity.js';
 import { createAppStoreVerifier } from './lib/appStoreJws.js';
 import { installAsyncRejectionForwarding } from './lib/asyncRejection.js';
+import { devicesRouter } from './routes/devices.js';
 import { athleteRouter } from './routes/athlete.js';
 import { authRouter } from './routes/auth.js';
 import { billingRouter } from './routes/billing.js';
@@ -50,6 +51,8 @@ export function createApp({
   appleRevoker = createAppleRevoker(),
   webDir = process.env.WEB_DIR ?? new URL('../web', import.meta.url).pathname,
   apns = createApns(),
+  // Under the container check's own 5 s limit.
+  readyTimeoutMs = 3000,
   notifier = prisma ? createNotifier({ prisma, apns }) : null,
 } = {}) {
   const app = express();
@@ -58,7 +61,6 @@ export function createApp({
   app.set('trust proxy', 1);
   // Request numbers for the admin panel: route patterns, status classes, timings — never paths, bodies or users.
   app.use(metricsMiddleware);
-  app.use(express.json({ limit: '1mb' }));
   // Every response: no MIME sniffing, never framed (the consent and parent pages can't be clickjacked), no referrer.
   app.use((_req, res, next) => {
     res.set('X-Content-Type-Options', 'nosniff');
@@ -69,11 +71,17 @@ export function createApp({
 
   // Flood control per client (CF-Connecting-IP): a generous ceiling for
   // everything, tighter ones where a request guesses a code or signs in.
+  // It runs before any body is read, so a flood costs no parsing.
   app.use(rateLimit({ name: 'all', max: 600 }));
+  // The backup write brings its own parser, after sign-in and with more room (routes/state.js).
+  const json = express.json({ limit: '1mb' });
+  app.use((req, res, next) => (req.method === 'PUT' && req.path === '/sync/state' ? next() : json(req, res, next)));
   const guess = rateLimit({ name: 'codes', max: 30 });
   app.get(['/codes/:code', '/team/:code', '/workout/:code', '/c/:code', '/workouts/shared/:code'], guess);
   app.post(['/teams/join', '/teams/join-staff', '/partner/:code/join'], guess);
-  app.use('/auth', rateLimit({ name: 'auth', max: 20 }));
+  // Per address, and a whole team signs in on one school Wi-Fi. What comes in is an identity token Apple or Google
+  // signed: there is no password to guess here, the limit only keeps the signature checks cheap.
+  app.use('/auth', rateLimit({ name: 'auth', max: 60 }));
   // Asking a parent needs no account, so it is held to a few an hour.
   app.post('/consent/requests', rateLimit({ name: 'consent', max: 5, windowMs: 3_600_000 }));
   app.post(['/consent/:token/approve', '/consent/:token/decline'], guess);
@@ -94,14 +102,27 @@ export function createApp({
   });
 
   // Readiness: touches the database, so a redeploy against an unmigrated or
-  // unreachable database fails the check instead of serving errors.
+  // unreachable database fails the check instead of serving errors. The container
+  // check and both uptime checks read this one. A database that hangs counts as down.
   app.get('/ready', async (_req, res) => {
+    res.set('Cache-Control', 'no-store');
     if (!prisma) {
       res.status(503).json({ ok: false, error: 'no_database' });
       return;
     }
-    await prisma.$queryRaw`SELECT 1`;
-    res.json({ ok: true });
+    let timer;
+    try {
+      await Promise.race([
+        prisma.$queryRaw`SELECT 1`,
+        new Promise((_resolve, reject) => { timer = setTimeout(() => reject(new Error('timeout')), readyTimeoutMs); }),
+      ]);
+      res.json({ ok: true });
+    } catch (err) {
+      console.error('[ready] database', err?.code ?? err?.name ?? 'unknown');
+      res.status(503).json({ ok: false, error: 'database_unavailable' });
+    } finally {
+      clearTimeout(timer);
+    }
   });
 
   app.use(legalRouter());
@@ -123,6 +144,7 @@ export function createApp({
   if (prisma && sessionSecret) {
     app.use('/sync', syncRouter({ prisma, sessionSecret }));
     app.use('/sync', stateRouter({ prisma, sessionSecret }));
+    app.use('/athlete/devices', devicesRouter({ prisma, sessionSecret }));
     app.use('/athlete', athleteRouter({ prisma, sessionSecret, appleRevoker }));
     app.use('/teams', teamsRouter({ prisma, sessionSecret, notifier }));
     app.use('/push', pushRouter({ prisma, sessionSecret }));
@@ -179,7 +201,12 @@ export function createApp({
   // Error middleware is last and takes four arguments. The message is never
   // echoed to the client: a stack or a Prisma error can quote row contents, and
   // this database holds minors' wellness data (§20).
-  app.use((err, _req, res, _next) => {
+  app.use(async (err, req, res, _next) => {
+    // The account was deleted while this request was writing for it: the answer every later request gets too.
+    if (err?.code === 'P2003' && req.athleteId && await accountIsGone(prisma, req.athleteId)) {
+      res.status(401).json({ error: 'account_gone' });
+      return;
+    }
     const status = Number.isInteger(err?.status) ? err.status : 500;
     if (status >= 500) {
       noteError(res, err);
@@ -189,4 +216,12 @@ export function createApp({
   });
 
   return app;
+}
+
+async function accountIsGone(prisma, id) {
+  try {
+    return (await prisma.athlete.findUnique({ where: { id }, select: { id: true } })) === null;
+  } catch {
+    return false; // can't tell: the plain error it was
+  }
 }

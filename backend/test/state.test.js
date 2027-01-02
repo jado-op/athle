@@ -23,11 +23,17 @@ function fakePrisma() {
       async findUnique({ where: { athleteId_key: { athleteId, key } } }) {
         return states.get(`${athleteId}|${key}`) ?? null;
       },
-      async upsert({ where: { athleteId_key: { athleteId, key } }, create, update }) {
-        const id = `${athleteId}|${key}`;
-        const row = states.has(id) ? { ...states.get(id), ...update } : { ...create };
-        states.set(id, row);
-        return row;
+      async updateMany({ where: { athleteId, key, OR }, data }) {
+        const row = states.get(`${athleteId}|${key}`);
+        const fits = row && OR.some(({ updatedAt: t }) => (t.lt ? row.updatedAt < t.lt : row.updatedAt > t.gt));
+        if (fits) states.set(`${athleteId}|${key}`, { ...row, ...data });
+        return { count: fits ? 1 : 0 };
+      },
+      async createMany({ data: [row] }) {
+        const id = `${row.athleteId}|${row.key}`;
+        if (states.has(id)) return { count: 0 };
+        states.set(id, { ...row });
+        return { count: 1 };
       },
       async deleteMany({ where: { athleteId, key } }) {
         const existed = states.delete(`${athleteId}|${key}`);
@@ -64,6 +70,8 @@ function fakePrisma() {
     partnerProgress: { deleteMany() { return async () => ({ count: 0 }); } },
     partnerSession: { deleteMany() { return async () => ({ count: 0 }); } },
     webLogin: { deleteMany() { return async () => ({ count: 0 }); } },
+    deletionRecord: { upsert({ create }) { return async () => create; } },
+    $queryRaw() { return async () => []; },
     async $transaction(ops) {
       const out = [];
       for (const op of ops) out.push(await op());
@@ -129,6 +137,50 @@ test('state: bad keys, missing timestamps and anonymous requests are refused', a
     assert.equal((await put({ states: { campus: { value: 1 } } })).status, 400);
     assert.equal((await put({})).status, 400);
     assert.equal((await put({ states: { campus: { value: 1, updatedAt: '2026-09-25T10:00:00Z' } } }, { 'content-type': 'application/json' })).status, 401);
+  } finally {
+    await close();
+  }
+});
+
+test('state: one document that is too large leaves the others alone', async () => {
+  const prisma = signedUp(fakePrisma());
+  const { url, close } = await serve(createApp({ prisma, sessionSecret: SESSION_SECRET }));
+  try {
+    const put = (states) => fetch(`${url}/sync/state`, { method: 'PUT', headers: auth('athlete-1'), body: JSON.stringify({ states }) });
+    const updatedAt = '2026-09-25T10:00:00.000Z';
+    const big = { value: 'x'.repeat(600 * 1024), updatedAt };
+    const res = await put({ sports: { value: 1, updatedAt }, campus: big });
+    assert.equal(res.status, 200);
+    const body = await res.json();
+    assert.deepEqual(body.errors, { campus: 'value_too_large' });
+    assert.deepEqual(Object.keys(body.states), ['sports']);
+    assert.equal(prisma._states.has('athlete-1|campus'), false);
+    assert.equal((await put({ campus: big })).status, 400, 'nothing valid in it');
+    // More than 1 MB together, each within its own limit.
+    const doc = { value: 'x'.repeat(400 * 1024), updatedAt };
+    assert.equal((await put({ a: doc, b: doc, c: doc, d: doc })).status, 200);
+    assert.equal((await fetch(`${url}/sync/state`, { method: 'PUT', headers: { 'content-type': 'application/json' }, body: '{' })).status, 401, 'signed in before the body is read');
+  } finally {
+    await close();
+  }
+});
+
+test('state: a phone clock in the future is stored as now and locks nobody out', async () => {
+  const prisma = signedUp(fakePrisma());
+  const { url, close } = await serve(createApp({ prisma, sessionSecret: SESSION_SECRET }));
+  try {
+    const put = (value, at) => fetch(`${url}/sync/state`, { method: 'PUT', headers: auth('athlete-1'), body: JSON.stringify({ states: { campus: { value, updatedAt: new Date(at).toISOString() } } }) }).then((r) => r.json());
+    const first = await put('ahead', Date.now() + 86_400_000);
+    assert.ok(Date.parse(first.states.campus.updatedAt) <= Date.now());
+    const second = await put('right clock', Date.now() + 1000);
+    assert.equal(second.states.campus.value, 'right clock');
+    // A row stored in the future before the clamp existed.
+    for (const at of [Date.now(), Date.now() + 86_460_000]) {
+      prisma._states.set('athlete-1|campus', { athleteId: 'athlete-1', key: 'campus', value: 'old', updatedAt: new Date(Date.now() + 86_400_000) });
+      const healed = await put('new edit', at);
+      assert.equal(healed.states.campus.value, 'new edit');
+      assert.ok(Date.parse(healed.states.campus.updatedAt) <= Date.now());
+    }
   } finally {
     await close();
   }

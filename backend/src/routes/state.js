@@ -7,6 +7,10 @@ import { requireAuth } from '../lib/requireAuth.js';
 const KEY = /^[a-z][a-zA-Z0-9.-]{0,63}$/;
 const MAX_KEYS_PER_WRITE = 50;
 const MAX_VALUE_BYTES = 512 * 1024;
+/** One write may carry a whole account's changed documents; the general 1 MB body limit would refuse all of them. */
+const MAX_BODY = '8mb';
+/** A phone clock this far ahead is still taken as it is. */
+const CLOCK_SLACK_MS = 2 * 60_000;
 
 /**
  * Backup groups the app seals on the phone (CloudSeal.sealedGroups; Campus since Project 3, Phase 3.0). The
@@ -29,12 +33,17 @@ export function isSealedEnvelope(value) {
  *                        if it is newer than what the server has (last write wins); the
  *                        reply is the server's current copy of every key sent, so a device
  *                        that lost the race gets the winning version straight back.
+ *                        A document that can't be stored (too large, bad key…) is left out and
+ *                        named in `errors: { key: code }`; the others are saved. Only when none
+ *                        is valid is the whole write a 400.
+ *                        A time in the future is stored as the server's now, so a phone whose
+ *                        clock runs ahead can't lock out the athlete's other devices.
  *   DELETE /sync/state/:key  deletes that document for real (e.g. "Delete twin") — the row is
  *                        removed, not overwritten; 204 whether or not it existed.
  *   GET  /sync/checkins  the athlete's check-ins (restore; ?since=YYYY-MM-DD for just the recent ones)
  *   GET  /sync/sessions  the athlete's logged sessions with their sets (same ?since=)
  */
-export function stateRouter({ prisma, sessionSecret }) {
+export function stateRouter({ prisma, sessionSecret, now = () => new Date() }) {
   const router = express.Router();
   router.use(requireAuth({ sessionSecret, prisma }));
 
@@ -43,24 +52,25 @@ export function stateRouter({ prisma, sessionSecret }) {
     res.json({ states: Object.fromEntries(rows.map((r) => [r.key, { value: r.value, updatedAt: r.updatedAt.toISOString() }])) });
   });
 
-  router.put('/state', async (req, res) => {
+  router.put('/state', express.json({ limit: MAX_BODY }), async (req, res) => {
     const states = req.body?.states;
     if (!states || typeof states !== 'object' || Array.isArray(states)) {
       res.status(400).json({ error: 'missing_states' });
       return;
     }
-    const all = Object.entries(states);
-    if (all.length > MAX_KEYS_PER_WRITE) {
+    const sent = Object.entries(states);
+    if (sent.length > MAX_KEYS_PER_WRITE) {
       res.status(400).json({ error: 'too_many_keys' });
       return;
     }
-    for (const [key, doc] of all) {
-      const error = validateDoc(key, doc);
-      if (error) {
-        res.status(400).json({ error, key });
-        return;
-      }
+    const invalid = sent.map(([key, doc]) => [key, validateDoc(key, doc)]).filter(([, error]) => error);
+    if (invalid.length > 0 && invalid.length === sent.length) {
+      const [key, error] = invalid[0];
+      res.status(400).json({ error, key });
+      return;
     }
+    const errors = Object.fromEntries(invalid);
+    const all = sent.filter(([key]) => !Object.hasOwn(errors, key));
     // Plain copies of sealed groups are answered with what is stored, never saved.
     const refused = all.filter(([key, doc]) => SEALED_KEYS.has(key) && !isSealedEnvelope(doc.value)).map(([key]) => key);
     const entries = all.filter(([key]) => !refused.includes(key));
@@ -79,26 +89,23 @@ export function stateRouter({ prisma, sessionSecret }) {
     }
 
     const result = {};
+    const at = now();
+    const latest = at.getTime() + CLOCK_SLACK_MS;
     for (const [key, doc] of entries) {
-      const updatedAt = new Date(doc.updatedAt);
-      const where = { athleteId_key: { athleteId: req.athleteId, key } };
-      const existing = await prisma.syncedState.findUnique({ where });
-      if (!existing || existing.updatedAt < updatedAt) {
-        const saved = await prisma.syncedState.upsert({
-          where,
-          create: { athleteId: req.athleteId, key, value: doc.value, updatedAt },
-          update: { value: doc.value, updatedAt },
-        });
-        result[key] = { value: saved.value, updatedAt: saved.updatedAt.toISOString() };
-      } else {
-        result[key] = { value: existing.value, updatedAt: existing.updatedAt.toISOString() };
+      const claimed = new Date(doc.updatedAt);
+      const updatedAt = claimed.getTime() > latest ? at : claimed;
+      if (await saveIfNewer(prisma, { athleteId: req.athleteId, key, value: doc.value, updatedAt }, new Date(latest))) {
+        result[key] = { value: doc.value, updatedAt: updatedAt.toISOString() };
+        continue;
       }
+      const winner = await prisma.syncedState.findUnique({ where: { athleteId_key: { athleteId: req.athleteId, key } } });
+      if (winner) result[key] = { value: winner.value, updatedAt: winner.updatedAt.toISOString() };
     }
     for (const key of refused) {
       const existing = await prisma.syncedState.findUnique({ where: { athleteId_key: { athleteId: req.athleteId, key } } });
       if (existing) result[key] = { value: existing.value, updatedAt: existing.updatedAt.toISOString() };
     }
-    res.json({ states: result });
+    res.json({ states: result, ...(invalid.length > 0 ? { errors } : {}) });
   });
 
   router.delete('/state/:key', async (req, res) => {
@@ -164,6 +171,23 @@ export function stateRouter({ prisma, sessionSecret }) {
   });
 
   return router;
+}
+
+/**
+ * Stores the document unless the server holds a newer one; true when it was stored. The comparison is part of the
+ * write: reading first and writing after let two phones saving at the same moment end with the older copy.
+ */
+async function saveIfNewer(prisma, { athleteId, key, value, updatedAt }, latest) {
+  const replace = () => prisma.syncedState.updateMany({
+    // A stored time in the future is from before the clamp: any write replaces it, or it would win until that day.
+    where: { athleteId, key, OR: [{ updatedAt: { lt: updatedAt } }, { updatedAt: { gt: latest } }] },
+    data: { value, updatedAt },
+  });
+  if ((await replace()).count > 0) return true;
+  // Nothing replaced: the stored one is newer, or there is none yet.
+  const added = await prisma.syncedState.createMany({ data: [{ athleteId, key, value, updatedAt }], skipDuplicates: true });
+  // Another phone may have added an older one in between.
+  return added.count > 0 || (await replace()).count > 0;
 }
 
 /** `?since=YYYY-MM-DD` → that day at 00:00 UTC; anything else → no filter. */

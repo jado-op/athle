@@ -40,6 +40,7 @@ const fakeKeyStore = { async get() { return testJwk; } };
 function fakePrisma() {
   const athletesById = new Map();
   const athletesByAppleId = new Map();
+  const signIns = [];
   let nextId = 1;
   return {
     athlete: {
@@ -53,7 +54,14 @@ function fakePrisma() {
         return athlete;
       },
     },
+    async $queryRaw() { return []; },
+    async $transaction(run) { return run(this); },
+    signIn: {
+      async deleteMany() { return { count: 0 }; },
+      async create({ data }) { signIns.push(data); return data; },
+    },
     _athletesByAppleId: athletesByAppleId,
+    _signIns: signIns,
   };
 }
 
@@ -143,6 +151,30 @@ test('a new sign-in for an athlete under 13 is refused server-side (§2, §23)',
     assert.equal(prisma._athletesByAppleId.size, 0);
   } finally {
     await close();
+  }
+});
+
+test('a new athlete under 16 without a region is held back unless Cloudflare names a country outside the EU', async () => {
+  const birthDate = new Date(Date.now() - 14.5 * 365.25 * 86_400_000).toISOString().slice(0, 10);
+  for (const [headers, extra, status] of [
+    [{}, {}, 451],
+    [{ 'cf-ipcountry': 'XX' }, {}, 451],
+    [{ 'cf-ipcountry': 'DE' }, {}, 451],
+    [{ 'cf-ipcountry': 'US' }, {}, 200],
+    [{ 'cf-ipcountry': 'DE' }, { region: 'US' }, 200],
+  ]) {
+    const prisma = fakePrisma();
+    const { url, close } = await serve(buildApp(prisma));
+    try {
+      const signIn = (body) => fetch(`${url}/auth/apple`, {
+        method: 'POST', headers: { 'content-type': 'application/json', ...headers },
+        body: JSON.stringify({ identityToken: mintAppleToken(), ...body }), signal: AbortSignal.timeout(2000),
+      });
+      assert.equal((await signIn({ birthDate, ...extra })).status, status, JSON.stringify([headers, extra]));
+      assert.equal(prisma._athletesByAppleId.size, status === 200 ? 1 : 0);
+    } finally {
+      await close();
+    }
   }
 });
 

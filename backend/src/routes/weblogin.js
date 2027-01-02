@@ -5,7 +5,7 @@ import express from 'express';
 import QRCode from 'qrcode';
 
 import { requireAuth } from '../lib/requireAuth.js';
-import { signSessionToken } from '../lib/sessionToken.js';
+import { startSignIn } from '../lib/signIns.js';
 import { shell } from '../lib/webPage.js';
 
 const TTL_MS = 5 * 60_000;
@@ -50,7 +50,8 @@ export function deviceName(userAgent = '') {
  */
 export function webLoginRouter({ prisma, sessionSecret, now = () => new Date(), publicBase = 'https://api.lejacob.dev/athle' }) {
   const router = express.Router();
-  const auth = requireAuth({ sessionSecret, prisma, allowDashboard: true });
+  // The phone only: a dashboard session that could approve the next sign-in would renew itself forever past its 12 hours.
+  const auth = requireAuth({ sessionSecret, prisma });
   const created = new Map();
 
   function limited(ip) {
@@ -66,8 +67,8 @@ export function webLoginRouter({ prisma, sessionSecret, now = () => new Date(), 
     if (!row) return 'expired';
     if (row.deniedAt) return 'denied';
     if (row.claimedAt) return 'used';
-    if (row.approvedAt) return 'approved';
     if (row.expiresAt <= now()) return 'expired';
+    if (row.approvedAt) return 'approved';
     return 'pending';
   }
 
@@ -109,8 +110,14 @@ export function webLoginRouter({ prisma, sessionSecret, now = () => new Date(), 
       res.json({ status: 'used' });
       return;
     }
-    const token = signSessionToken(row.athleteId, { secret: sessionSecret, ttlSeconds: WEB_SESSION_S, scope: 'dashboard' });
-    res.json({ status: 'approved', token, expiresIn: WEB_SESSION_S });
+    const signIn = await startSignIn(prisma, {
+      athleteId: row.athleteId, approvedBy: row.approvedBy ?? null, kind: 'dashboard', device: row.device ?? 'A browser', secret: sessionSecret, ttlSeconds: WEB_SESSION_S,
+    });
+    if (!signIn) {
+      res.json({ status: 'expired' });
+      return;
+    }
+    res.json({ status: 'approved', token: signIn.token, expiresIn: WEB_SESSION_S });
   });
 
   router.get('/web-login/:id/info', auth, async (req, res) => {
@@ -133,7 +140,7 @@ export function webLoginRouter({ prisma, sessionSecret, now = () => new Date(), 
       }
       await prisma.webLogin.update({
         where: { id },
-        data: action === 'approve' ? { approvedAt: now(), athleteId: req.athleteId } : { deniedAt: now() },
+        data: action === 'approve' ? { approvedAt: now(), athleteId: req.athleteId, approvedBy: req.signInId } : { deniedAt: now() },
       });
       res.json({ ok: true });
     });

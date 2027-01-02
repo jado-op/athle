@@ -24,11 +24,8 @@ export function syncRouter({ prisma, sessionSecret }) {
   // cascade) so a restore on a new phone doesn't bring it back. Idempotent,
   // and someone else's clientId is answered the same way without touching it.
   router.delete('/sessions/:clientId', async (req, res) => {
-    const existing = await prisma.session.findUnique({ where: { clientId: req.params.clientId } });
-    if (existing && existing.athleteId === req.athleteId) {
-      await prisma.setLog.deleteMany({ where: { sessionId: existing.id } });
-      await prisma.session.delete({ where: { id: existing.id } });
-    }
+    // Its sets go with it. Gone already, or another athlete's: the same answer, and nothing happens.
+    await prisma.session.deleteMany({ where: { clientId: req.params.clientId, athleteId: req.athleteId } });
     res.status(204).end();
   });
 
@@ -75,48 +72,17 @@ export function syncRouter({ prisma, sessionSecret }) {
       healthKitWorkoutId: session.healthKitWorkoutId ?? null,
       notes: session.notes ?? null,
     };
-    const savedSession = await prisma.session.upsert({
-      where: { clientId: session.clientId },
-      create: { ...sessionFields, clientId: session.clientId, athleteId: req.athleteId },
-      update: sessionFields,
-    });
-
-    const savedSets = [];
-    for (const set of setList) {
-      const existingSet = await prisma.setLog.findUnique({ where: { clientId: set.clientId } });
-      if (existingSet && existingSet.sessionId !== savedSession.id) {
-        res.status(409).json({ error: 'client_id_conflict' });
-        return;
-      }
-      const setFields = {
-        itemSlug: set.itemSlug,
-        setIndex: set.setIndex,
-        reps: set.reps ?? null,
-        weightKg: set.weightKg ?? null,
-        seconds: set.seconds ?? null,
-        distanceM: set.distanceM ?? null,
-        contacts: set.contacts ?? null,
-        side: set.side ?? null,
-      };
-      const savedSet = await prisma.setLog.upsert({
-        where: { clientId: set.clientId },
-        create: { ...setFields, clientId: set.clientId, sessionId: savedSession.id },
-        update: setFields,
-      });
-      savedSets.push(savedSet);
+    try {
+      const save = () => saveSession(prisma, { athleteId: req.athleteId, clientId: session.clientId, fields: sessionFields, sets: setList });
+      // Two uploads met on one id (a Watch workout, a set): the second time the other one is there to be seen.
+      res.json(await save().catch((err) => {
+        if (err?.code !== 'P2002') throw err;
+        return save();
+      }));
+    } catch (err) {
+      if (!(err instanceof ClientIdConflict)) throw err;
+      res.status(409).json({ error: 'client_id_conflict' });
     }
-    // The app always sends the whole session: a set it no longer has was removed (the edit pencil, owner
-    // 2026-12-03), so the backup drops it too and a restore can't bring it back. An empty list never wipes sets.
-    if (setList.length > 0) {
-      await prisma.setLog.deleteMany({
-        where: { sessionId: savedSession.id, clientId: { notIn: setList.map((set) => set.clientId) } },
-      });
-    }
-
-    res.json({
-      session: { id: savedSession.id, clientId: savedSession.clientId },
-      sets: savedSets.map((s) => ({ id: s.id, clientId: s.clientId })),
-    });
   });
 
   router.post('/checkins', async (req, res) => {
@@ -152,15 +118,77 @@ export function syncRouter({ prisma, sessionSecret }) {
       readinessBand: checkIn.readinessBand ?? null,
       readinessZ: typeof checkIn.readinessZ === 'number' ? checkIn.readinessZ : null,
     };
-    const saved = await prisma.checkIn.upsert({
+    const save = () => prisma.checkIn.upsert({
       where: { athleteId_date: { athleteId: req.athleteId, date } },
       create: { ...fields, date, clientId: checkIn.clientId, athleteId: req.athleteId },
       update: fields,
     });
+    let saved;
+    if (existingByClientId && !sameDay) {
+      // The same check-in under another day: it moves, a second row with its id can't exist.
+      saved = await prisma.checkIn.update({ where: { clientId: checkIn.clientId }, data: { ...fields, date } });
+    } else {
+      saved = await save().catch((err) => {
+        if (err?.code !== 'P2002') throw err;
+        return save(); // the same one arrived twice at once: now it is there, and gets updated
+      });
+    }
     res.json({ checkIn: { id: saved.id, clientId: saved.clientId } });
   });
 
   return router;
+}
+
+/** An id that belongs to another athlete or another workout: nothing of the write is kept. */
+class ClientIdConflict extends Error {}
+
+/**
+ * The workout and its sets in one transaction, so another phone never restores half of one and a refused write leaves
+ * nothing behind. Writing the workout first holds its row: the same one arriving twice at once waits its turn.
+ */
+function saveSession(prisma, { athleteId, clientId, fields, sets }) {
+  return prisma.$transaction(async (tx) => {
+    // One Watch workout is linked once in an account. A second one is kept without the link rather than refused for good.
+    const linked = fields.healthKitWorkoutId
+      ? await tx.session.findFirst({ where: { athleteId, healthKitWorkoutId: fields.healthKitWorkoutId, NOT: { clientId } }, select: { id: true } })
+      : null;
+    const data = linked ? { ...fields, healthKitWorkoutId: null } : fields;
+    const session = await tx.session.upsert({ where: { clientId }, create: { ...data, clientId, athleteId }, update: data });
+    if (session.athleteId !== athleteId) throw new ClientIdConflict();
+
+    // The same id twice in one list is the later one, as before.
+    const byId = new Map(sets.map((set) => [set.clientId, setFields(set)]));
+    const known = new Map((await tx.setLog.findMany({ where: { clientId: { in: [...byId.keys()] } } })).map((row) => [row.clientId, row]));
+    if ([...known.values()].some((row) => row.sessionId !== session.id)) throw new ClientIdConflict();
+    // Always in one order: two workouts that carry the same set ids must never wait for each other.
+    const added = [...byId].filter(([id]) => !known.has(id)).sort(([a], [b]) => (a < b ? -1 : 1));
+    if (added.length > 0) await tx.setLog.createMany({ data: added.map(([id, set]) => ({ ...set, clientId: id, sessionId: session.id })) });
+    for (const [id, set] of byId) {
+      const row = known.get(id);
+      if (row && Object.keys(set).some((k) => row[k] !== set[k])) await tx.setLog.update({ where: { clientId: id }, data: set });
+    }
+    // The app always sends the whole session: a set it no longer has was removed (the edit pencil, owner
+    // 2026-12-03), so the backup drops it too and a restore can't bring it back. An empty list never wipes sets.
+    if (byId.size > 0) await tx.setLog.deleteMany({ where: { sessionId: session.id, clientId: { notIn: [...byId.keys()] } } });
+    const ids = new Map((byId.size > 0 ? await tx.setLog.findMany({ where: { sessionId: session.id } }) : []).map((row) => [row.clientId, row.id]));
+    return {
+      session: { id: session.id, clientId: session.clientId },
+      sets: sets.map((set) => ({ id: ids.get(set.clientId), clientId: set.clientId })),
+    };
+  }, { timeout: 15_000, maxWait: 10_000 });
+}
+
+function setFields(set) {
+  return {
+    itemSlug: set.itemSlug,
+    setIndex: set.setIndex,
+    reps: set.reps ?? null,
+    weightKg: set.weightKg ?? null,
+    seconds: set.seconds ?? null,
+    distanceM: set.distanceM ?? null,
+    contacts: set.contacts ?? null,
+    side: set.side ?? null,
+  };
 }
 
 const READINESS_BANDS = new Set(['GREEN', 'AMBER', 'RED']);

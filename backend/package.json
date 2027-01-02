@@ -4,7 +4,7 @@
   "private": true,
   "type": "module",
   "engines": {
-    "node": ">=20 <21"
+    "node": ">=24 <25"
   },
   "scripts": {
     "dev": "node --watch src/server.js",
@@ -12,12 +12,13 @@
     "migrate:dev": "prisma migrate dev",
     "migrate:deploy": "prisma migrate deploy",
     "generate": "prisma generate",
-    "test": "node --test test/"
+    "test": "node --test test/*.test.js",
+    "test:db": "sh test-db/run.sh"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "1.21.0",
     "@prisma/client": "5.22.0",
-    "express": "4.21.2",
+    "express": "4.22.3",
     "methods": "1.1.2",
     "qrcode": "1.5.4"
   },

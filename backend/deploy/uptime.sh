@@ -8,7 +8,8 @@ set -u
 OPS=/root/.config/fitness-ops
 TO=$(cat "$OPS/alert-email")
 STATE="$OPS/uptime-state"
-URL=https://api.lejacob.dev/athle/health
+# /ready asks the database too; /health only says the process is up.
+URL=https://api.lejacob.dev/athle/ready
 mail() {
   printf 'From: ATHLE monitor <noreply@lejacob.dev>\nTo: %s\nSubject: %s\n\n%s\n' "$TO" "$1" "$2" | /usr/sbin/sendmail -t -f noreply@lejacob.dev
 }
@@ -31,6 +32,15 @@ latest=$(ls -t /root/backups/fitness/athleteos-*.gpg 2>/dev/null | head -1)
 flag="$OPS/backup-alerted"
 if [ -z "$latest" ] || [ -n "$(find "$latest" -mmin +1560)" ]; then
   [ -f "$flag" ] || { mail "ATHLE backup is missing" "No database backup in the last 26 hours. See /var/log/fitness-backup.log"; touch "$flag"; }
+else
+  rm -f "$flag"
+fi
+# The list of deleted accounts (deletion-list.sh, every 5 minutes): while it stands still, a restore could bring an
+# account back that was deleted since.
+list=/root/backups/fitness/.deletions.checked
+flag="$OPS/deletions-alerted"
+if [ -z "$(find "$list" -mmin -60 2>/dev/null)" ]; then
+  [ -f "$flag" ] || { mail "ATHLE deletion list stands still" "Not read from the database for an hour. See /var/log/fitness-deletion-list.log"; touch "$flag"; }
 else
   rm -f "$flag"
 fi

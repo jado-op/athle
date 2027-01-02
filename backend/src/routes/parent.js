@@ -34,7 +34,9 @@ function escape(value) {
  *   GET    /parent-email       { email, confirmed } or 404
  *   POST   /parent-email       { email } → asks the parent to confirm
  *   DELETE /parent-email
- *   GET    /parent-email/confirm/:token   (public) the parent confirms
+ *   GET    /parent-email/confirm/:token   (public) the page with the button; opening it changes nothing,
+ *                              because mail scanners open every link in an email
+ *   POST   /parent-email/confirm/:token   (public) the parent confirms
  *   GET    /parent-email/stop/:token      (public) the parent stops the emails
  */
 export function parentRouter({ prisma, sessionSecret, publicBaseURL = process.env.PUBLIC_BASE_URL ?? 'https://api.lejacob.dev/athle', now = () => new Date() }) {
@@ -101,20 +103,44 @@ export function parentRouter({ prisma, sessionSecret, publicBaseURL = process.en
     res.status(204).end();
   });
 
+  const wordsFor = (req, res) => {
+    res.vary('Accept-Language');
+    const lang = langOf(req.get('accept-language'));
+    return { lang, w: parentWords(lang) };
+  };
+  const noLink = (req, res) => {
+    const { lang, w } = wordsFor(req, res);
+    res.status(404).type('html').send(page(w.notFound, `<section><p>${escape(w.mailGone)}</p></section>`, lang));
+  };
+  const findEmail = async (token) => (TOKEN.test(token) ? prisma.parentEmail.findUnique({ where: { token } }) : null);
+
   router.get('/parent-email/confirm/:token', async (req, res) => {
     res.set('Cache-Control', 'no-store');
-    const lang = langOf(req.get('accept-language'));
-    const w = parentWords(lang);
-    res.vary('Accept-Language');
-    const token = req.params.token;
-    const row = TOKEN.test(token) ? await prisma.parentEmail.findUnique({ where: { token } }) : null;
+    const { token } = req.params;
+    const row = await findEmail(token);
     if (!row) {
-      res.status(404).type('html').send(page(w.notFound, `<section><p>${escape(w.mailGone)}</p></section>`, lang));
+      noLink(req, res);
+      return;
+    }
+    res.type('html').send(row.confirmed ? confirmedPage(req, res, token) : page('Weekly summary', `<section><p>Your athlete wants to send you a short summary every Sunday: workouts, sleep, morning check-ins and upcoming games. Only numbers — never anything they wrote.</p>
+<form method="post" action="${escape(token)}" style="margin:16px 0 0"><button class="button" type="submit">Yes, send it to me</button></form></section>`));
+  });
+
+  router.post('/parent-email/confirm/:token', async (req, res) => {
+    res.set('Cache-Control', 'no-store');
+    const { token } = req.params;
+    if (!(await findEmail(token))) {
+      noLink(req, res);
       return;
     }
     await prisma.parentEmail.update({ where: { token }, data: { confirmed: true } });
-    res.type('html').send(page(w.confirmed, `<section><p>${escape(w.confirmedText)}</p><p><a href="${escape(stopURL(token))}">${escape(w.stop)}</a></p></section>`, lang));
+    res.type('html').send(confirmedPage(req, res, token));
   });
+
+  const confirmedPage = (req, res, token) => {
+    const { lang, w } = wordsFor(req, res);
+    return page(w.confirmed, `<section><p>${escape(w.confirmedText)}</p><p><a href="${escape(stopURL(token))}">${escape(w.stop)}</a></p></section>`, lang);
+  };
 
   // Mail apps' one-click unsubscribe (RFC 8058) posts to the same address.
   router.post('/parent-email/stop/:token', async (req, res) => {

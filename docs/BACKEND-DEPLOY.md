@@ -62,7 +62,7 @@ Apache is not touched by a backend deploy. If its config changed: `systemctl res
 
 ## Verify
 
-1. `GET /health` answers 200 (through the public API path).
+1. `GET /ready` answers 200 (through the public API path): the process and its database. `/health` is the process alone.
 2. `GET /packs/campus/manifest.json` answers with `release` = the target Campus release, a `signature`, and
    `minimumAppBuild` / `requires` as in step 4.
 3. `GET /packs/animations.json` matches the target release and hash.
@@ -85,6 +85,23 @@ Apache is not touched by a backend deploy. If its config changed: `systemctl res
    dump from "Before" step 3 into a new database first and check it before switching.
 4. Rolling back the Campus pack: apps never take a pack with a lower release than the one they hold, so a rollback only
    stops new downloads. To pull a lesson, revoke it instead (`REVOKED_LESSON_IDS`, new release, deploy).
+
+## Restore a backup
+
+`sudo sh backend/deploy/restore-backup.sh` looks only, `… run [file]` restores. It loads the backup into a second database,
+deletes again what was deleted since (accounts, logged-out devices) and only then switches; any failure before that leaves
+the live database as it was. Never load a dump into the live database by hand: deleted accounts would come back.
+
+- `deletion-list.sh` (root cron, every 5 minutes; the line is in the script) keeps that list outside the database and
+  deletes sign-ins that ran out. The first deploy with it must add the cron line and run it once by hand. After losing the whole server, fetch the
+  remote copy of the list before restoring.
+- Everything written after the backup is only in the old database, which the script keeps and names. Drop it when it is
+  no longer needed: it still holds the deleted accounts.
+- The list covers whole accounts and sign-ins, not single documents ("Delete twin", one workout).
+- Rolling back to a revision without the list (before migration `sign_ins_and_deletion_list`) works, but deletions made
+  while it runs aren't noted. When the newer version is back, set `complete_since` in `deletions.list` to that moment, so
+  the restore refuses older backups.
+- The same holds for backups from before the list's first run: the script refuses them unless `ACCEPT_GAP=yes`.
 
 ## After
 

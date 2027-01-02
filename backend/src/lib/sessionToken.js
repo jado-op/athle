@@ -9,16 +9,17 @@ import crypto from 'node:crypto';
  * no external JWT library — the whole format is three lines to verify.
  */
 
-const DEFAULT_TTL_S = 60 * 60 * 24 * 90; // 90 days; the athlete re-signs in via Sign in with Apple, not a password, so a long-lived token is the right tradeoff for a mobile app that should not nag a 15-year-old to log in weekly.
+export const DEFAULT_TTL_S = 60 * 60 * 24 * 90; // 90 days; the athlete re-signs in via Sign in with Apple, not a password, so a long-lived token is the right tradeoff for a mobile app that should not nag a 15-year-old to log in weekly.
 
 function hmac(secret, data) {
   return crypto.createHmac('sha256', secret).update(data, 'utf8').digest('base64url');
 }
 
-export function signSessionToken(athleteId, { secret, now = () => Math.floor(Date.now() / 1000), ttlSeconds = DEFAULT_TTL_S, scope } = {}) {
+export function signSessionToken(athleteId, { secret, now = () => Math.floor(Date.now() / 1000), ttlSeconds = DEFAULT_TTL_S, scope, signInId } = {}) {
   if (!secret) throw new Error('signSessionToken requires a secret');
   // `scope: 'dashboard'` marks a coach-dashboard sign-in: it opens the team routes only, never the athlete's own data.
-  const payload = { sub: athleteId, iat: now(), exp: now() + ttlSeconds, ...(scope ? { scope } : {}) };
+  // `sid` names the sign-in (lib/signIns.js), so one device can be logged out without the others.
+  const payload = { sub: athleteId, iat: now(), exp: now() + ttlSeconds, ...(scope ? { scope } : {}), ...(signInId ? { sid: signInId } : {}) };
   const payloadB64 = Buffer.from(JSON.stringify(payload), 'utf8').toString('base64url');
   const signature = hmac(secret, payloadB64);
   return `${payloadB64}.${signature}`;
@@ -58,5 +59,11 @@ export function verifySessionToken(token, { secret, now = () => Math.floor(Date.
   if (typeof payload.exp !== 'number' || payload.exp <= now()) {
     throw new SessionTokenError('expired', 'session token has expired');
   }
-  return { athleteId: payload.sub, scope: typeof payload.scope === 'string' ? payload.scope : null, issuedAt: typeof payload.iat === 'number' ? payload.iat : null };
+  return {
+    athleteId: payload.sub,
+    scope: typeof payload.scope === 'string' ? payload.scope : null,
+    issuedAt: typeof payload.iat === 'number' ? payload.iat : null,
+    expiresAt: payload.exp,
+    signInId: typeof payload.sid === 'string' ? payload.sid : null,
+  };
 }

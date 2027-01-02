@@ -47,6 +47,21 @@ Check the current state, including changes to release inputs, before considering
 
 ## Backend and content evidence
 
+Deployed 2027-01-02 16:01 UTC by the server session with Jacob's OK ([#45](https://github.com/jado-op/athle/issues/45)):
+2ced55e3, before it 2b642504. Migration `20270102100000_sign_ins_and_deletion_list` applied (23 in total, none pending), additive only.
+Campus pack and manifest files identical to the previous image. Public `/ready` 200 on all three paths, no errors in the log.
+`deletion-list.sh` run once by hand and added to root cron; the list is complete since 16:01:57 UTC, so older backups need
+`ACCEPT_GAP=yes`. Website published with the privacy policy of 2 January 2027. [Check run](https://github.com/jado-op/athle/actions/runs/53321458635)
+was still queued when this was written. Rollback target 2b642504 (previous image kept, dump taken before). Not tested: the iPhone app against this
+backend, and the new endpoints with a live account (covered by the backend tests and a throwaway Postgres).
+
+Deployed 2026-12-31 09:51 UTC by the server session with Jacob's OK ([#43](https://github.com/jado-op/athle/issues/43)):
+2b642504, before it cb3ac52. Node 24, Express 4.22.3. 22 migrations, none pending. Campus 6 with the same SHA-256 as below,
+signed; animations 11. Public `/ready` 200, no errors in the log. [Check run](https://github.com/jado-op/athle/actions/runs/52942707926)
+green on all four jobs, but it finished after the deployment; backend tests had passed on Node 24 before it.
+Rollback target cb3ac52 (contains d6be15c), dump taken before. Not tested: the iPhone app against this backend, and the
+plaintext refusal with a live test account (covered by the backend tests only).
+
 Public reads 2026-12-16 UTC confirmed Campus 6, schema 1, content 1.0.0, 816807 bytes, valid Ed25519 manifest
 and SHA-256 07711253470e27b84c5f5894201e30b418d72dbe4eec034b779609b9c15dc328 matching the source payload.
 requires=[] and minimumAppBuild=0. FEATURE_FIRST_BUILD=280 is an assumption under investigation (#19–21).
