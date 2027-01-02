@@ -155,6 +155,30 @@ final class DayChangeUITests: XCTestCase {
         XCTAssertTrue(app.staticTexts["Got it. Nothing in your plan changes."].firstMatch.waitForExistence(timeout: 10), "no answer to Keep my plan; on screen: \(onScreen(app))")
     }
 
+    /// "What's my workout today?" is answered from the plan, and the one button leads to that workout. A day the demo athlete rests has no button.
+    func testAQuestionAboutThePlanIsAnsweredFromThePlan() {
+        var app = launch(["-demoWell", "-demoFreshDay", "-tab", "academy", "-sheet", "tell", "-demo.tellText", "What's my workout today?"])
+        let answer = app.descendants(matching: .any)["tell-plan-answer"].firstMatch
+        XCTAssertTrue(answer.waitForExistence(timeout: 40), "the plan doesn't answer; on screen: \(onScreen(app))")
+        XCTAssertTrue(app.staticTexts["Today"].firstMatch.exists, "it doesn't say which day; on screen: \(onScreen(app))")
+        XCTAssertFalse(app.buttons["tell-save"].exists, "a question wants to save something")
+        screenshot(app, "plan-answer")
+        let open = app.buttons["tell-open-workout"].firstMatch
+        if open.exists {
+            for _ in 0..<4 where !open.isHittable { app.swipeUp() }
+            open.tap()
+            XCTAssertTrue(answer.waitForNonExistence(timeout: 15), "Tell stays open; on screen: \(onScreen(app))")
+            XCTAssertTrue(app.descendants(matching: .any)["now.card"].firstMatch.waitForExistence(timeout: 20) || app.buttons["preview.start"].firstMatch.exists, "the button leads nowhere; on screen: \(onScreen(app))")
+            screenshot(app, "plan-answer-opened")
+        } else {
+            print("NO WORKOUT TODAY: \(onScreen(app))")
+        }
+
+        app = launch(["-demoWell", "-tab", "academy", "-sheet", "tell", "-demo.tellText", "What does my week look like?"])
+        XCTAssertTrue(answer.waitForExistence(timeout: 40) || app.staticTexts["Your next seven days"].firstMatch.exists, "the week isn't shown; on screen: \(onScreen(app))")
+        screenshot(app, "plan-answer-week")
+    }
+
     /// The words on today's card, in order.
     private func card(_ app: XCUIApplication) -> [String] {
         let card = app.descendants(matching: .any)["now.card"].firstMatch
