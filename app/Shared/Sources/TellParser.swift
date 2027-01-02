@@ -476,6 +476,12 @@ public enum TellParser {
                 guard let days = untilThen() else { leave(said); return }
                 range = (today, days)
             }
+            if range == nil, let found, found > today, TellGuard.matches(sentence, #"\b(until|till|til) after\b|\bbis nach\b"#) {
+                // "Off until after Christmas" ends the day before school starts again; "until after Friday" takes Friday with it.
+                let between = calendar.dateComponents([.day], from: today, to: found).day ?? 0
+                let days = TellGuard.matches(sentence, #"\b(after|nach) (the |den |dem )?(holidays|christmas|new year|winter break|ferien|weihnachts\w*|neujahr|silvester)"#) ? between : between + 1
+                if (1...30).contains(days) { range = (today, days) }
+            }
             let listed = range == nil ? listedDays(sentence, now: now, calendar: calendar, monthFirst: monthFirst) : []
             // The day this part is about: its own, else the one the part before named in the same sentence.
             let carried = lastDays.flatMap { $0.sentence == whole && found == nil && range == nil && listed.isEmpty ? $0.days : nil } ?? []
@@ -744,9 +750,18 @@ public enum TellParser {
             // "On Friday practice and a game": both on that day.
             let both = competition != nil && practiceHere == true && TellGuard.matches(sentence, "\\b(practice|training)\\b.*\\b(and|und)\\b.*" + TellGuard.event + "|" + TellGuard.event + "\\b.*\\b(and|und)\\b.*\\b(practice|training)\\b")
             if competition == nil || both, !called, !emergency, !condition, let happening = practiceHere, !(happening && report), !TellGuard.wantsNoPractice(sentence) {
-                if range != nil || dayHere != nil {
-                    for span in spans(1) where span.from >= today || span.days > 1 { result.proposals.append(.practice(from: span.from, days: span.days, happening: happening)) }
+                // "No practice until Monday": Monday's is on again.
+                let backThatDay = !happening && range?.from == today && TellGuard.matches(sentence, #"\b(until|till|til) (?!after\b)"#) && !words.contains("from")
+                let lasts = !happening && TellGuard.matches(sentence, #"\b(for|für|next|nächsten) (the )?\d+ (days?|weeks?|tage|wochen)\b"#)
+                if range != nil || dayHere != nil || lasts {
+                    for span in spans(1) where span.from >= today || span.days > 1 {
+                        result.proposals.append(.practice(from: span.from, days: backThatDay ? max(1, span.days - 1) : span.days, happening: happening))
+                    }
                     understood = true
+                } else if !happening, TellGuard.matches(sentence, #"\b(during|over|in|during the|over the|in den|während der|über die) (the |our |my )?(\w+ )?(holidays?|break|vacation|\w*ferien)\b"#) {
+                    // "No practice over winter break": nobody said when that is, so it isn't today's practice that goes.
+                    leave(said)
+                    return
                 } else if past == nil, !pastPractice(words, sentence),
                           happening ? TellGuard.practiceIsOnNow(sentence) || !report : !report || words.contains("off") || containsAny(words, sentence, cancelWords) {
                     // "Practice is cancelled": today's, shown with its date.
@@ -757,7 +772,7 @@ public enum TellParser {
             // Days with no training at all: "can't train Thursday", "rest day tomorrow", "keine Zeit am Freitag".
             let cannotTrain = containsAny(words, sentence, busyWords) && !TellGuard.restsSomethingElse(sentence) || TellGuard.matches(sentence, #"\b(can't|cannot|kann|können)\b[^,;]{0,40}\b(train|work out|nicht trainieren)\b"#) && !TellGuard.matches(sentence, #"\bkann\b[^,;]*(?<!nicht )\btrainieren\b"#)
             let alsoNoWorkout = practiceHere == false && TellGuard.wontTrain(sentence)
-            if !hasStatus, !exams, alsoNoWorkout || (practiceHere == nil && !report), !condition, focus == nil, cannotTrain || TellGuard.wontTrain(sentence) || TellGuard.wantsDaysOff(sentence), !TellGuard.matches(sentence, #"\bnot training (that |very |as |so )?(enough|hard|much|well|properly|right|legs|upper|core|my )"#),
+            if !hasStatus, !exams, alsoNoWorkout || (practiceHere == nil && !report), !condition, focus == nil, cannotTrain || TellGuard.wontTrain(sentence) || TellGuard.wantsDaysOff(sentence), !TellGuard.isOffSchool(sentence), !TellGuard.matches(sentence, #"\bnot training (that |very |as |so )?(enough|hard|much|well|properly|right|legs|upper|core|my )"#),
                !containsAny(words, sentence, ["yesterday", "last night", "gestern", "vorgestern", "was a rest day", "war ein ruhetag"]) {
                 for span in spans(1) where span.from >= today { result.proposals.append(.busy(from: span.from, days: span.days)) }
             }
@@ -2316,6 +2331,10 @@ public enum TellParser {
                 if let days = Int(digits), (1...30).contains(days) { return days }
             }
         }
+        // "I've been sick for two weeks" looks back: those weeks are over.
+        if !TellGuard.matches(sentence, #"\b(been|haven't|hasn't|have not|had|was|were|since|seit|already|schon)\b"#),
+           let match = sentence.range(of: #"\b(for|für|next|nächsten) (the )?\d+ (weeks?|wochen)\b|\b\d+ (weeks|wochen) off\b"#, options: .regularExpression),
+           let weeks = Int(sentence[match].filter(\.isNumber)), (1...4).contains(weeks) { return weeks * 7 }
         if sentence.contains("for a week") || sentence.contains("a week off") || sentence.contains("eine woche") { return 7 }
         return nil
     }

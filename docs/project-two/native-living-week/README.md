@@ -549,6 +549,9 @@ don't say, so one question does: "School or sport?", answered with one tap. Skip
 - A student's week, read wrong until now: "I only played 10 minutes today" shortened today's workout to 10 minutes; "open gym tonight" and "lifting
   with the team on Monday" were asked what they trained before they happened, and "I have leg day today" was saved as done; "PE" was a foot
   (Portuguese), "skiing" became "skipping", "SATs" were unknown. What Tell can't place is now asked "What does it change?" in the athlete's own words.
+- Practice off for a while: "for two weeks" took only today off, "until after Christmas" took off 7 January alone, and "over winter break" today's
+  practice. Now as long as they said; "until Monday" gives Monday's practice back; a break without dates is asked about. "A day off school" was
+  saved as a day without training. "I pulled an all-nighter" leads to the check-in like "I barely slept". Still open: tryouts are shown as a game.
 
 ## Finish is the end, not the answer after it (1 January 2027)
 

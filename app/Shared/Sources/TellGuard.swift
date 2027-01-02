@@ -1043,7 +1043,14 @@ public enum TellGuard {
             || matches(sentence, #"(^|\bi |\band |\bbut |\bso |\bbecause |\bjust |\breally )(barely|hardly|only|didn't|did not|couldn't|could not) (really |even )?(slept|sleep|(got|get|had) (any|much|enough|a lot of) sleep)\b"#)
             || matches(sentence, #"(\b(got|had|with|on) |^)(only |just |about |like |maybe )*([\d.,]+ ?(h|hrs?|hours?) (of )?|no |zero |little |barely any |bad |terrible |great |good )sleep\b"#)
             || matches(sentence, #"\b(kaum|nicht|nicht gut|schlecht|gut|super|wenig|zu wenig|gar nicht|nur [\d.,]+ ?(h|std|stunden?)|[\d.,]+ ?(h|std|stunden?)) geschlafen\b"#)
+            || matches(sentence, #"\b(pulled|did) an all-? ?nighter\b|\b(was|been) (up|awake) all night\b|\b(die )?(ganze )?nacht (durchgemacht|wach)\b"#)
             || matches(sentence, #"\b(kaum|wenig|zu wenig|keinen|nur [\d.,]+ ?(h|std|stunden?)) schlaf\b"#)
+    }
+
+    /// "I have a day off school tomorrow": more time that day, not a day without training.
+    static func isOffSchool(_ sentence: String) -> Bool {
+        matches(sentence, #"\boff (from |of )?(school|class|classes|work|uni|college)\b|\bschulfrei\b"#)
+            && !matches(sentence, #"\b(rest day|ruhetag|can't train|cannot train|not training|no training|no workout|break from training)\b"#)
     }
 
     /// The hours said for the night; nil when there are none or they can't be one night.
