@@ -55,7 +55,9 @@ public enum CloudSync {
 
     static var settingGroups: [String] { ["app"] + settingsPrefixes.map { String($0.dropLast()) } }
 
-    private static let metaKey = "cloud.meta"
+    private nonisolated static let metaKey = "cloud.meta"
+    /// What the last upload carried, until its answer is here.
+    private nonisolated static let sendingKey = "cloud.sending"
     private static let lastRowPullKey = "cloud.lastRowPull"
     /// Private groups this phone has never been able to open (no key yet). What the athlete writes meanwhile is joined
     /// with the backup once the key is here.
@@ -126,6 +128,7 @@ public enum CloudSync {
         let anySealed = remote.values.contains { CloudSeal.isEnvelope($0.json) }
         var toPush: [String: APIClient.SyncedDoc] = [:]
         var waiting = waitingForKey
+        let sending = loadMeta(sendingKey)
         for (key, local) in exportAll(athlete: athlete, now: now) {
             // Private groups go up sealed (CloudSeal); without a key they stay on this phone.
             let seals = CloudSeal.isSealed(documentKey: key, onServer: remote[key]?.json)
@@ -170,8 +173,16 @@ public enum CloudSync {
                 continue
             }
             let hash = digest(local)
-            let known = meta[key]
-            let localStamp: Date? = known.map { $0.hash == hash ? $0.updatedAt : now }
+            var known = meta[key]
+            // Our last upload arrived, only its answer got lost: the server's copy is this phone's own.
+            if let sent = sending[key], let server, abs(server.updatedAt.timeIntervalSince(sent.updatedAt)) < 0.002 {
+                known = Meta(hash: sent.hash, updatedAt: server.updatedAt)
+            }
+            var localStamp: Date? = known.map { $0.hash == hash ? $0.updatedAt : now }
+            // Edited on top of the very copy the server has: newer, whatever this phone's clock says. Nobody else wrote since.
+            if let known, known.hash != hash, let server, server.updatedAt.timeIntervalSince(known.updatedAt) < 0.001 {
+                localStamp = max(now, server.updatedAt.addingTimeInterval(0.01))
+            }
             if let server, localStamp.map({ server.updatedAt > $0 }) ?? true {
                 // A new phone, or another phone saved a newer copy: take it.
                 apply(key, server.json, athlete: athlete, context: context, now: now)
@@ -203,6 +214,8 @@ public enum CloudSync {
                 outgoing[key] = doc
             }
         }
+        // Noted before it goes: if the answer never comes, the next sync knows its own upload.
+        saveMeta(toPush.filter { outgoing[$0.key] != nil }.mapValues { Meta(hash: digest($0.json), updatedAt: $0.updatedAt) }, sendingKey)
         guard let returned = try? await apiClient.pushState(outgoing, sessionToken: token) else { return false }
         guard !athlete.isDeleted, athlete.modelContext != nil else { return false }
         var winners: [String: APIClient.SyncedDoc] = [:]
@@ -242,6 +255,7 @@ public enum CloudSync {
         finishGuestMerge(meta, remote: remote)
         try? context.save()
         saveMeta(meta)
+        saveMeta([:], sendingKey)
         waitingForKey = waiting.subtracting(meta.keys)
         return true
     }
@@ -625,6 +639,9 @@ public enum CloudSync {
         meta[key] = nil
         saveMeta(meta)
         waitingForKey.remove(key)
+        var sending = loadMeta(sendingKey)
+        sending[key] = nil
+        saveMeta(sending, sendingKey)
         if !pendingDeletes.contains(key) { pendingDeletes.append(key) }
         guard !DemoData.isEnabled, let token = try? tokenStore.read(),
               (try? await apiClient.deleteState(key, sessionToken: token)) != nil else { return false }
@@ -714,12 +731,12 @@ public enum CloudSync {
         SHA256.hash(data: data).map { String(format: "%02x", $0) }.joined()
     }
 
-    private static func loadMeta() -> [String: Meta] {
-        guard let data = UserDefaults.standard.data(forKey: metaKey) else { return [:] }
+    private static func loadMeta(_ name: String = metaKey) -> [String: Meta] {
+        guard let data = UserDefaults.standard.data(forKey: name) else { return [:] }
         return (try? JSONDecoder().decode([String: Meta].self, from: data)) ?? [:]
     }
 
-    private static func saveMeta(_ meta: [String: Meta]) {
-        UserDefaults.standard.set(try? JSONEncoder().encode(meta), forKey: metaKey)
+    private static func saveMeta(_ meta: [String: Meta], _ name: String = metaKey) {
+        UserDefaults.standard.set(try? JSONEncoder().encode(meta), forKey: name)
     }
 }
