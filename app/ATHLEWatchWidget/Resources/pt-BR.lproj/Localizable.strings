@@ -2407,6 +2407,7 @@
 "Everything is about as usual." = "Tudo está mais ou menos como sempre.";
 "Everything is rested, so a bit of everything." = "Tudo está descansado, então um pouco de tudo.";
 "Everything possible" = "Tudo o que for possível";
+"Everything you logged or told ATHLE, in a file you own: check-ins, workouts, games and results, pain reports, reflections, push-ups, goals and your twin's answers. Not in the file: heart and sleep readings from Apple Health." = "Tudo o que você registrou ou contou ao ATHLE, em um arquivo que é seu: check-ins, treinos, jogos e resultados, relatos de dor, reflexões, flexões, metas e as respostas do seu gêmeo. Não inclui: dados de coração e sono do Apple Saúde.";
 "Everything, with endurance at the end" = "Tudo, com resistência no final";
 "Everywhere" = "No corpo todo";
 "Exact practice tracking — muscles, every rating — with insights" = "Acompanhamento exato do treino da equipe (músculos, cada avaliação) com insights";
@@ -8440,7 +8441,6 @@
 "Your check-in, a game or a hard day changed it. The card says why, and See exercises has the whole answer." = "Seu check-in, um jogo ou um dia puxado mudou o treino. O cartão diz por quê, e “Ver exercícios” traz a resposta completa.";
 "Your check-in, today's workout, or the countdown to your next game." = "Seu check-in, o treino de hoje ou a contagem regressiva para o próximo jogo.";
 "Your check-ins in the last 8 weeks." = "Seus check-ins das últimas 8 semanas.";
-"Your check-ins, workouts and sets, practice logs, games, sports, pain reports and why each day's plan looked as it did, in a file you own. Not in the file: reflections, results, push-ups and your twin." = "Seus check-ins, treinos e séries, registros de prática, jogos, esportes, relatos de dor e por que cada plano do dia foi assim, em um arquivo que é seu. Não inclui: reflexões, resultados, flexões e seu gêmeo.";
 "Your chest has hurt on and off since %@." = "Seu peito dói de vez em quando desde %@.";
 "Your chest hurt again: %@." = "Seu peito doeu de novo: %@.";
 "Your choice: %@." = "Sua escolha: %@.";

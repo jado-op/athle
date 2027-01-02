@@ -582,87 +582,13 @@ struct DataExportView: View {
     let athlete: Athlete
     let sessions: [Session]
     @Environment(\.dismiss) private var dismiss
-    /// The JSON written to a temporary file (B186): a file the athlete can save or send, not pasted text.
+    /// The file `DataExport` wrote (B186): protected on the phone, emptied by log out and delete account.
     @State private var exportURL: URL?
     @State private var exportFailed = false
 
     private func prepareExport() {
-        exportURL = writeExport()
+        exportURL = DataExport.file(athlete: athlete)
         exportFailed = exportURL == nil
-    }
-
-    /// Writes `ATHLE-export-<date>.json` into the temporary folder; nil when writing fails.
-    private func writeExport() -> URL? {
-        let day = Date.now.formatted(.iso8601.year().month().day())
-        let url = FileManager.default.temporaryDirectory.appending(path: "ATHLE-export-\(day).json")
-        do {
-            try exportText.write(to: url, atomically: true, encoding: .utf8)
-            return url
-        } catch {
-            return nil
-        }
-    }
-
-    private var exportText: String {
-        let iso = ISO8601DateFormatter()
-        var checkIns: [[String: Any]] = []
-        for checkIn in athlete.checkIns.sorted(by: { $0.date < $1.date }) {
-            var row: [String: Any] = [:]
-            row["date"] = iso.string(from: checkIn.date)
-            row["sleep"] = checkIn.sleepQuality
-            row["soreness"] = checkIn.soreness
-            row["energy"] = checkIn.energy
-            row["stress"] = checkIn.stress
-            row["readiness"] = checkIn.readinessBand?.rawValue ?? ""
-            checkIns.append(row)
-        }
-        var sessionRows: [[String: Any]] = []
-        for session in sessions.sorted(by: { $0.startedAt < $1.startedAt }) {
-            var setRows: [[String: Any]] = []
-            for set in session.sets.sorted(by: { $0.setIndex < $1.setIndex }) {
-                var setRow: [String: Any] = ["item": set.itemSlug, "setIndex": set.setIndex]
-                if let reps = set.reps { setRow["reps"] = reps }
-                if let weight = set.weightKg { setRow["weightKg"] = weight }
-                if let seconds = set.seconds { setRow["seconds"] = seconds }
-                if let distance = set.distanceM { setRow["distanceM"] = distance }
-                if let contacts = set.contacts { setRow["contacts"] = contacts }
-                setRows.append(setRow)
-            }
-            var row: [String: Any] = ["startedAt": iso.string(from: session.startedAt), "minutes": session.minutes, "sets": setRows]
-            if let rpe = session.sessionRPE { row["rpe"] = rpe }
-            sessionRows.append(row)
-        }
-        var games: [[String: Any]] = []
-        for game in athlete.competitions {
-            games.append(["date": iso.string(from: game.date), "kind": game.kind.rawValue, "home": game.isHome])
-        }
-        // Why each day's plan looked the way it did, and reported pain (§29).
-        let traces: [[String: Any]] = DecisionTraceStore.all().map { trace in
-            ["day": trace.day, "decision": trace.decision.rawValue, "rules": trace.rules, "reasons": trace.reasonCodes,
-             "unknown": trace.uncertainties, "shown": trace.selected, "release": trace.knowledgeRelease,
-             "contentStatus": trace.contentStatus.rawValue, "inputs": trace.inputs]
-        }
-        let pain: [[String: Any]] = PainStore.all().map { ["day": $0.day, "areas": $0.areas.map(\.rawValue), "level": $0.level.rawValue] }
-        // Practice logs are Codable: written out as they are stored.
-        let practice: Any = (try? JSONEncoder().encode(PracticeLogStore.logs)).flatMap { try? JSONSerialization.jsonObject(with: $0) } ?? []
-        let sports: [[String: Any]] = athlete.sports.map {
-            ["sport": $0.sportSlug, "position": $0.positionSlug ?? "", "seasonStart": iso.string(from: $0.seasonStart),
-             "seasonEnd": iso.string(from: $0.seasonEnd), "active": $0.isPrimary]
-        }
-        let payload: [String: Any] = [
-            "exportedAt": iso.string(from: .now),
-            "sports": sports,
-            "equipment": athlete.equipmentAvailable,
-            "practiceLogs": practice,
-            "sport": athlete.activeSport?.sportSlug ?? "",
-            "checkIns": checkIns,
-            "sessions": sessionRows,
-            "games": games,
-            "decisions": traces,
-            "painReports": pain,
-        ]
-        guard let data = try? JSONSerialization.data(withJSONObject: payload, options: [.prettyPrinted, .sortedKeys]) else { return "{}" }
-        return String(data: data, encoding: .utf8) ?? "{}"
     }
 
     var body: some View {
@@ -670,7 +596,7 @@ struct DataExportView: View {
             SheetTopBar(onLeading: { dismiss() })
             ScrollView {
                 VStack(alignment: .leading, spacing: Space.xl) {
-                    ScreenTitle("Export my data", subtitle: "Your check-ins, workouts and sets, practice logs, games, sports, pain reports and why each day's plan looked as it did, in a file you own. Not in the file: reflections, results, push-ups and your twin.")
+                    ScreenTitle("Export my data", subtitle: "Everything you logged or told ATHLE, in a file you own: check-ins, workouts, games and results, pain reports, reflections, push-ups, goals and your twin's answers. Not in the file: heart and sleep readings from Apple Health.")
                     HStack(spacing: Space.s) {
                         exportStat("\(sessions.count)", "sessions")
                         exportStat("\(sessions.reduce(0) { $0 + $1.sets.count })", "sets")

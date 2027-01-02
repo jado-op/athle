@@ -2407,6 +2407,7 @@
 "Everything is about as usual." = "È tutto più o meno come al solito.";
 "Everything is rested, so a bit of everything." = "Tutto è riposato, quindi un po' di tutto.";
 "Everything possible" = "Tutto il possibile";
+"Everything you logged or told ATHLE, in a file you own: check-ins, workouts, games and results, pain reports, reflections, push-ups, goals and your twin's answers. Not in the file: heart and sleep readings from Apple Health." = "Tutto ciò che hai registrato o detto ad ATHLE, in un file tuo: check-in, allenamenti, partite e risultati, segnalazioni di dolore, riflessioni, flessioni, obiettivi e le risposte del tuo gemello. Non nel file: i dati di cuore e sonno di Apple Salute.";
 "Everything, with endurance at the end" = "Tutto, con la resistenza alla fine";
 "Everywhere" = "Dappertutto";
 "Exact practice tracking — muscles, every rating — with insights" = "Tracciamento preciso dell’allenamento di squadra (muscoli, ogni valutazione) con approfondimenti";
@@ -8440,7 +8441,6 @@
 "Your check-in, a game or a hard day changed it. The card says why, and See exercises has the whole answer." = "L'hanno cambiato il check-in, una partita o una giornata dura. La scheda dice perché, e in «Vedi gli esercizi» c'è la risposta completa.";
 "Your check-in, today's workout, or the countdown to your next game." = "Il tuo check-in, l'allenamento di oggi o il conto alla rovescia per la prossima partita.";
 "Your check-ins in the last 8 weeks." = "I tuoi check-in delle ultime 8 settimane.";
-"Your check-ins, workouts and sets, practice logs, games, sports, pain reports and why each day's plan looked as it did, in a file you own. Not in the file: reflections, results, push-ups and your twin." = "I tuoi check-in, allenamenti e serie, registri degli allenamenti di squadra, partite, sport, segnalazioni di dolore e perché ogni piano giornaliero era così, in un file tuo. Non nel file: riflessioni, risultati, flessioni e il tuo gemello.";
 "Your chest has hurt on and off since %@." = "Il petto ti fa male a tratti dal %@.";
 "Your chest hurt again: %@." = "Il petto ti ha fatto di nuovo male: %@.";
 "Your choice: %@." = "La tua scelta: %@.";

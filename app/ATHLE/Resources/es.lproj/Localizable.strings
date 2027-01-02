@@ -2407,6 +2407,7 @@
 "Everything is about as usual." = "Todo está más o menos como siempre.";
 "Everything is rested, so a bit of everything." = "Todo está descansado, así que un poco de todo.";
 "Everything possible" = "Todo lo posible";
+"Everything you logged or told ATHLE, in a file you own: check-ins, workouts, games and results, pain reports, reflections, push-ups, goals and your twin's answers. Not in the file: heart and sleep readings from Apple Health." = "Todo lo que registraste o le contaste a ATHLE, en un archivo que es tuyo: chequeos, entrenamientos, partidos y resultados, avisos de dolor, reflexiones, flexiones, objetivos y las respuestas de tu gemelo. No incluye: datos de corazón y sueño de Apple Health.";
 "Everything, with endurance at the end" = "Todo, con resistencia al final";
 "Everywhere" = "En todo el cuerpo";
 "Exact practice tracking — muscles, every rating — with insights" = "Seguimiento exacto de entrenamientos de equipo (músculos, cada valoración) con análisis";
@@ -8440,7 +8441,6 @@
 "Your check-in, a game or a hard day changed it. The card says why, and See exercises has the whole answer." = "Lo cambió tu check-in, un partido o un día duro. La tarjeta dice por qué, y en «Ver ejercicios» está la respuesta completa.";
 "Your check-in, today's workout, or the countdown to your next game." = "Tu check-in, el entrenamiento de hoy o la cuenta atrás para tu próximo partido.";
 "Your check-ins in the last 8 weeks." = "Tus check-ins de las últimas 8 semanas.";
-"Your check-ins, workouts and sets, practice logs, games, sports, pain reports and why each day's plan looked as it did, in a file you own. Not in the file: reflections, results, push-ups and your twin." = "Tus chequeos, entrenamientos y series, registros de práctica, partidos, deportes, avisos de dolor y por qué cada plan diario fue así, en un archivo que es tuyo. No incluye: reflexiones, resultados, flexiones ni tu gemelo.";
 "Your chest has hurt on and off since %@." = "El pecho te duele a ratos desde el %@.";
 "Your chest hurt again: %@." = "El pecho te volvió a doler: %@.";
 "Your choice: %@." = "Tu elección: %@.";

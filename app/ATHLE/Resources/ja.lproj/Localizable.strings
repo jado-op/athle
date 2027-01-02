@@ -2407,6 +2407,7 @@
 "Everything is about as usual." = "すべてほぼいつもどおりです。";
 "Everything is rested, so a bit of everything." = "全身が回復しているから、全部を少しずつ。";
 "Everything possible" = "できるかぎりすべて";
+"Everything you logged or told ATHLE, in a file you own: check-ins, workouts, games and results, pain reports, reflections, push-ups, goals and your twin's answers. Not in the file: heart and sleep readings from Apple Health." = "ATHLEに記録したこと、伝えたことのすべてを、あなたのファイルとして：チェックイン、ワークアウト、試合と結果、痛みの報告、振り返り、腕立て伏せ、目標、ツインへの回答。含まれないもの：Appleヘルスケアの心拍と睡眠の測定値。";
 "Everything, with endurance at the end" = "全部入り、最後に持久運動";
 "Everywhere" = "全身";
 "Exact practice tracking — muscles, every rating — with insights" = "正確な練習の記録（筋肉、すべての評価）とインサイト付き";
@@ -8440,7 +8441,6 @@
 "Your check-in, a game or a hard day changed it. The card says why, and See exercises has the whole answer." = "チェックイン、試合、きつい日によって変わりました。理由はカードに、詳しくは「種目を見る」にあります。";
 "Your check-in, today's workout, or the countdown to your next game." = "チェックイン、今日のワークアウト、または次の試合までのカウントダウン。";
 "Your check-ins in the last 8 weeks." = "直近8週間のチェックインから。";
-"Your check-ins, workouts and sets, practice logs, games, sports, pain reports and why each day's plan looked as it did, in a file you own. Not in the file: reflections, results, push-ups and your twin." = "チェックイン、ワークアウトとセット、練習記録、試合、競技、痛みの報告、各日のプランがそうなった理由を、あなたのファイルとして。含まれないもの：振り返り、結果、腕立て伏せ、ツイン。";
 "Your chest has hurt on and off since %@." = "胸が%@からときどき痛んでいます。";
 "Your chest hurt again: %@." = "胸がまた痛みました：%@。";
 "Your choice: %@." = "あなたの選択：%@。";

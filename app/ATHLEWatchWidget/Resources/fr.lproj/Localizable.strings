@@ -2407,6 +2407,7 @@
 "Everything is about as usual." = "Tout est à peu près comme d'habitude.";
 "Everything is rested, so a bit of everything." = "Tout est reposé, donc un peu de tout.";
 "Everything possible" = "Tout ce qui est possible";
+"Everything you logged or told ATHLE, in a file you own: check-ins, workouts, games and results, pain reports, reflections, push-ups, goals and your twin's answers. Not in the file: heart and sleep readings from Apple Health." = "Tout ce que tu as noté ou dit à ATHLE, dans un fichier qui t'appartient : bilans, séances, matchs et résultats, signalements de douleur, bilans du soir, pompes, objectifs et les réponses de ton jumeau. Pas dans le fichier : les mesures de cœur et de sommeil d'Apple Santé.";
 "Everything, with endurance at the end" = "Tout, avec de l'endurance à la fin";
 "Everywhere" = "Partout";
 "Exact practice tracking — muscles, every rating — with insights" = "Suivi précis de l'entraînement d'équipe — muscles, chaque note — avec analyses";
@@ -8440,7 +8441,6 @@
 "Your check-in, a game or a hard day changed it. The card says why, and See exercises has the whole answer." = "Ton check-in, un match ou une journée dure l'a modifiée. La carte dit pourquoi, et « Voir les exercices » donne la réponse complète.";
 "Your check-in, today's workout, or the countdown to your next game." = "Ton check-in, l’entraînement du jour ou le compte à rebours avant ton prochain match.";
 "Your check-ins in the last 8 weeks." = "Tes check-ins des 8 dernières semaines.";
-"Your check-ins, workouts and sets, practice logs, games, sports, pain reports and why each day's plan looked as it did, in a file you own. Not in the file: reflections, results, push-ups and your twin." = "Tes bilans, séances et séries, journaux d'entraînement, matchs, sports, signalements de douleur et pourquoi chaque plan du jour était ainsi, dans un fichier qui t'appartient. Pas dans le fichier : bilans du soir, résultats, pompes et ton jumeau.";
 "Your chest has hurt on and off since %@." = "Ta poitrine fait mal par moments depuis le %@.";
 "Your chest hurt again: %@." = "Ta poitrine a refait mal : %@.";
 "Your choice: %@." = "Ton choix : %@.";
