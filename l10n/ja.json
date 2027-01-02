@@ -11210,5 +11210,11 @@
  "team lifts": "team lifts",
  "teamkrafttraining": "teamkrafttraining",
  "Any workout of your own that day is shorter and easy on your legs.": "その日の自分のトレーニングは短めで、脚に負担をかけません。",
- "It leaves a little more room for your own workout than a normal practice.": "ふつうの練習より、自分のトレーニングに使える余裕が少し多くなります。"
+ "It leaves a little more room for your own workout than a normal practice.": "ふつうの練習より、自分のトレーニングに使える余裕が少し多くなります。",
+ "Done for today. Nothing else is planned.": "今日の分は終わりです。ほかの予定はありません。",
+ "Done today: %@": "今日やったこと：%@",
+ "Your next seven days": "これからの7日間",
+ "No practice in the next seven days.": "これからの7日間に練習はありません。",
+ "No workout in the next seven days.": "これからの7日間にワークアウトはありません。",
+ "There is no plan for that day yet.": "その日のプランはまだありません。"
 }

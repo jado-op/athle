@@ -220,6 +220,36 @@ final class TellSentenceTests: XCTestCase {
     }
 
     /// The team lifts: weekly, once, or said without a day. Pain, a hit and feeling sick beside it are never lost.
+    /// A question about the athlete's own plan is answered from the plan. With pain or illness in it, it never is.
+    func testQuestionsAboutTheOwnPlan() {
+        check([
+            ("What's my workout today?", "plan 12-16"),
+            ("What should I do tomorrow?", "plan 12-17"),
+            ("whats on saturday", "plan 12-19"),
+            ("Should I train today?", "plan 12-16"),
+            ("Do I have practice on Wednesday?", "plan 12-16"),
+            ("When is my next game?", "next game"),
+            ("How many days until my next race?", "next game"),
+            ("When is practice?", "next practice"),
+            ("What does my week look like?", "plan week"),
+            ("Why is my workout so short?", "plan why"),
+            ("Why no legs today?", "plan why"),
+            ("I'm at the gym, what should I do?", "plan 12-16"),
+            ("Was trainiere ich heute?", "plan 12-16"),
+            ("Wann ist mein nächstes Spiel?", "next game"),
+            ("Wie sieht meine Woche aus?", "plan week"),
+            ("Ich bin im Gym, was soll ich machen?", "plan 12-16"),
+            ("What should I do today, my knee hurts", "pain knee some | question"),
+            ("Should I train today if I'm sick?", "question"),
+            ("Should I rest today?", "question"),
+            ("What should I eat today?", "question"),
+            ("Why are rest days important?", "question"),
+            ("Why do I have a headache today?", "ask head hit | head line | question"),
+            ("I'm at the gym now and my back hurts", "pain back some | ask what was trained 12-16"),
+            ("Can you add a game Saturday?", "game 12-19"),
+        ])
+    }
+
     /// How hard a practice will be counts, whatever it is called. What was isn't what will be, and pain next to it stays.
     func testHowHardAPracticeWillBe() {
         check([
@@ -1044,6 +1074,13 @@ final class TellSentenceTests: XCTestCase {
         if r.support { out.append("TALK") }
         if r.emergency { out.append("EMERGENCY") } else if r.safety == TellSafety.head { out.append("head line") } else if r.safety != nil { out.append("pain line") }
         if !r.questions.isEmpty { out.append("question") }
+        switch r.plan {
+        case .day(let day): out.append("plan \(d(day))")
+        case .next(let kind): out.append("next \(kind.rawValue)")
+        case .week: out.append("plan week")
+        case .why: out.append("plan why")
+        case nil: break
+        }
         if !r.unread.isEmpty { out.append("not used") }
         return out.joined(separator: " | ")
     }

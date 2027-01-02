@@ -28,6 +28,54 @@ final class TellPageTests: XCTestCase {
         TellModelReader.proposals(from: items, rules: parse(text), now: now, calendar: calendar)
     }
 
+    // MARK: Questions about the plan
+
+    private func item(_ kind: TrainingCalendar.Item.Kind, _ title: String, _ detail: String? = nil, _ state: TrainingCalendar.Item.State = .planned) -> TrainingCalendar.Item {
+        TrainingCalendar.Item(kind: kind, state: state, title: title, detail: detail)
+    }
+    private func answer(_ text: String, today: [TrainingCalendar.Item], builtAt: Date? = nil, games: [TellPage.Coming] = [], reasons: [String] = [], practiceOver: Bool = false) -> TellPage.PlanAnswer? {
+        let days = [PlannedDay(date: day(16), items: today, because: "Legs tired"), PlannedDay(date: day(17), items: []),
+                    PlannedDay(date: day(18), items: [item(.practice, "Team practice", "16:00")])] + (19...23).map { PlannedDay(date: day($0), items: []) }
+        guard let asked = parse(text).plan else { XCTFail("not read as a question about the plan: \(text)"); return nil }
+        return TellPage.answer(asked, record: PlanRecord(builtAt: builtAt ?? now, days: days), games: games, reasons: reasons, practiceOver: practiceOver, words: words)
+    }
+
+    /// The answer is the saved plan in its own words, and only today's open workout can be opened from it.
+    func testAPlanQuestionIsAnsweredFromThePlan() {
+        let gym = item(.workout, "Upper body", "About 40 min"), practice = item(.practice, "Team practice", "16:00")
+        let today = answer("What's my workout today?", today: [gym, practice])
+        XCTAssertEqual(today?.day, "Today")
+        XCTAssertEqual(today?.plan, "Upper body · 40 min + Practice 16:00")
+        XCTAssertEqual(today?.lines, ["Legs tired"])
+        XCTAssertEqual(today?.page, .workout)
+        let rest = answer("What should I do tomorrow?", today: [gym])
+        XCTAssertEqual(rest?.plan, "Rest")
+        XCTAssertNil(rest?.page)
+        XCTAssertEqual(answer("Why is my workout so short?", today: [gym], reasons: ["Your knee hurts"])?.lines, ["Your knee hurts"])
+        // Done is done; a day off or sick opens no workout.
+        let done = answer("What's my workout today?", today: [item(.workout, "Upper body", nil, .done)])
+        XCTAssertEqual(done?.lines, ["Done for today. Nothing else is planned."])
+        XCTAssertNil(done?.page)
+        let off = answer("Should I train today?", today: [item(.off, "Sick"), gym])
+        XCTAssertEqual(off?.plan, "Sick")
+        XCTAssertNil(off?.page, "a sick day must not lead into a workout")
+        // A plan from another day isn't today's answer.
+        XCTAssertNil(answer("What's my workout today?", today: [gym], builtAt: day(15)))
+    }
+
+    func testWhatComesNext() {
+        let practice = item(.practice, "Team practice", "16:00")
+        XCTAssertEqual(answer("When is practice?", today: [practice])?.lines, ["Wednesday · today"])
+        XCTAssertEqual(answer("When is practice?", today: [practice], practiceOver: true)?.lines, ["Friday · in 2 days"])
+        XCTAssertEqual(answer("When is my next workout?", today: [])?.plan, "No workout in the next seven days.")
+        let games = [TellPage.Coming(date: day(16, 10), title: "Game · Central", hasTime: true), TellPage.Coming(date: day(19), title: "Game · Home", hasTime: false)]
+        XCTAssertEqual(answer("When is my next game?", today: [], games: games)?.plan, "Game · Home", "this morning's game is over")
+        XCTAssertEqual(answer("When is my next game?", today: [], games: games)?.lines, ["Saturday · in 3 days"])
+        XCTAssertEqual(answer("When is my next game?", today: [])?.page, .games)
+        XCTAssertEqual(answer("What does my week look like?", today: [practice])?.rows.map(\.day).prefix(3), ["Today", "Thursday", "Friday"])
+        XCTAssertEqual(answer("What does my week look like?", today: [practice])?.rows.count, 7)
+    }
+
     // MARK: Nothing is silent (B206)
 
     func testAChangeThatIsAlreadySoSaysWhy() {

@@ -667,3 +667,17 @@ Now how hard a practice will be is saved for that day (`schedule.practiceExpecte
 walkthroughs, shootarounds and recovery practice as light: the same words that already counted in a calendar. No training rule changed. It stays an expectation: the evening still asks how it was,
 that answer wins, and it never counts as reported effort. Not read: "practice is optional", "practice starts an hour later", "only an hour today", "We scrimmage Central on Saturday".
 Tests: `testHowHardAPracticeWillBe`, `testAHardPracticeTakesRoomAndALightOneGivesIt` (the sentence Tell shows, checked against the planner), `testAPracticeSaidAheadIsExpectedNotReported`.
+
+### "What's my workout today?" (2 January 2027)
+
+Asked about the athlete's own plan, Tell said "That's a question. There is no lesson on it yet." and "I'm at the gym now" was met with "What did you train?". The plan knows the
+answer, so it gives it: today, tomorrow or a weekday, the next game, practice or workout, the week, and why today's workout is as it is. One button leads to
+the page it is on: today's workout, the competitions, the practice days.
+
+- The answer is the saved plan (`PlanRecord`), word for word what Home and the calendar say. Nothing is decided here, nothing is saved, no model writes it.
+- Only a message that is nothing but the question is answered (`TellGuard.planQuestion`). With pain, illness or anything else in it, it is read as before. "Should I rest today?" and
+  "Should I train if I'm sick?" are not answered with a workout.
+- A day off, a sick day or a pause offers no workout. A plan built on another day is not used.
+
+Limits: English and German. Not answered: "When do we play Central?", "Is practice cancelled today?", "Can I train today?".
+Also found: the typo correction turned the German "sieht" into "steht". Tests: `testQuestionsAboutTheOwnPlan`, `testAPlanQuestionIsAnsweredFromThePlan`, `testWhatComesNext`.

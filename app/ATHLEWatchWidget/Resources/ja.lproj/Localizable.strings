@@ -2121,7 +2121,9 @@
 "Done" = "完了";
 "Done for now" = "ひとまず完了";
 "Done for today" = "今日は完了";
+"Done for today. Nothing else is planned." = "今日の分は終わりです。ほかの予定はありません。";
 "Done today" = "今日完了";
+"Done today: %@" = "今日やったこと：%@";
 "Done. " = "完了。 ";
 "Done: %@" = "完了: %@";
 "Dotted line: %@." = "点線：%@。";
@@ -4474,6 +4476,7 @@
 "No pain" = "痛みなし";
 "No plan survives a real week" = "現実の1週間を乗り切れる計画はない";
 "No practice" = "練習なし";
+"No practice in the next seven days." = "これからの7日間に練習はありません。";
 "No practice or game today. ATHLE planned: %@." = "今日は練習も試合もなし。ATHLEの予定：%@。";
 "No practice or game today. What you pick shapes your plan." = "今日は練習も試合もなし。選んだ内容でプランが決まります。";
 "No practice today" = "今日は練習なし";
@@ -4517,6 +4520,7 @@
 "No watch? Your phone still counts steps." = "ウォッチがなくても、スマホが歩数を数えます。";
 "No weight" = "重量なし";
 "No workout has that code. Check it and try again." = "そのコードのワークアウトはありません。確認してもう一度お試しください。";
+"No workout in the next seven days." = "これからの7日間にワークアウトはありません。";
 "No workout planned" = "予定のワークアウトなし";
 "No workout planned today. Rest is part of the plan." = "今日はワークアウトの予定はありません。休むこともプランの一部です。";
 "No workout today" = "今日はワークアウトなし";
@@ -7047,6 +7051,7 @@
 "There are no right answers. Only you see this." = "正解はありません。見られるのはあなただけです。";
 "There is no %@ saved for %@." = "%@は保存されていません（%@）。";
 "There is no change from today to move. Say what is different and on which day." = "今日動かせる変更はありません。何がいつ変わるのか教えてください。";
+"There is no plan for that day yet." = "その日のプランはまだありません。";
 "There is practice" = "練習あり";
 "There is training" = "練習あり";
 "There's a point where extra training stops making you better and starts making you slower, tired and more likely to get hurt." = "追加のトレーニングが、上達ではなく、遅さ、疲れ、ケガのしやすさにつながり始める分かれ目があります。";
@@ -8571,6 +8576,7 @@
 "Your next days" = "これからの数日";
 "Your next game, results and record" = "次の試合、結果、記録";
 "Your next lesson shows here once your iPhone has picked one." = "iPhoneが選ぶと、次のレッスンがここに表示されます。";
+"Your next seven days" = "これからの7日間";
 "Your next seven days, still empty" = "これからの7日間、まだ空です";
 "Your next workout doesn't repeat it." = "次のワークアウトでは同じことを繰り返しません。";
 "Your night was a little short" = "昨夜は少し短めでした";

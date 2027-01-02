@@ -239,6 +239,79 @@ public enum TellPage {
         public var reasons: [String] = []
     }
 
+    /// The answer to a question about the athlete's own plan, in the plan's own words: nothing is worked out here.
+    public struct PlanAnswer: Sendable, Equatable {
+        public struct Row: Sendable, Equatable, Identifiable {
+            public var id: Date
+            public var day: String
+            public var plan: String
+        }
+        public enum Page: Sendable, Equatable { case workout, games, practiceDays }
+        /// "Today", the day's plan, and why.
+        public var day: String?
+        public var plan: String
+        public var lines: [String] = []
+        /// A week, one row a day.
+        public var rows: [Row] = []
+        public var page: Page?
+    }
+
+    /// A competition as the athlete's list has it: `title` in the sport's words ("Match · Home · Central").
+    public struct Coming: Sendable {
+        public var date: Date, title: String, hasTime: Bool
+        public init(date: Date, title: String, hasTime: Bool) { self.date = date; self.title = title; self.hasTime = hasTime }
+    }
+
+    /// nil: the plan doesn't know the day (no plan yet, or one from another day).
+    public static func answer(_ question: TellParser.PlanQuestion, record: PlanRecord?, games: [Coming], reasons: [String] = [], practiceOver: Bool = false,
+                              words: Words) -> PlanAnswer? {
+        let calendar = words.calendar, today = calendar.startOfDay(for: words.now)
+        let plan = record.flatMap { calendar.isDate($0.builtAt, inSameDayAs: words.now) ? $0 : nil }
+        func said(_ day: PlannedDay) -> String { TrainingCalendar.line(day.isDayOff ? day.items.filter { $0.kind == .off || $0.kind == .game } : day.items) }
+        func away(_ date: Date, time: String?) -> String {
+            let days = calendar.dateComponents([.day], from: today, to: calendar.startOfDay(for: date)).day ?? 0
+            let style = Date.FormatStyle(locale: AppLanguage.locale, calendar: calendar, timeZone: calendar.timeZone)
+            return GameLine.whenLine(weekday: date.formatted(days < 7 ? style.weekday(.wide) : style.weekday(.wide).month(.wide).day()), days: days, time: time)
+        }
+        switch question {
+        case .day(let date):
+            guard let day = plan?.day(on: date, calendar: calendar) else { return nil }
+            let ahead = day.items.filter { $0.state == .planned }, done = day.items.filter { $0.state == .done }
+            let hasWorkout = calendar.isDate(date, inSameDayAs: today) && !day.isDayOff && ahead.contains { $0.kind == .workout }
+            if !done.isEmpty {
+                let was = TrainingCalendar.line(done)
+                return PlanAnswer(day: words.When(date), plan: ahead.isEmpty ? was : TrainingCalendar.line(ahead),
+                                  lines: [ahead.isEmpty ? "Done for today. Nothing else is planned." : tr("Done today: \(was)")], page: hasWorkout ? .workout : nil)
+            }
+            return PlanAnswer(day: words.When(date), plan: said(day), lines: [day.because].compactMap { $0 }, page: hasWorkout ? .workout : nil)
+        case .why:
+            guard var out = answer(.day(today), record: record, games: games, words: words) else { return nil }
+            if !reasons.isEmpty, out.page == .workout { out.lines = reasons }
+            return out
+        case .week:
+            guard let plan else { return nil }
+            let style = Date.FormatStyle(locale: AppLanguage.locale, calendar: calendar, timeZone: calendar.timeZone).weekday(.wide)
+            let rows = plan.days.filter { $0.date >= today }.prefix(7).map { day in
+                PlanAnswer.Row(id: day.date, day: day.date == today || calendar.isDate(day.date, inSameDayAs: today) ? words.When(day.date) : day.date.formatted(style), plan: said(day))
+            }
+            return PlanAnswer(plan: "Your next seven days", rows: Array(rows))
+        case .next(.game):
+            guard let next = games.filter({ $0.hasTime ? $0.date >= words.now : calendar.startOfDay(for: $0.date) >= today }).min(by: { $0.date < $1.date }) else {
+                return PlanAnswer(plan: "Nothing planned yet. Add one and the plan works around it.", page: .games)
+            }
+            let style = Date.FormatStyle(locale: AppLanguage.locale, calendar: calendar, timeZone: calendar.timeZone).hour().minute()
+            return PlanAnswer(plan: next.title, lines: [away(next.date, time: next.hasTime ? next.date.formatted(style) : nil)], page: .games)
+        case .next(let kind):
+            guard let plan else { return nil }
+            let from = kind == .practice && practiceOver ? calendar.date(byAdding: .day, value: 1, to: today) ?? today : today
+            guard let day = plan.days.first(where: { day in !day.isDayOff && day.date >= from && day.items.contains { $0.kind == kind && $0.state == .planned } }),
+                  let item = day.items.first(where: { $0.kind == kind && $0.state == .planned }) else {
+                return PlanAnswer(plan: kind == .practice ? "No practice in the next seven days." : "No workout in the next seven days.", page: kind == .practice ? .practiceDays : nil)
+            }
+            return PlanAnswer(plan: TrainingCalendar.line([item]), lines: [away(day.date, time: nil)], page: kind == .workout && calendar.isDate(day.date, inSameDayAs: today) ? .workout : nil)
+        }
+    }
+
     /// The rows of a message: moves looked up in the athlete's own games, a span as one row a day (any single day can be
     /// unticked), the head first and pain next. A change that is already so isn't a row, it says why.
     public static func changes(_ result: TellParser.Result, world: World, words: Words, calendar: Calendar = .current) -> Changes {

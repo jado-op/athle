@@ -11219,5 +11219,11 @@
  "team lifts": "team lifts",
  "teamkrafttraining": "teamkrafttraining",
  "Any workout of your own that day is shorter and easy on your legs.": "Dein eigenes Workout wird an dem Tag kürzer und schont deine Beine.",
- "It leaves a little more room for your own workout than a normal practice.": "Es lässt etwas mehr Platz für dein eigenes Workout als ein normales Training."
+ "It leaves a little more room for your own workout than a normal practice.": "Es lässt etwas mehr Platz für dein eigenes Workout als ein normales Training.",
+ "Done for today. Nothing else is planned.": "Für heute geschafft. Mehr ist nicht geplant.",
+ "Done today: %@": "Heute geschafft: %@",
+ "Your next seven days": "Deine nächsten sieben Tage",
+ "No practice in the next seven days.": "Kein Training in den nächsten sieben Tagen.",
+ "No workout in the next seven days.": "Kein Workout in den nächsten sieben Tagen.",
+ "There is no plan for that day yet.": "Für den Tag gibt es noch keinen Plan."
 }

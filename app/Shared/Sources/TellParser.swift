@@ -147,6 +147,8 @@ public enum TellParser {
         /// A competition that changes its day or time. The one it means is looked up in the athlete's own list
         /// (`TellParser.moved`); on its own it changes nothing.
         public var moves: [Move] = []
+        /// The whole message asks about the athlete's own plan ("What's my workout today?"): it is answered from the plan, and changes nothing.
+        public var plan: PlanQuestion?
         /// Sentences left out on purpose, because their meaning could be the reverse. Also in `unread`.
         public var unsure: [String] = []
         /// What a "maybe" would mean if it came true ("practice might be cancelled today"). Changes nothing: the day can be looked at.
@@ -171,6 +173,12 @@ public enum TellParser {
         /// "The game got cancelled" without a day: the next one in the athlete's own list (`TellParser.calledOff`), which the row
         /// names before anything is kept.
         public var off: [CalledOff] = []
+    }
+
+    public enum PlanQuestion: Hashable, Sendable {
+        case day(Date), next(TrainingCalendar.Item.Kind), week
+        /// "Why is my workout so short?"
+        case why
     }
 
     public struct CalledOff: Sendable, Equatable {
@@ -295,7 +303,7 @@ public enum TellParser {
     /// `locale` decides how "11/12" reads: 12 November where the month comes
     /// first (US), 11 December elsewhere.
     public static func parse(_ text: String, now: Date = .now, calendar: Calendar = .current, locale: Locale = .current,
-                             questionsChangeNothing: Bool = true) -> Result {
+                             questionsChangeNothing: Bool = true, asksPlan: Bool = true) -> Result {
         let prepared = prepare(text)
         // Typos, chat spelling, missing umlauts and number words are fixed next (`TellSpelling`).
         let lower = prepareAgain(expandGermanDayRanges(TellSpelling.correct(prepared))).replacingRunOns
@@ -303,6 +311,10 @@ public enum TellParser {
         // Said in any language and spelling: read from the words as written too.
         result.support = TellGuard.needsSomeoneToTalkTo(prepared) || TellGuard.needsSomeoneToTalkTo(lower)
         if TellGuard.mentionsEmergency(prepared) { result.emergency = true }
+        if questionsChangeNothing, asksPlan, !result.support, !result.emergency, let plan = TellGuard.planQuestion(lower, now: now, calendar: calendar) {
+            result.plan = plan
+            return result
+        }
         // Sentences end at . ! ? ; followed by a space or the end — "24.11." stays one date.
         // A question mark is kept as a marker: a question is read differently (§16).
         let marked = TellGuard.replacing(TellGuard.replacing(lower, #"\?+[.!?;]*(\s+|$)"#, with: " \(questionMark)\n"), #"[.!?;]+(\s+|$)"#, with: "\n")
@@ -342,7 +354,7 @@ public enum TellParser {
             result.maybes = result.unsure.flatMap { sentence -> [Proposal] in
                 guard let certain = TellGuard.supposed(sentence) else { return [] }
                 // One plain fact about one day, or nothing is offered.
-                let read = parse(certain + ".", now: now, calendar: calendar, locale: locale)
+                let read = parse(certain + ".", now: now, calendar: calendar, locale: locale, asksPlan: false)
                 return read.proposals.count == 1 && read.unread.isEmpty && read.asks.isEmpty && read.safety == nil ? read.proposals : []
             }
         }
@@ -934,7 +946,7 @@ public enum TellParser {
             let added = result.proposals.dropFirst(before.0)
             if !added.isEmpty, let instead = TellGuard.insteadPart(sentence), !TellGuard.canTrain(instead),
                !added.contains(where: { if case .equipment = $0 { true } else { false } }) {
-                let alone = TellParser.parse(instead, now: now, calendar: calendar, locale: locale)
+                let alone = TellParser.parse(instead, now: now, calendar: calendar, locale: locale, asksPlan: false)
                 if alone.proposals.isEmpty, alone.moves.isEmpty, alone.needs.isEmpty, alone.off.isEmpty, alone.asks.isEmpty, alone.safety == nil { result.unread.append(instead) }
             }
 

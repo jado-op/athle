@@ -2121,7 +2121,9 @@
 "Done" = "Terminé";
 "Done for now" = "Fini pour l'instant";
 "Done for today" = "Fini pour aujourd'hui";
+"Done for today. Nothing else is planned." = "C’est fait pour aujourd’hui. Rien d’autre n’est prévu.";
 "Done today" = "Fait aujourd'hui";
+"Done today: %@" = "Fait aujourd’hui : %@";
 "Done. " = "Terminé. ";
 "Done: %@" = "Fait : %@";
 "Dotted line: %@." = "Ligne pointillée : %@.";
@@ -4474,6 +4476,7 @@
 "No pain" = "Aucune douleur";
 "No plan survives a real week" = "Aucun plan ne survit à une vraie semaine";
 "No practice" = "Pas d'entraînement";
+"No practice in the next seven days." = "Pas d’entraînement dans les sept prochains jours.";
 "No practice or game today. ATHLE planned: %@." = "Pas d'entraînement ni de match aujourd'hui. ATHLE a prévu : %@.";
 "No practice or game today. What you pick shapes your plan." = "Pas d'entraînement ni de match aujourd'hui. Ton choix façonne ton plan.";
 "No practice today" = "Pas d'entraînement aujourd'hui";
@@ -4517,6 +4520,7 @@
 "No watch? Your phone still counts steps." = "Pas de montre ? Ton téléphone compte quand même les pas.";
 "No weight" = "Sans poids";
 "No workout has that code. Check it and try again." = "Aucune séance n'a ce code. Vérifie-le et réessaie.";
+"No workout in the next seven days." = "Pas de workout dans les sept prochains jours.";
 "No workout planned" = "Aucune séance prévue";
 "No workout planned today. Rest is part of the plan." = "Pas de séance prévue aujourd'hui. Le repos fait partie du plan.";
 "No workout today" = "Pas de séance aujourd'hui";
@@ -7047,6 +7051,7 @@
 "There are no right answers. Only you see this." = "Il n'y a pas de bonne réponse. Toi seul vois ça.";
 "There is no %@ saved for %@." = "Rien d'enregistré : %@, %@.";
 "There is no change from today to move. Say what is different and on which day." = "Il n'y a pas de changement d'aujourd'hui à déplacer. Dis ce qui change et quel jour.";
+"There is no plan for that day yet." = "Il n’y a pas encore de plan pour ce jour-là.";
 "There is practice" = "Il y a entraînement";
 "There is training" = "Il y a entraînement";
 "There's a point where extra training stops making you better and starts making you slower, tired and more likely to get hurt." = "Il y a un point où l'entraînement en plus cesse de te rendre meilleur et commence à te rendre plus lent, fatigué et plus susceptible de te blesser.";
@@ -8571,6 +8576,7 @@
 "Your next days" = "Tes prochains jours";
 "Your next game, results and record" = "Ton prochain match, tes résultats et ton bilan";
 "Your next lesson shows here once your iPhone has picked one." = "Ta prochaine leçon s'affiche ici dès que ton iPhone en a choisi une.";
+"Your next seven days" = "Tes sept prochains jours";
 "Your next seven days, still empty" = "Tes sept prochains jours, encore vides";
 "Your next workout doesn't repeat it." = "Ta prochaine séance ne le répète pas.";
 "Your night was a little short" = "Ta nuit a été un peu courte";

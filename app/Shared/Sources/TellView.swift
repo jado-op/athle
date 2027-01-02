@@ -17,6 +17,7 @@ struct TellView: View {
     @Environment(\.modelContext) private var modelContext
     @Environment(\.scenePhase) private var scenePhase
     @Environment(\.openURL) private var openURL
+    @Environment(\.dynamicTypeSize) private var typeSize
     @State private var page: Page = .write
     @State private var text = ""
     /// What the message (or a tile's answer) says so far, the questions still to ask, and what the answers brought.
@@ -342,7 +343,7 @@ struct TellView: View {
         Task {
             let rules = await Task.detached(priority: .userInitiated) { TellParser.parse(said) }.value
             var read = rules
-            if TellModelReader.isAvailable, said.count > 8, !rules.support, !rules.emergency, !TellPage.isOnlyLasting(rules) {
+            if TellModelReader.isAvailable, said.count > 8, !rules.support, !rules.emergency, rules.plan == nil, !TellPage.isOnlyLasting(rules) {
                 read = await Self.modelReading(said) ?? rules
             }
             if opening { try? await Task.sleep(for: .milliseconds(700)) }
@@ -350,6 +351,8 @@ struct TellView: View {
             // The words changed while reading: they get their own turn.
             guard page == .write, text.trimmingCharacters(in: .whitespacesAndNewlines) == said else { return }
             messages += 1
+            // A question is answered here: it doesn't wait in the field next time.
+            if read.plan != nil { TellPage.keepDraft("") }
             result = read
             readByModel = read != rules
             off = []
@@ -771,6 +774,81 @@ struct TellView: View {
 
     /// The answer to a message with nothing to confirm: why nothing changes, a lesson for a question, or three to try.
     @ViewBuilder private var reply: some View {
+        if let asked = result.plan {
+            planAnswer(asked)
+        } else {
+            plainReply
+        }
+    }
+
+    /// A question about the athlete's own plan: what the plan says, and the page it is on.
+    @ViewBuilder private func planAnswer(_ asked: TellParser.PlanQuestion) -> some View {
+        if let answer = TellPage.answer(asked, record: PlanStore.shared.record, games: coming, reasons: asked == .why ? whyToday : [],
+                                        practiceOver: !world.practiceAhead.contains(Calendar.current.startOfDay(for: .now)), words: words) {
+            VStack(alignment: .leading, spacing: Space.s) {
+                if let day = answer.day { hint(day) }
+                Text(answer.plan)
+                    .font(.title2)
+                    .foregroundStyle(AppTheme.ink)
+                    .fixedSize(horizontal: false, vertical: true)
+                ForEach(answer.lines, id: \.self) { hint($0) }
+                if !answer.rows.isEmpty { week(answer.rows) }
+            }
+            .accessibilityElement(children: .contain)
+            .accessibilityIdentifier("tell-plan-answer")
+            switch answer.page {
+            case .workout:
+                Button { openPage(.exercises) } label: { HeroCTALabel("Open today's workout") }
+                    .buttonStyle(.primary)
+                    .accessibilityIdentifier("tell-open-workout")
+                if !world.checkedIn {
+                    Button { writing = false; sheet = .checkIn } label: { Text("Check in") }.buttonStyle(.secondary)
+                }
+            case .games:
+                Button { writing = false; sheet = .games } label: { Text(family.tokens["Events"] ?? "Competitions") }.buttonStyle(.secondary)
+            case .practiceDays:
+                Button { writing = false; sheet = .schedule } label: { Text("Practice days") }.buttonStyle(.secondary)
+            case nil: EmptyView()
+            }
+        } else {
+            hint("There is no plan for that day yet.")
+        }
+    }
+
+    /// One line a day; with very large text the plan stands under its day.
+    private func week(_ rows: [TellPage.PlanAnswer.Row]) -> some View {
+        Grid(alignment: .leadingFirstTextBaseline, horizontalSpacing: Space.m, verticalSpacing: Space.xs) {
+            ForEach(rows) { row in
+                let day = Text(row.day).foregroundStyle(AppTheme.secondaryText)
+                let plan = Text(row.plan).foregroundStyle(AppTheme.ink)
+                if typeSize.isAccessibilitySize {
+                    VStack(alignment: .leading, spacing: 0) { day; plan }.fixedSize(horizontal: false, vertical: true).accessibilityElement(children: .combine)
+                } else {
+                    GridRow { day; plan.fixedSize(horizontal: false, vertical: true) }.accessibilityElement(children: .combine)
+                }
+            }
+        }
+        .font(.subheadline)
+    }
+
+    private var coming: [TellPage.Coming] {
+        AthleteStats.upcomingCompetitions(athlete).map { game in
+            let event = family.tokens["Event"] ?? "Game"
+            let word = game.kind == .tournament ? "Tournament" : game.kind == .meet && family.event == "game" ? "Meet" : event
+            let isHome = ScheduleStore.venueUnsaid.contains(game.id) ? nil : game.isHome
+            return TellPage.Coming(date: game.date, title: GameLine.title(word: word, isHome: isHome, notes: game.notes),
+                                   hasTime: Calendar.current.component(.hour, from: game.date) != 0)
+        }
+    }
+
+    /// The plan's own reasons for today's workout, the ones its preview leads with.
+    private var whyToday: [String] {
+        let session = TodayEngine.todaysPick(athlete: athlete, week: PlanStore.shared.thisWeek, catalogue: catalogue)?.session
+        return Array((session?.explanation?.today ?? []).map(\.line).prefix(3))
+    }
+
+    /// What was said, when it asked nothing about the plan.
+    @ViewBuilder private var plainReply: some View {
         contradictions
         corrections
         ForEach(reasons, id: \.self) { line in

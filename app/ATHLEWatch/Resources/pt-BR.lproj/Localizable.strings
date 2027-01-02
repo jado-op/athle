@@ -2121,7 +2121,9 @@
 "Done" = "Concluir";
 "Done for now" = "Concluído por agora";
 "Done for today" = "Concluído por hoje";
+"Done for today. Nothing else is planned." = "Pronto por hoje. Não há mais nada planejado.";
 "Done today" = "Concluído hoje";
+"Done today: %@" = "Feito hoje: %@";
 "Done. " = "Concluído. ";
 "Done: %@" = "Feito: %@";
 "Dotted line: %@." = "Linha pontilhada: %@.";
@@ -4474,6 +4476,7 @@
 "No pain" = "Sem dor";
 "No plan survives a real week" = "Nenhum plano sobrevive a uma semana real";
 "No practice" = "Sem treino";
+"No practice in the next seven days." = "Nenhum treino do time nos próximos sete dias.";
 "No practice or game today. ATHLE planned: %@." = "Hoje não tem treino nem jogo. O ATHLE planejou: %@.";
 "No practice or game today. What you pick shapes your plan." = "Hoje não tem treino nem jogo. O que você escolher define seu plano.";
 "No practice today" = "Sem treino hoje";
@@ -4517,6 +4520,7 @@
 "No watch? Your phone still counts steps." = "Sem relógio? Seu celular também conta passos.";
 "No weight" = "Sem peso";
 "No workout has that code. Check it and try again." = "Nenhum treino tem esse código. Confira e tente de novo.";
+"No workout in the next seven days." = "Nenhum treino nos próximos sete dias.";
 "No workout planned" = "Nenhum treino planejado";
 "No workout planned today. Rest is part of the plan." = "Nenhum treino previsto para hoje. Descansar faz parte do plano.";
 "No workout today" = "Sem treino hoje";
@@ -7047,6 +7051,7 @@
 "There are no right answers. Only you see this." = "Não há respostas certas. Só você vê isto.";
 "There is no %@ saved for %@." = "Nada salvo: %@, %@.";
 "There is no change from today to move. Say what is different and on which day." = "Não há mudança de hoje para mover. Diga o que é diferente e em que dia.";
+"There is no plan for that day yet." = "Ainda não há plano para esse dia.";
 "There is practice" = "Tem treino da equipe";
 "There is training" = "Tem treino";
 "There's a point where extra training stops making you better and starts making you slower, tired and more likely to get hurt." = "Existe um ponto em que treinar a mais deixa de melhorar você e começa a deixá-lo mais lento, cansado e com mais chance de se machucar.";
@@ -8571,6 +8576,7 @@
 "Your next days" = "Seus próximos dias";
 "Your next game, results and record" = "Seu próximo jogo, resultados e recorde";
 "Your next lesson shows here once your iPhone has picked one." = "Sua próxima lição aparece aqui assim que seu iPhone escolher uma.";
+"Your next seven days" = "Seus próximos sete dias";
 "Your next seven days, still empty" = "Seus próximos sete dias, ainda vazios";
 "Your next workout doesn't repeat it." = "Seu próximo treino não repete isso.";
 "Your night was a little short" = "Sua noite foi um pouco curta";

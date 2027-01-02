@@ -507,6 +507,55 @@ public enum TellGuard {
         return !matches(sentence, "[?]") && TellParser.tokens(sentence).allSatisfy { $0.allSatisfy { !$0.isLetter } || teamLiftWords.contains($0) || matches($0, "^" + weekday + "s?$") }
     }
 
+    /// "What's my workout today?", "when is my next game?", "I'm at the gym now": the plan has the answer. Only when the whole
+    /// message is that one question: with anything else in it (a sore knee, feeling sick) it is read like every other message.
+    static func planQuestion(_ message: String, now: Date, calendar: Calendar) -> TellParser.PlanQuestion? {
+        let text = replacing(replacing(message, #"[?!.,;:¿¡"“”]+"#, with: " "), #"\s+"#, with: " ").trimmingCharacters(in: .whitespaces)
+        guard text.count <= 90 else { return nil }
+        let day = "(?:(?:on |this |am )?(?:" + weekday + ")|today|tonight|tomorrow|heute|heute abend|morgen)"
+        let training = "(?:workout|training|plan|schedule|session|practice|lift|trainingsplan|einheit)"
+        let game = "(?:game|match|race|meet|tournament|competition|event|fight|bout|round|regatta|show|contest|spiel|match|rennen|turnier|wettkampf|wettkampf|kampf|runde)"
+        func asks(_ patterns: [String]) -> Bool { patterns.contains { matches(text, "^(?:hey |hi |ok |okay |so |and |und |also )?(?:" + $0 + ")$") } }
+
+        if asks(["(?:when(?:'s| is|s)?|what day is|who(?:'s| is)) (?:my |our |the )?next " + game,
+                 "how (?:long|many days)(?: is it| are there| left)?(?: until| till| to) (?:my |our |the )?(?:next )?" + game,
+                 "(?:when|who) do (?:i|we) (?:play|race|compete|fight)(?: next| again)?", "when do (?:i|we) have (?:a |our |my )?(?:next )?" + game,
+                 "wann ist (?:mein |unser |das )?(?:nächste[rs]? )?" + game, "wann (?:spiele|spielen|habe|haben) (?:ich|wir)(?: das nächste| unser nächstes| mein nächstes| wieder| das nächste mal)*(?: ein)?(?: " + game + ")?",
+                 "wie (?:lange|viele tage)(?: ist es| sind es)?(?: noch)? bis zu[mr] (?:nächsten )?" + game]) { return .next(.game) }
+        if asks(["when(?:'s| is|s)? (?:my |our |the )?(?:next )?(?:team )?practice", "when do (?:i|we) (?:have )?practice(?: next| again)?",
+                 "wann ist (?:mein |unser |das )?(?:nächste[s]? )?(?:mannschafts)?training", "wann (?:habe ich|haben wir)(?: wieder| das nächste mal)? training"]) { return .next(.practice) }
+        if asks(["when(?:'s| is|s)? my next (?:workout|gym day|lift|gym session)", "when do i (?:go to the gym|work out|lift)(?: next| again)", "wann ist mein nächstes workout", "wann ist mein nächster gym-?tag"]) { return .next(.workout) }
+        if asks(["what(?:'s| is|s| does) (?:my |our |the )?(?:week|plan for the week|" + training + "(?: for)? this week|week's plan)(?: look like)?", "what(?:'s| is|s) (?:on |planned )?this week", "how does my week look",
+                 "what (?:do|should) i (?:do|have|train) this week", "was steht diese woche(?: noch)? an", "wie (?:sieht|schaut) (?:mein|meine|die|diese) woche aus", "was (?:ist|habe ich) diese woche(?: geplant)?"]) { return .week }
+        let muscle = "(?:legs|upper body|core|arms|gym|workout|training|running|jumping|lifting|beine|oberkörper|arme)"
+        if asks(["why (?:is|was) (?:my |the |this |today's )?(?:workout|training|session|plan)(?: today)?(?: so| only| this| that| just)* (?:short|easy|light|long|hard|small|\\d+ min(?:ute)?s?)(?: today)?", "why (?:this|these) (?:workout|exercises)(?: today)?",
+                 "why (?:no|only|just|so little) (?:" + muscle + "|\\d+ min(?:ute)?s?)(?: today)?", "why (?:do|did|don't|dont|am|can't|cant) i (?:not )?(?:have |get |train |do )?(?:no |a |only |just )?(?:rest(?:ing)?(?: day)?|" + muscle + "|train|work out|lift|\\d+ min(?:ute)?s?) today",
+                 "why is (?:it |today )(?:a )?(?:rest day|day off)(?: today)?", "warum (?:ist )?(?:heute )?(?:mein |das |dieses )?(?:workout|training)(?: heute)?(?: nur| so)*(?: kurz| leicht| lang| schwer| \\d+ min(?:uten)?)?",
+                 "warum (?:heute )?(?:keine?|nur) " + muscle + "(?: heute)?", "warum (?:habe ich heute|ist heute) (?:frei|ruhetag|ein ruhetag|kein " + muscle + ")"]) { return .why }
+
+        let gym = "(?:gym|weight room|weightroom|fitnessstudio|studio|kraftraum)"
+        if asks(["(?:i'm|im|i am|we're|just got|i just got)(?: now| already| finally| here)? (?:at|in|to) the " + gym + "(?: now| right now| already)?(?: (?:and |so )?(?:what (?:should|do|can) i (?:do|train|start with)(?: now| today| first)?|what now|now what))?",
+                 "(?:start|open|show(?: me)?) (?:my |the |today's |my today's )?(?:workout|training)(?: for today| today| now)?", "(?:let's|lets) (?:work ?out|lift|train)", "(?:ready to|let's|lets|i'm ready to|im ready to|i am ready to|i want to) (?:train|work ?out|lift|start)(?: now| right now)",
+                 "ich bin (?:jetzt |gerade |schon )?(?:im|beim|in der) " + gym + "(?: jetzt)?(?: (?:und )?was (?:soll|mache|trainiere|kann) ich(?: jetzt| heute)?(?: machen| trainieren)?)?",
+                 "(?:starte|öffne|zeig(?: mir)?) (?:mein |das )?(?:heutiges )?(?:workout|training)(?: von heute| heute)?", "what(?:'s| is|s) (?:my |the )?(?:plan|workout)", "was ist mein (?:workout|plan)"]) { return .day(calendar.startOfDay(for: now)) }
+
+        guard asks(["what(?:'s| is|s| does) (?:my |our |the )?" + training + "(?: look like)?(?: for| on)? " + day, "what(?:'s| is|s) (?:on |planned |on for |planned for |the plan for )" + day, "what(?:'s| is|s) " + day + "'s " + training,
+                    "what (?:do|should|will|am) (?:i|we) (?:do|doing|train|training|have|work out|lift|doing for (?:my )?(?:workout|training))(?: at the gym| in the gym| for (?:my )?(?:workout|training))? " + day,
+                    "what (?:workout|training|exercises) (?:do|should) i (?:do|have)(?: " + day + ")", "what should my workout be " + day,
+                    "(?:do|will|should) (?:i|we) (?:have (?:a |any )?(?:workout|training|practice|gym|" + game + "|rest day)|train|work ?out|lift|go to the gym|practice) " + day,
+                    "is (?:there |it )?(?:a )?(?:practice|training|workout|gym|" + game + "|rest day|leg day)(?: on)? " + day, "is " + day + " (?:a )?(?:rest day|gym day|leg day|practice|game ?day)", "(?:when|what time) (?:is|do we have) (?:my |our |the )?(?:practice|training|" + game + ") " + day,
+                    "was (?:steht|ist|liegt) " + day + "(?: an| geplant)?", "was (?:trainiere|mache|muss|soll|sollte|habe) ich " + day + "(?: machen| trainieren| tun| im gym)*", "was ist " + day + " (?:mein |das )?" + training, "was ist (?:mein |das )?" + training + " (?:für )?" + day,
+                    "wie sieht (?:mein |der )?(?:tag|plan|training) " + day + " aus", "(?:habe|hab) ich " + day + " (?:frei|training|gym|ruhetag|ein (?:workout|" + game + "))", "(?:haben wir|ist) " + day + " (?:training|ein " + game + "|" + game + "|ruhetag)", "(?:soll|sollte) ich " + day + " trainieren",
+                    "wann (?:ist|haben wir) " + day + " (?:das )?(?:training|" + game + ")"]) else { return nil }
+        let today = calendar.startOfDay(for: now)
+        if matches(text, #"\b(tomorrow|morgen)\b"#) { return calendar.date(byAdding: .day, value: 1, to: today).map { .day($0) } }
+        let names = [["sunday", "sonntag"], ["monday", "montag"], ["tuesday", "dienstag"], ["wednesday", "mittwoch"], ["thursday", "donnerstag"], ["friday", "freitag"], ["saturday", "samstag", "sonnabend"]]
+        guard let weekday = names.firstIndex(where: { $0.contains { text.contains($0) } }) else { return .day(today) }
+        // The coming one; today's own name means today.
+        let away = (weekday + 1 - calendar.component(.weekday, from: now) + 7) % 7
+        return calendar.date(byAdding: .day, value: away, to: today).map { .day($0) }
+    }
+
     /// "Hard practice tomorrow", "practice will be light today", "we have a scrimmage on Thursday": how hard a practice will be.
     /// The same words as in a calendar title (`ScheduleClassifier.practiceCharacter`). Only when nothing else is said; "was" is a report.
     static func practiceAhead(_ sentence: String) -> Bool? {

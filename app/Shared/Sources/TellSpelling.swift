@@ -246,7 +246,7 @@ public enum TellSpelling {
     winner winners watch watches watching watched talk talks talking talked teach teaches teaching bake baking \
     very want wanted wants way well went what when where which while who whole why will with within without word words work \
     worked works world would write wrote year years yet young \
-    pilates yoga meditation meditated recess pickup pickleball spikeball goalie keeper lifting \
+    sieht schaut aussieht pilates yoga meditation meditated recess pickup pickleball spikeball goalie keeper lifting \
     heat hear heal heard heart deal dear dead bead lead read real seal meal meat melt feet feel feels felt fell face pace rate \
     rice nice mice race lace care more code cure bore wore wire hire fire tire tires tires tried trie tries cried dried fried \
     black lack pack sack track crack snack stack hack jack back bank band hand land sand stand brand \
