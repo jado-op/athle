@@ -355,20 +355,30 @@ struct EquipmentChooser: View {
     private var allTags: [String] { EquipmentCatalog.options.flatMap(\.tags) }
     private var pickedCount: Int { selection.filter { !TrainingSpace.tags.contains($0) }.count }
 
+    // Which of the three answers the picks are. A list changed by hand is none of them: the count below says what is picked.
+    private var hasFullGym: Bool { selection.isSuperset(of: EquipmentCatalog.fullGym(sportSlug: sportSlug)) }
+    private var hasHomeKit: Bool {
+        !pickedNothing && selection.filter { !TrainingSpace.tags.contains($0) && !own.contains($0) } == Set(Self.homeKit.filter { allTags.contains($0) && !own.contains($0) })
+    }
+    private var pickedNothing: Bool { pickedCount == 0 }
+    /// Nothing picked is an answer only once it was given.
+    @State private var saidNothing = UserDefaults.standard.bool(forKey: "setup.equipmentAnswered")
+
     var body: some View {
         VStack(alignment: .leading, spacing: Space.xl) {
             // Three big answers first (F237): the long list is one tap behind.
             VStack(spacing: Space.s) {
-                answer("Full gym", detail: "Racks, barbells, benches, machines", icon: "dumbbell.fill") {
+                answer("Full gym", detail: "Racks, barbells, benches, machines", icon: "dumbbell.fill", on: hasFullGym) {
                     selection.formUnion(EquipmentCatalog.fullGym(sportSlug: sportSlug))
                 }
-                answer("Some things at home", detail: "Dumbbells, bands, a bar", icon: "house.fill") {
+                answer("Some things at home", detail: "Dumbbells, bands, a bar", icon: "house.fill", on: hasHomeKit) {
                     // Room to move and their sport's own gear stay as said; the list opens, so nothing is assumed unseen.
                     let kept = selection.filter { TrainingSpace.tags.contains($0) || own.contains($0) }
                     selection = kept.union(Self.homeKit.filter { allTags.contains($0) })
                     withAnimation { showList = true }
                 }
-                answer("Nothing", detail: "Bodyweight only is a real answer", icon: "figure.strengthtraining.functional") {
+                answer("Nothing", detail: "Bodyweight only is a real answer", icon: "figure.strengthtraining.functional", on: pickedNothing && saidNothing) {
+                    saidNothing = true
                     selection = selection.filter { TrainingSpace.tags.contains($0) }
                 }
             }
@@ -434,7 +444,7 @@ struct EquipmentChooser: View {
         .onAppear { if opensList { showList = true } }
     }
 
-    private func answer(_ title: String, detail: String, icon: String, action: @escaping () -> Void) -> some View {
+    private func answer(_ title: String, detail: String, icon: String, on: Bool, action: @escaping () -> Void) -> some View {
         Button(action: action) {
             HStack(spacing: Space.s) {
                 Image(systemName: icon)
@@ -452,12 +462,14 @@ struct EquipmentChooser: View {
                         .fixedSize(horizontal: false, vertical: true)
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
+                CheckPuck(on: on)
             }
             .padding(Layout.tile)
             .frame(minHeight: 64)
-            .glassSurface(cornerRadius: Radius.tile)
+            .selectableSurface(on, shape: RoundedRectangle(cornerRadius: Radius.tile, style: .continuous))
         }
         .buttonStyle(.pressable)
+        .accessibilityAddTraits(on ? .isSelected : [])
     }
 
     private func chipGroup(_ title: String?, tags: [String]) -> some View {

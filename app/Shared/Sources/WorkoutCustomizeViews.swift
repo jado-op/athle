@@ -457,7 +457,7 @@ struct PlanSettingsSheet: View {
             ScrollView {
                 // Title block → first section 24, sections 32 apart.
                 VStack(alignment: .leading, spacing: Space.xl) {
-                    Headline([.strong("Your week."), .soft(" Pick your gym days and how long each one is — or leave it to the app, which works around your practices, games and season.")], size: 30)
+                    Headline([.strong("Your week."), .soft(" Pick your gym days, or leave them to ATHLE.")], size: 30)
 
                     VStack(alignment: .leading, spacing: Layout.section) {
                         VStack(alignment: .leading, spacing: Space.s) {

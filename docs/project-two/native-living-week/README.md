@@ -552,6 +552,9 @@ don't say, so one question does: "School or sport?", answered with one tap. Skip
 - Practice off for a while: "for two weeks" took only today off, "until after Christmas" took off 7 January alone, and "over winter break" today's
   practice. Now as long as they said; "until Monday" gives Monday's practice back; a break without dates is asked about. "A day off school" was
   saved as a day without training. "I pulled an all-nighter" leads to the check-in like "I barely slept". Still open: tryouts are shown as a game.
+- The pages lasting changes open, looked at on both phones (light, dark, very large text; state `237bda7`). Two faults found: after "I joined a gym"
+  the equipment page added the whole gym without showing that "Full gym" is picked, and the week page's introduction pushed the choice below the
+  screen with very large text. The picked answer now has its check, the introduction is one short sentence. New pictures still to be taken.
 
 ## Finish is the end, not the answer after it (1 January 2027)
 
