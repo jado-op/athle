@@ -199,7 +199,12 @@ export function createApp({
   // Error middleware is last and takes four arguments. The message is never
   // echoed to the client: a stack or a Prisma error can quote row contents, and
   // this database holds minors' wellness data (§20).
-  app.use((err, _req, res, _next) => {
+  app.use(async (err, req, res, _next) => {
+    // The account was deleted while this request was writing for it: the answer every later request gets too.
+    if (err?.code === 'P2003' && req.athleteId && await accountIsGone(prisma, req.athleteId)) {
+      res.status(401).json({ error: 'account_gone' });
+      return;
+    }
     const status = Number.isInteger(err?.status) ? err.status : 500;
     if (status >= 500) {
       noteError(res, err);
@@ -209,4 +214,12 @@ export function createApp({
   });
 
   return app;
+}
+
+async function accountIsGone(prisma, id) {
+  try {
+    return (await prisma.athlete.findUnique({ where: { id }, select: { id: true } })) === null;
+  } catch {
+    return false; // can't tell: the plain error it was
+  }
 }

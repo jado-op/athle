@@ -12,7 +12,8 @@
     "migrate:dev": "prisma migrate dev",
     "migrate:deploy": "prisma migrate deploy",
     "generate": "prisma generate",
-    "test": "node --test test/*.test.js"
+    "test": "node --test test/*.test.js",
+    "test:db": "sh test-db/run.sh"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "1.21.0",

@@ -16,8 +16,11 @@ function fakePrisma() {
   let nextSessionId = 1;
   let nextSetId = 1;
 
-  return {
+  const db = {
+    // No rollback here: that a refused write leaves nothing behind is shown on a real database (test-db/sync.test.js).
+    $transaction: (work) => work(db),
     session: {
+      async findFirst() { return null; },
       async count({ where: { athleteId } }) {
         return [...sessionsByClientId.values()].filter((r) => r.athleteId === athleteId).length;
       },
@@ -39,12 +42,18 @@ function fakePrisma() {
       },
     },
     setLog: {
-      async findUnique({ where: { clientId } }) {
-        return setsByClientId.get(clientId) ?? null;
+      async findMany({ where: { clientId, sessionId } }) {
+        return [...setsByClientId.values()].filter((r) => (clientId ? clientId.in.includes(r.clientId) : r.sessionId === sessionId));
       },
-      async upsert({ where: { clientId }, create, update }) {
-        const existing = setsByClientId.get(clientId);
-        const row = existing ? { ...existing, ...update } : { id: String(nextSetId++), ...create };
+      async createMany({ data }) {
+        for (const set of data) {
+          const row = { id: String(nextSetId++), ...set };
+          setsById.set(row.id, row);
+          setsByClientId.set(row.clientId, row);
+        }
+      },
+      async update({ where: { clientId }, data }) {
+        const row = { ...setsByClientId.get(clientId), ...data };
         setsById.set(row.id, row);
         setsByClientId.set(clientId, row);
         return row;
@@ -61,6 +70,7 @@ function fakePrisma() {
     _sessionsByClientId: sessionsByClientId,
     _setsByClientId: setsByClientId,
   };
+  return db;
 }
 
 async function serve(app) {

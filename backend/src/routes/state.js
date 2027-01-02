@@ -94,19 +94,12 @@ export function stateRouter({ prisma, sessionSecret, now = () => new Date() }) {
     for (const [key, doc] of entries) {
       const claimed = new Date(doc.updatedAt);
       const updatedAt = claimed.getTime() > latest ? at : claimed;
-      const where = { athleteId_key: { athleteId: req.athleteId, key } };
-      const existing = await prisma.syncedState.findUnique({ where });
-      // A stored time in the future is from before the clamp: any write replaces it, or it would win until that day.
-      if (!existing || existing.updatedAt < updatedAt || existing.updatedAt.getTime() > latest) {
-        const saved = await prisma.syncedState.upsert({
-          where,
-          create: { athleteId: req.athleteId, key, value: doc.value, updatedAt },
-          update: { value: doc.value, updatedAt },
-        });
-        result[key] = { value: saved.value, updatedAt: saved.updatedAt.toISOString() };
-      } else {
-        result[key] = { value: existing.value, updatedAt: existing.updatedAt.toISOString() };
+      if (await saveIfNewer(prisma, { athleteId: req.athleteId, key, value: doc.value, updatedAt }, new Date(latest))) {
+        result[key] = { value: doc.value, updatedAt: updatedAt.toISOString() };
+        continue;
       }
+      const winner = await prisma.syncedState.findUnique({ where: { athleteId_key: { athleteId: req.athleteId, key } } });
+      if (winner) result[key] = { value: winner.value, updatedAt: winner.updatedAt.toISOString() };
     }
     for (const key of refused) {
       const existing = await prisma.syncedState.findUnique({ where: { athleteId_key: { athleteId: req.athleteId, key } } });
@@ -178,6 +171,23 @@ export function stateRouter({ prisma, sessionSecret, now = () => new Date() }) {
   });
 
   return router;
+}
+
+/**
+ * Stores the document unless the server holds a newer one; true when it was stored. The comparison is part of the
+ * write: reading first and writing after let two phones saving at the same moment end with the older copy.
+ */
+async function saveIfNewer(prisma, { athleteId, key, value, updatedAt }, latest) {
+  const replace = () => prisma.syncedState.updateMany({
+    // A stored time in the future is from before the clamp: any write replaces it, or it would win until that day.
+    where: { athleteId, key, OR: [{ updatedAt: { lt: updatedAt } }, { updatedAt: { gt: latest } }] },
+    data: { value, updatedAt },
+  });
+  if ((await replace()).count > 0) return true;
+  // Nothing replaced: the stored one is newer, or there is none yet.
+  const added = await prisma.syncedState.createMany({ data: [{ athleteId, key, value, updatedAt }], skipDuplicates: true });
+  // Another phone may have added an older one in between.
+  return added.count > 0 || (await replace()).count > 0;
 }
 
 /** `?since=YYYY-MM-DD` → that day at 00:00 UTC; anything else → no filter. */

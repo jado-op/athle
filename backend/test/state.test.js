@@ -23,11 +23,17 @@ function fakePrisma() {
       async findUnique({ where: { athleteId_key: { athleteId, key } } }) {
         return states.get(`${athleteId}|${key}`) ?? null;
       },
-      async upsert({ where: { athleteId_key: { athleteId, key } }, create, update }) {
-        const id = `${athleteId}|${key}`;
-        const row = states.has(id) ? { ...states.get(id), ...update } : { ...create };
-        states.set(id, row);
-        return row;
+      async updateMany({ where: { athleteId, key, OR }, data }) {
+        const row = states.get(`${athleteId}|${key}`);
+        const fits = row && OR.some(({ updatedAt: t }) => (t.lt ? row.updatedAt < t.lt : row.updatedAt > t.gt));
+        if (fits) states.set(`${athleteId}|${key}`, { ...row, ...data });
+        return { count: fits ? 1 : 0 };
+      },
+      async createMany({ data: [row] }) {
+        const id = `${row.athleteId}|${row.key}`;
+        if (states.has(id)) return { count: 0 };
+        states.set(id, { ...row });
+        return { count: 1 };
       },
       async deleteMany({ where: { athleteId, key } }) {
         const existed = states.delete(`${athleteId}|${key}`);
