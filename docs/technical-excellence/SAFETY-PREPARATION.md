@@ -42,7 +42,7 @@ The Safety Center, the pain page, the check-in, the evening, the check after a H
 | Door | Ends it? |
 |---|---|
 | "A doctor has cleared me" (`TrainingPauseControl`, used by the head-injury page) | **yes, on one tap**; the record gets `cleared` |
-| A newer settings copy from a second phone (`CloudSync.applySettings`) | **yes, without an answer**: `dayStatus.v1` travels in the general `app` group, and a copy without it removes it |
+| A newer settings copy from a second phone (`CloudSync.applySettings`) | **yes, without an answer**: `dayStatus.v1` travels in the general `app` group, and a copy without it removes it. Corrected on `task/signin-and-backup` for two updated phones; one that is not updated stays as described |
 | Logging out, deleting the account | goes from this phone; logging in again brings back the backed-up copy |
 | Kind of day, days told ahead, coming home, "I feel better", "no pain", Tell ATHLE, the Watch, time | no (guarded, tested in `SafetyGateTests`) |
 | A guest signing in (`GuestMerge`) | no: the pause wins |
