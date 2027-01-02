@@ -133,8 +133,8 @@ model Session {
   /// it a flaky reconnect duplicates a whole session.
   @@unique([clientId])
   /// §16: the Watch writes one HKWorkout and stores its UUID so the phone cannot
-  /// write a second for the same session.
-  @@unique([healthKitWorkoutId])
+  /// write a second for the same session. Per account: the same Watch can belong to a second one.
+  @@unique([athleteId, healthKitWorkoutId])
   @@index([athleteId, startedAt])
 }
 
@@ -434,6 +434,8 @@ model PushDevice {
   muted     String[] @default([])
   /// The sign-in this phone registered with: logging the phone out also ends its pushes.
   signInId  String?
+  /// The app's language (en, de, es, fr, pt, it, ja), for the words of a push. Null = English.
+  language  String?
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 

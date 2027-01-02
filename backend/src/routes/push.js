@@ -2,13 +2,15 @@ import express from 'express';
 
 import { requireAuth } from '../lib/requireAuth.js';
 import { PUSH_KINDS } from '../lib/notifier.js';
+import { pushLanguage } from '../lib/pushWords.js';
 
 const TOKEN = /^[0-9a-fA-F]{32,200}$/;
 const MAX_DEVICES = 5;
 
 /**
- *   PUT    /push/device   { token, muted?: [kind] } — this phone can get pushes
- *                          (called again whenever the setting changes)
+ *   PUT    /push/device   { token, muted?: [kind], language? } — this phone can get pushes
+ *                          (called again whenever the setting changes). language = the app's own (en, de, es, fr,
+ *                          pt, it, ja); builds that don't send it get what their request's Accept-Language asks for
  *   DELETE /push/device   { token } — stop (sign-out)
  */
 export function pushRouter({ prisma, sessionSecret }) {
@@ -22,12 +24,13 @@ export function pushRouter({ prisma, sessionSecret }) {
       return;
     }
     const muted = Array.isArray(req.body?.muted) ? [...new Set(req.body.muted.filter((k) => PUSH_KINDS.includes(k)))] : [];
+    const language = pushLanguage(req.body?.language, req.get('accept-language'));
     // A token belongs to whoever is signed in on that phone now.
     try {
       await prisma.pushDevice.upsert({
         where: { token },
-        create: { token, athleteId: req.athleteId, muted, signInId: req.signInId },
-        update: { athleteId: req.athleteId, muted, signInId: req.signInId },
+        create: { token, athleteId: req.athleteId, muted, language, signInId: req.signInId },
+        update: { athleteId: req.athleteId, muted, language, signInId: req.signInId },
       });
     } catch (err) {
       if (err?.code !== 'P2003') throw err;

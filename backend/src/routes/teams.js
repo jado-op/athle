@@ -264,7 +264,7 @@ export function teamsRouter({ prisma, sessionSecret, notifier = null, now = () =
           kind: 'health',
           teamId: m.team.id,
           title: m.team.name,
-          body: kind === 'paused' ? 'An athlete has paused training. Open the health board.' : 'A new pain report is on the health board.',
+          words: kind === 'paused' ? 'paused' : 'pain',
         });
       }
     }
@@ -435,7 +435,7 @@ export function teamsRouter({ prisma, sessionSecret, notifier = null, now = () =
     }
     await prisma.rtpEntry.create({ data: { teamId: team.id, athleteId: memberId, step, note, recordedBy: req.athleteId } });
     res.status(201).json({ ok: true });
-    notify([memberId], { kind: 'rtp', teamId: team.id, title: team.name, body: 'Your return-to-play step was updated.' });
+    notify([memberId], { kind: 'rtp', teamId: team.id, title: team.name, words: 'rtp' });
   });
 
   // Coach or athletic trainer: one athlete's return-to-play steps, newest first.
@@ -519,7 +519,7 @@ export function teamsRouter({ prisma, sessionSecret, notifier = null, now = () =
     }
     await prisma.shoutout.create({ data: { teamId: team.id, athleteId: memberId, text } });
     res.status(201).json({ ok: true });
-    notify([memberId], { kind: 'shoutout', teamId: team.id, title: team.name, body: 'Your coach left you a note.' });
+    notify([memberId], { kind: 'shoutout', teamId: team.id, title: team.name, words: 'shoutout' });
   });
 
   router.get('/:id/announcements', async (req, res) => {
@@ -652,7 +652,7 @@ export function teamsRouter({ prisma, sessionSecret, notifier = null, now = () =
     }
     const created = await prisma.assignment.create({ data: { teamId: team.id, date, title, note, items } });
     res.status(201).json({ assignment: assignmentJSON(created, team.name) });
-    notify(await memberIds(team.id), { kind: 'assignment', teamId: team.id, title: team.name, body: `New workout from your coach: ${title}` });
+    notify(await memberIds(team.id), { kind: 'assignment', teamId: team.id, title: team.name, words: 'assignment', detail: title });
   });
 
   router.delete('/:id/assignments/:assignmentId', async (req, res) => {
