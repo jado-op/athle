@@ -11197,5 +11197,6 @@
  "A final in my sport": "Ein Finale in meinem Sport",
  "You logged that practice. To change or delete it, tap the day in your training calendar.": "Dieses Training hast du eingetragen. Zum Ändern oder Löschen tippst du im Trainingskalender auf den Tag.",
  "Your plan had no practice that day. Nothing to change.": "An dem Tag war in deinem Plan kein Training. Es gibt nichts zu ändern.",
- "Your plan no longer counts it as training.": "Dein Plan zählt es nicht mehr als Training."
+ "Your plan no longer counts it as training.": "Dein Plan zählt es nicht mehr als Training.",
+ "You already saved how that %@ went. Open it in your results to change or delete it.": "Du hast dazu schon ein Ergebnis gespeichert: %@. Zum Ändern oder Löschen öffne es bei deinen Ergebnissen."
 }

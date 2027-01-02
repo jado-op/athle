@@ -36,6 +36,33 @@ final class TellSentenceTests: XCTestCase {
         ])
     }
 
+    func testAMissedGameIsNeverTheNextOne() {
+        check([
+            ("I missed the game yesterday", "remove 12-15"),
+            ("I missed the game on Saturday", "remove 12-12"),
+            ("I missed the games on Friday and Saturday", "remove 12-11 | remove 12-12"),
+            ("I didn't play yesterday", "remove 12-15"),
+            ("We had no game on Saturday", "remove 12-12"),
+            ("The game yesterday was cancelled", "remove 12-15"),
+            ("The game on Saturday was rained out", "remove 12-12"),
+            ("I missed the game and practice yesterday", "remove 12-15 | practice off 12-15"),
+            ("Ich habe das Spiel gestern verpasst", "remove 12-15"),
+            ("Wir hatten am Samstag kein Spiel", "remove 12-12"),
+            // Still to come.
+            ("I'm going to miss the game on Saturday", "remove 12-19"),
+            ("We have no game on Saturday", "remove 12-19"),
+            ("The game on Saturday got cancelled", "remove 12-19"),
+            // They were there, it was somebody else's, or no day was said. Never a new game.
+            ("I missed a lot of shots in the game yesterday", "not used"),
+            ("I didn't play well in the game on Saturday", "not used"),
+            ("I missed half the game yesterday", "not used"),
+            ("I missed the bus to the game on Saturday", "not used"),
+            ("My brother missed the game yesterday", "not used"),
+            ("I didn't play video games yesterday", "not used"),
+            ("I missed the last two games", "not used"),
+        ])
+    }
+
     func testALateNightIsANightAndNotAPlan() {
         for text in ["I stayed up until 3", "I went to bed at 2", "I went to bed really late", "I was up late studying", "I stayed up late watching the game",
                      "Ich war bis 3 Uhr wach", "Ich bin erst um 2 ins Bett", "Ich bin spät ins Bett gegangen"] { check([(text, "note slept(hours: nil)")]) }

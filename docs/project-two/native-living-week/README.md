@@ -620,3 +620,10 @@ of its own here. Not read yet: "I missed the game yesterday", "I missed two prac
 The pictures of `60a9f22` (run 53235160391) were looked at on both phones: the finals question, "As planned", the equipment page and the short week page
 are right, also in dark mode and with very large text. The short workouts in them (10 and 13 minutes) come from the demo athlete's open sore knee.
 For the coach review: with a sore knee the engine gave this athlete 17 to 30 minutes on gym days against a target of 35 to 75; not changed here.
+
+**The same mistake with games.** "I missed the game on Saturday" added a new game for the next Saturday; "I missed the game yesterday" and "The game
+yesterday was cancelled" weren't read. They now take that day's game off, shown before it is saved and undone with Undo. If its result or rating is already
+saved, nothing is removed: Tell says so and where to change it. "I missed the game and practice yesterday" means both. Sentences about a game they played
+("I missed a lot of shots", "I missed half the game") or somebody else's never add or remove one. "The game on Saturday got cancelled" still means the coming
+Saturday, and the row names the date. Not read: "I missed the game" without a day, "I missed two games". Tests: `testAMissedGameIsNeverTheNextOne`,
+`testAMissedGameBelongsToTheDayThatIsOver`.

@@ -8124,6 +8124,7 @@
 "You" = "あなた";
 "You %@ yesterday" = "昨日%@";
 "You already have this sport." = "この競技はすでにあります。";
+"You already saved how that %@ went. Open it in your results to change or delete it." = "その日の結果はもう保存されています（%@）。変更や削除は結果の画面でできます。";
 "You already sent %@ a note this week. With Pro you can send as many as you like." = "今週は、すでに%@にメモを送りました。Proなら、好きなだけ送れます。";
 "You already trained today. Something easy is enough." = "今日はもうトレーニングしました。軽いもので十分です。";
 "You are more than your sport" = "あなたはスポーツだけの人ではない";

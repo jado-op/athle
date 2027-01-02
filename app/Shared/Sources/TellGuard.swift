@@ -901,6 +901,30 @@ public enum TellGuard {
             || matches(sentence, #"\b(team)?training\b[^,;]{0,20}\b(verpasst|geschwänzt)\b"#)
     }
 
+    /// "I missed the game on Saturday", "I didn't play yesterday", "wir hatten am Samstag kein Spiel": the athlete wasn't in it, or
+    /// there was none. Always a day that is over (or today). "I missed a penalty in the game" and "I missed the game winner" are played games.
+    static func missedCompetition(_ sentence: String) -> Bool {
+        let those = "((the|our|my|a|any|last|yesterday's|today's|this|that|whole|entire|\(weekday)'s|\(weekday)) )*"
+        let it = those + "(\\w+ )?(" + event + "|games|matches|races|meets|spiele)\\b(?<!\\b(video|computer|card|board) (game|games))(?! (winner|winning|point|points|ball|plan|film))"
+        let day = "( (yesterday|today|last night|at all|(on |last )?" + weekday + "))*($|,| because| since)"
+        return matches(sentence, "\\b(missed|skipped|sat out|sat out of) " + it)
+            || missedBoth(sentence)
+            || matches(sentence, "\\b(didn't|did not|couldn't|could not) (get to )?(play in|play|race in|race at|race|compete in|compete at|run in|swim in|swim at|go to|make it to|make|attend) " + it)
+            || matches(sentence, "\\b(didn't|did not|couldn't|could not) (get to )?(play|race|compete)" + day)
+            || matches(sentence, "\\b(wasn't|was not) (at|in) " + it)
+            || matches(sentence, "\\b((i|we) had no|there was no|there wasn't|(i|we) didn't have) " + it)
+            || matches(sentence, "^no " + it + " (yesterday|last night|last " + weekday + ")")
+            || matches(sentence, "\\b(hatte|hatten|gab es|gab's)\\b[^,;]{0,24}\\bkein(en)? " + event + "\\b")
+            || matches(sentence, "\\b" + event + "\\b[^,;]{0,20}\\bverpasst\\b")
+            || matches(sentence, "\\b(war|konnte)\\b[^,;]{0,24}\\bnicht (beim|im|zum) " + event + "\\b")
+            || matches(sentence, #"\b(habe|hab)\b[^,;]{0,24}\bnicht (mit)?gespielt\b|\bkonnte\b[^,;]{0,30}\bnicht (mit)?spielen\b"#)
+    }
+
+    /// "I missed practice and the game yesterday": one day, both gone.
+    static func missedBoth(_ sentence: String) -> Bool {
+        matches(sentence, "\\b(missed|skipped|had no) practice or the " + event + "\\b")
+    }
+
     /// "I won't train tomorrow", "not training today": the whole day. "I won't train legs tomorrow" is only about legs.
     static func wontTrain(_ sentence: String) -> Bool {
         let day = "( (on )?(" + weekday + ")| today| tomorrow| tonight| heute| morgen| am (" + weekday + "))"

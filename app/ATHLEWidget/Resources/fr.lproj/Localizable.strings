@@ -8124,6 +8124,7 @@
 "You" = "Toi";
 "You %@ yesterday" = "Tu as %@ hier";
 "You already have this sport." = "Tu as déjà ce sport.";
+"You already saved how that %@ went. Open it in your results to change or delete it." = "Tu as déjà enregistré comment ça s’est passé : %@. Ouvre-le dans tes résultats pour le modifier ou le supprimer.";
 "You already sent %@ a note this week. With Pro you can send as many as you like." = "Tu as déjà envoyé une note à %@ cette semaine. Avec Pro, tu peux en envoyer autant que tu veux.";
 "You already trained today. Something easy is enough." = "Tu t'es déjà entraîné aujourd'hui. Quelque chose de léger suffit.";
 "You are more than your sport" = "Tu es plus que ton sport";

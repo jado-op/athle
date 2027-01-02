@@ -195,6 +195,8 @@ public enum TellPage {
         public var practiceAhead: Set<Date> = []
         /// Of the last days: those with a practice in the plan that nothing was said about, and those with one in the practice log.
         public var practiceBehind: Set<Date> = [], practiceLogged: Set<Date> = []
+        /// Days with a game whose result or rating is saved.
+        public var gameRated: Set<Date> = []
         /// This morning's check-in is saved.
         public var checkedIn = false
         /// Days in a week marked as an exam week, and days in a week with exams in the calendar.
@@ -273,6 +275,9 @@ public enum TellPage {
                 say("You're not marked as sick. Nothing to change.")
             case .competitionOff(let date) where !world.games.contains(where: { calendar.isDate($0.date, inSameDayAs: date) }) && !world.saidGame.contains(calendar.startOfDay(for: date)):
                 say(tr("There is no \(words.event) saved for \(words.when(date))."))
+            // What they wrote about that day is never thrown away by a sentence.
+            case .competitionOff(let date) where world.gameRated.contains(calendar.startOfDay(for: date)):
+                say(tr("You already saved how that \(words.event) went. Open it in your results to change or delete it."))
             case .practiceDays(let weekdays) where Set(weekdays).isSubset(of: world.practiceWeekdays):
                 say("Those practice days are already in your plan.")
             default:
@@ -282,7 +287,7 @@ public enum TellPage {
         for note in result.notes {
             switch note {
             // "I missed practice yesterday because I was sick": the practice is the change, so "nothing to change" would be wrong beside it.
-            case .sickBefore where out.rows.contains { isPracticeBehind($0, now: world.now, calendar: calendar) }: break
+            case .sickBefore where out.rows.contains { isPracticeBehind($0, now: world.now, calendar: calendar) || isCompetitionBehind($0, now: world.now, calendar: calendar) }: break
             case .sickBefore: say("You were sick before today. Nothing to change.")
             case .clearedElsewhere: say("A pause after a head injury ends in the Safety Center, once a doctor cleared you.")
             case .asPlanned: say("It stays in your plan. Nothing to change.")
@@ -348,6 +353,12 @@ public enum TellPage {
     /// A practice of a day that is over and didn't happen for the athlete: looked at and saved here, never on the day's own page.
     public static func isPracticeBehind(_ proposal: TellParser.Proposal, now: Date = .now, calendar: Calendar = .current) -> Bool {
         if case .practice(let from, 1, false) = proposal { return from < calendar.startOfDay(for: now) }
+        return false
+    }
+
+    /// A competition of a day that is over, taken off because the athlete wasn't in it or it never happened.
+    static func isCompetitionBehind(_ proposal: TellParser.Proposal, now: Date, calendar: Calendar) -> Bool {
+        if case .competitionOff(let date) = proposal { return date < calendar.startOfDay(for: now) }
         return false
     }
 
@@ -593,6 +604,7 @@ public enum TellPage {
             case .busy: return "Workouts move to other days."
             case .focus: return "What your workout trains today."
             case .pushUps: return "Added to your push-ups."
+            case .competitionOff(let date) where date < calendar.startOfDay(for: now): return "Your plan no longer counts it as training."
             case .competitionOff: return "The days around it train normally again."
             case .wellAgain: return "Easy first days. Still feeling off? Rest longer."
             case .backHome: return "Your normal workouts are back from today."

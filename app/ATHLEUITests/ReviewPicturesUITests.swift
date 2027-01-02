@@ -84,7 +84,7 @@ final class ReviewPicturesUITests: XCTestCase {
             Thread.sleep(forTimeInterval: 3)
             pages("\(look.name)-5-undone", 1)
             for (name, words) in told(look.name) {
-                launch(look, ["-tab", "academy", "-sheet", "tell", "-demo.tellText", words])
+                launch(look, ["-tab", "academy", "-sheet", "tell", "-demo.tellText", words] + (name == "missedPractice" ? ["-demoPracticeToday"] : []))
                 pages("\(look.name)-6-tell-\(name)", 2)
                 // The page it leads to, with what was said already picked.
                 guard ["gym", "days"].contains(name) else { continue }
@@ -314,8 +314,14 @@ final class ReviewPicturesUITests: XCTestCase {
                   ("trained", "I already trained today."), ("maybe", "Practice might be cancelled today."), ("forget", "Forget the last change."),
                   ("talk", "I have no motivation to live"), ("less", "I don’t feel like training"),
                   ("nerves", "I’m so nervous"), ("nervesGame", "I’m nervous about tomorrow’s game"), ("hard", "I got benched today"),
-                  ("gameWeek", "I have a game next week"), ("finals", "I have finals on Friday"), ("gym", "I joined a gym"), ("days", "I want to train 3 days a week"), ("burpees", "I hate burpees")]
+                  ("gameWeek", "I have a game next week"), ("finals", "I have finals on Friday"), ("gym", "I joined a gym"), ("days", "I want to train 3 days a week"), ("burpees", "I hate burpees"),
+                  // Days that are over. The demo athlete rated the game four days ago; `-demoPracticeToday` makes today a practice day, so there was one a week ago.
+                  ("missedGame", "I missed the game last \(weekday(4))"), ("missedPractice", "I missed practice last \(weekday(7))")]
         }
+    }
+
+    private func weekday(_ daysAgo: Int) -> String {
+        Date(timeIntervalSinceNow: -Double(daysAgo) * 86_400).formatted(Date.FormatStyle(locale: Locale(identifier: "en_US")).weekday(.wide))
     }
 
     private func launch(_ look: Look, _ extra: [String]) {

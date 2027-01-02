@@ -463,6 +463,8 @@ struct TellView: View {
             if PracticeLogStore.log(on: key) != nil { world.practiceLogged.insert(day) }
             else if PracticeSchedule.hasPractice(on: day, calendar: calendar), !EveningPractice.skipped(on: key) { world.practiceBehind.insert(day) }
         }
+        let results = CompetitionStore.results()
+        world.gameRated = Set(athlete.competitions.filter { results[$0.id] != nil }.map { calendar.startOfDay(for: $0.date) })
         world.checkedIn = AthleteStats.todaysCheckIn(athlete) != nil
         world.away = DayStatusStore.status().isAway
         world.examWeek = Set(ahead.filter { ScheduleStore.isManualExamWeek($0) })

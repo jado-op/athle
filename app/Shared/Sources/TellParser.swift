@@ -200,6 +200,9 @@ public enum TellParser {
         let leaving = #"(?i)\b(not going to|not gonna go to|won't go to|can't go to|cannot go to|can't make it to|skip|skipping|skipped) "#
         change(leaving + #"(the |my )?practice (?:and|or|nor) (?:to )?(?:the |my )?(gym|workout)\b"#, "$1 practice or the $3")
         change(leaving + #"(the |my )?(gym|workout) (?:and|or|nor) (?:to )?(?:the |my )?practice\b"#, "$1 practice or the $3")
+        // "I missed the game and practice yesterday", "we had no practice and no game yesterday": both, on that day.
+        change("(?i)\\b(missed|skipped|had no) (?:the |our |my )?(\(TellGuard.event)) and (?:the |our |my |no )?(?:practice|training)\\b", "$1 practice or the $2")
+        change("(?i)\\b(missed|skipped|had no) (?:the |our |my )?(?:practice|training) and (?:the |our |my |no )?(\(TellGuard.event))\\b", "$1 practice or the $2")
         // "16時半", "16時" and "alle 16" (never "alle 2 Tage").
         change(#"(\d{1,2})時半"#, " at $1:30 ")
         change(#"(\d{1,2})時(\d{1,2})分"#, " at $1:$2 ")
@@ -558,6 +561,19 @@ public enum TellParser {
 
             // "We won 3-1", "lost in the final", "came 2nd": how a competition went.
             let outcome = gameOutcome(words, sentence)
+            // "I missed the game on Saturday", "the game yesterday was cancelled": that day's, never the one a week later.
+            let notThere = outcome == nil && !condition && TellGuard.missedCompetition(sentence)
+            let rainedOut = TellGuard.matches(sentence, #"\b(rained|snowed|washed) out\b"#)
+            if notThere || outcome == nil && !condition && (saidPast || rainedOut) && competitionCancelled(words, sentence) && !TellGuard.cancelIsDenied(sentence) {
+                guard !TellGuard.isAboutSomeoneElse(words, sentence), (range?.days ?? 1) == 1, let past, past <= today else { leave(said); return }
+                let those = listed.count > 1 ? listed.compactMap { $0 > today ? calendar.date(byAdding: .day, value: -7, to: $0) : $0 } : [past]
+                for day in Set(those).sorted() {
+                    result.proposals.append(.competitionOff(date: day))
+                    if TellGuard.missedBoth(sentence) { result.proposals.append(.practice(from: day, days: 1, happening: false)) }
+                }
+                understood = true
+                return
+            }
             let denied = outcome == nil && TellGuard.resultIsDenied(sentence)
             if denied, found == nil || (found ?? today) <= today, !practiceNamed {
                 bodyRead = true
@@ -593,7 +609,9 @@ public enum TellParser {
                 return
             }
             let ahead = days.filter { $0 >= today }
-            let competition: CompetitionWord? = called || emergency || condition || outcome != nil || report && (found == nil || (found ?? today) <= today) || saidPast ? nil : playing
+            // "I missed the bus to the game on Saturday": whatever was missed, that game isn't one to come.
+            let missing = TellGuard.matches(sentence, #"\b(i|we) (just |totally |completely )?(missed|skipped)\b"#)
+            let competition: CompetitionWord? = called || emergency || condition || outcome != nil || report && (found == nil || (found ?? today) <= today) || saidPast || missing ? nil : playing
             if let outcome {
                 let day = past ?? min(found ?? today, today)
                 result.proposals.append(.result(day: day, outcome: outcome.outcome, score: outcome.score, placement: outcome.placement,

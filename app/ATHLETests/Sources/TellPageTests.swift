@@ -810,6 +810,22 @@ final class TellPageTests: XCTestCase {
         XCTAssertEqual(words.line(.practice(from: day(17), days: 1, happening: false)), "Your plan uses the free day.")
     }
 
+    func testAMissedGameBelongsToTheDayThatIsOver() {
+        let saturday = TellParser.Proposal.competitionOff(date: day(12))
+        let game = TellParser.Known(date: calendar.date(byAdding: .hour, value: 15, to: day(12))!, kind: .game)
+        XCTAssertEqual(changes("I missed the game on Saturday") { $0.games = [game] }.rows, [saturday])
+        XCTAssertEqual(words.line(saturday), "Your plan no longer counts it as training.")
+        // None saved that day, or its result is: nothing goes, and it says why.
+        XCTAssertEqual(changes("I missed the game on Saturday").rows, [])
+        XCTAssertEqual(changes("I missed the game on Saturday").reasons.count, 1)
+        let rated = changes("I missed the game on Saturday") { $0.games = [game]; $0.gameRated = [self.day(12)] }
+        XCTAssertEqual(rated.rows, [])
+        XCTAssertEqual(rated.reasons.count, 1)
+        let sick = changes("I missed the game on Saturday because I was sick") { $0.games = [game] }
+        XCTAssertEqual(sick.rows, [saturday])
+        XCTAssertEqual(sick.reasons, [])
+    }
+
     func testMissedBecauseOfBeingSickSaysOneThing() {
         let found = changes("I missed practice yesterday because I was sick") { $0.practiceBehind = [self.day(15)] }
         XCTAssertEqual(found.rows, [.practice(from: day(15), days: 1, happening: false)])

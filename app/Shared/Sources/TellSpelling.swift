@@ -243,7 +243,7 @@ public enum TellSpelling {
     sometimes soon sort still such sure take taken takes taking tell than thank thanks that the then there these thing things \
     think though thought through time times to told took toward tried tries try trying turn turned under up upon use used using \
     undo undone forget forgot revert scratch actually closed earlier sooner \
-    watch watches watching watched talk talks talking talked teach teaches teaching bake baking \
+    winner winners watch watches watching watched talk talks talking talked teach teaches teaching bake baking \
     very want wanted wants way well went what when where which while who whole why will with within without word words work \
     worked works world would write wrote year years yet young \
     heat hear heal heard heart deal dear dead bead lead read real seal meal meat melt feet feel feels felt fell face pace rate \
