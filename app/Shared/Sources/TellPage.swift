@@ -46,6 +46,16 @@ public enum TellPage {
         return lasting && read.unread.isEmpty && read.proposals.isEmpty && read.questions.isEmpty
     }
 
+    /// The day of a competition that is over, saved in the app and still without how it went: one tap to add it.
+    public static func stillToRate(_ read: TellParser.Result, world: World, calendar: Calendar = .current) -> Date? {
+        for case .competitionBefore(let days) in read.notes {
+            for day in days.reversed() where !world.gameRated.contains(calendar.startOfDay(for: day)) {
+                if world.games.contains(where: { calendar.isDate($0.date, inSameDayAs: day) }) { return day }
+            }
+        }
+        return nil
+    }
+
     /// One short lesson that is already there; for a setback none, because a lesson isn't what helps then.
     public static func lesson(for feeling: TellParser.Feeling) -> String? {
         switch feeling {
@@ -294,6 +304,18 @@ public enum TellPage {
             case .painOver: say(world.openPain ? "Good. Say it's gone in your check-in too. Training then comes back step by step." : "Good. Nothing to change.")
             case .focusLater(let day) where world.noWorkout.contains(calendar.startOfDay(for: day)): say("Your plan has no workout that day, so nothing changes.")
             case .missedBefore: say("There's nothing to catch up on. Your plan only counts what you did.")
+            case .over where !out.rows.isEmpty: break
+            case .over: say("That's over, so nothing ahead changes.")
+            case .competitionBefore(let days):
+                let saved = days.map { calendar.startOfDay(for: $0) }.filter { day in world.games.contains { calendar.isDate($0.date, inSameDayAs: day) } }
+                if saved.isEmpty {
+                    if days.count == 1 { say(tr("There is no \(words.event) saved for \(words.when(days[0])).")) }
+                    say("Tell ATHLE how it went, like “I won” or “we lost”, and it's saved.")
+                } else if saved.allSatisfy(world.gameRated.contains) {
+                    say(tr("You already saved how that \(words.event) went. Open it in your results to change or delete it."))
+                } else {
+                    say(tr("That \(words.event) is over. You can still save how it went."))
+                }
             case .feeling(.nervous): say("Nerves are normal. They mean you care.")
             case .feeling: say("That sounds hard.")
             case .focusLater: say("ATHLE picks what you train on the day itself. Say it again that day.")

@@ -6745,6 +6745,7 @@
 "Telefono Azzurro" = "Telefono Azzurro";
 "Tell ATHLE" = "Conte ao ATHLE";
 "Tell ATHLE about an extra session" = "Conte ao ATHLE sobre uma sessão extra";
+"Tell ATHLE how it went, like “I won” or “we lost”, and it's saved." = "Conte ao ATHLE como foi, por exemplo “ganhei” ou “perdemos”, e fica salvo.";
 "Tell ATHLE how practice was." = "Contar ao ATHLE como foi o treino.";
 "Tell ATHLE how you slept in your check-in, or connect a watch." = "Conte ao ATHLE como você dormiu no check-in ou conecte um relógio.";
 "Tell ATHLE what you did" = "Conte ao ATHLE o que você fez";
@@ -6805,6 +6806,7 @@
 "Texts are shorter now. How much do you want to see?" = "Os textos estão mais curtos. Quanto você quer ver?";
 "Thanks — we'll look at %@ within 24 hours. You can also leave the team." = "Obrigado — vamos analisar %@ em até 24 horas. Você também pode sair da equipe.";
 "Thanks. Noted." = "Obrigado. Anotado.";
+"That %@ is over. You can still save how it went." = "Já passou: %@. Você ainda pode salvar como foi.";
 "That calendar couldn't be read. Try another one, or use a link." = "Não foi possível ler esse calendário. Tente outro ou use um link.";
 "That can change, and it's no failure. You may ask why and change something." = "Isso pode mudar, e não é fracasso. Você pode perguntar por quê e mudar algo.";
 "That can go with hard training, heat, short sleep or being run down." = "Pode andar junto com treino pesado, calor, pouco sono ou cansaço.";
@@ -6836,6 +6838,7 @@
 "That's enough for today." = "Isso basta por hoje.";
 "That's enough for today. First workout: %@." = "Isso basta por hoje. Primeiro treino: %@.";
 "That's not me" = "Não sou eu";
+"That's over, so nothing ahead changes." = "Isso já passou, então nada muda daqui pra frente.";
 "That's today's training." = "Esse é o treino de hoje.";
 "That's why anti-rotation work matters." = "É por isso que o trabalho antirrotação importa.";
 "That's why planks and anti-rotation work matter." = "É por isso que pranchas e trabalho antirrotação importam.";

@@ -6745,6 +6745,7 @@
 "Telefono Azzurro" = "Telefono Azzurro";
 "Tell ATHLE" = "Dillo ad ATHLE";
 "Tell ATHLE about an extra session" = "Racconta ad ATHLE una sessione extra";
+"Tell ATHLE how it went, like “I won” or “we lost”, and it's saved." = "Racconta ad ATHLE com'è andata, per esempio “ho vinto” o “abbiamo perso”, e viene salvato.";
 "Tell ATHLE how practice was." = "Dire ad ATHLE com'è andato l'allenamento.";
 "Tell ATHLE how you slept in your check-in, or connect a watch." = "Di' ad ATHLE come hai dormito nel check-in, o collega un orologio.";
 "Tell ATHLE what you did" = "Dì ad ATHLE cosa hai fatto";
@@ -6805,6 +6806,7 @@
 "Texts are shorter now. How much do you want to see?" = "Ora i testi sono più brevi. Quanto vuoi vedere?";
 "Thanks — we'll look at %@ within 24 hours. You can also leave the team." = "Grazie: guarderemo %@ entro 24 ore. Puoi anche lasciare la squadra.";
 "Thanks. Noted." = "Grazie. Annotato.";
+"That %@ is over. You can still save how it went." = "Già passato: %@. Puoi ancora salvare com'è andata.";
 "That calendar couldn't be read. Try another one, or use a link." = "Non è stato possibile leggere quel calendario. Provane un altro o usa un link.";
 "That can change, and it's no failure. You may ask why and change something." = "Può cambiare, e non è un fallimento. Puoi chiederti perché e cambiare qualcosa.";
 "That can go with hard training, heat, short sleep or being run down." = "Può andare insieme ad allenamenti duri, caldo, poco sonno o stanchezza.";
@@ -6836,6 +6838,7 @@
 "That's enough for today." = "Per oggi basta così.";
 "That's enough for today. First workout: %@." = "Per oggi basta così. Primo allenamento: %@.";
 "That's not me" = "Non sono io";
+"That's over, so nothing ahead changes." = "È già passato, quindi non cambia nulla per i prossimi giorni.";
 "That's today's training." = "Questo è l'allenamento di oggi.";
 "That's why anti-rotation work matters." = "Ecco perché il lavoro anti-rotazione conta.";
 "That's why planks and anti-rotation work matter." = "Ecco perché plank e lavoro anti-rotazione contano.";

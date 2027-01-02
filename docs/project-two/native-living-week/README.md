@@ -627,3 +627,12 @@ saved, nothing is removed: Tell says so and where to change it. "I missed the ga
 ("I missed a lot of shots", "I missed half the game") or somebody else's never add or remove one. "The game on Saturday got cancelled" still means the coming
 Saturday, and the row names the date. Not read: "I missed the game" without a day, "I missed two games". Tests: `testAMissedGameIsNeverTheNextOne`,
 `testAMissedGameBelongsToTheDayThatIsOver`.
+
+**What is over changes nothing ahead.** "I had a game on Saturday" booked a new game next Saturday; "I was on vacation last week" started a holiday today;
+"I had a math test on Monday" made next week an exam week; "I had a day off on Monday" took the coming Monday off; "had a game on Saturday and won 3-1" saved the
+result for today. Now a past game, holiday, trip, exam or day off leaves the coming days alone. For a game that is saved and has no result yet, Tell offers its result
+page with one button; if none is saved, it says how to add the result. A result said with its day goes to that day. Surgery, school and appointments stay unread as before.
+**"I won" counts too.** Tell only understood "we won", which a runner or wrestler never says. "I won", "I lost in the second round", "I won gold" and "I came
+third" are read, and places in Spanish, French, Italian, Portuguese and Japanese (word list version 7). "I lost my phone" and "I won a bet" are not results.
+Known: "We won the first game and lost the second on Saturday" saves the win for today. The demo athlete's game of yesterday: `-demoGameYesterday`.
+Tests: `testWhatIsOverChangesNothingAhead`, `testAGameThatIsOverCanStillBeRated`, and on the simulator `YesterdaysGameUITests`.

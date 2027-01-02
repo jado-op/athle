@@ -826,6 +826,30 @@ final class TellPageTests: XCTestCase {
         XCTAssertEqual(sick.reasons, [])
     }
 
+    func testAGameThatIsOverCanStillBeRated() {
+        let text = "I had a game on Saturday"
+        let game = TellParser.Known(date: calendar.date(byAdding: .hour, value: 15, to: day(12))!, kind: .game)
+        func toRate(_ text: String, _ games: [TellParser.Known], rated: Set<Date> = []) -> Date? {
+            var world = TellPage.World()
+            world.games = games
+            world.gameRated = rated
+            return TellPage.stillToRate(parse(text), world: world, calendar: calendar)
+        }
+        XCTAssertEqual(changes(text) { $0.games = [game] }.rows, [])
+        XCTAssertEqual(changes(text) { $0.games = [game] }.reasons, ["That game is over. You can still save how it went."])
+        XCTAssertEqual(toRate(text, [game]), day(12))
+        // Already rated: no button, and it says where to change it.
+        XCTAssertEqual(toRate(text, [game], rated: [day(12)]), nil)
+        XCTAssertEqual(changes(text) { $0.games = [game]; $0.gameRated = [self.day(12)] }.reasons.count, 1)
+        // Not saved: how to save it, never a new game ahead.
+        XCTAssertEqual(toRate(text, []), nil)
+        XCTAssertEqual(changes(text).rows, [])
+        XCTAssertEqual(changes(text).reasons.last, "Tell ATHLE how it went, like “I won” or “we lost”, and it's saved.")
+        // "Last weekend" finds the one that was saved.
+        XCTAssertEqual(toRate("I had a game last weekend", [game]), day(12))
+        XCTAssertEqual(changes("I was on vacation last week").reasons, ["That's over, so nothing ahead changes."])
+    }
+
     func testMissedBecauseOfBeingSickSaysOneThing() {
         let found = changes("I missed practice yesterday because I was sick") { $0.practiceBehind = [self.day(15)] }
         XCTAssertEqual(found.rows, [.practice(from: day(15), days: 1, happening: false)])

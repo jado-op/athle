@@ -6745,6 +6745,7 @@
 "Telefono Azzurro" = "Telefono Azzurro";
 "Tell ATHLE" = "ATHLEに伝える";
 "Tell ATHLE about an extra session" = "追加のセッションについてATHLEに伝える";
+"Tell ATHLE how it went, like “I won” or “we lost”, and it's saved." = "「勝った」「負けた」のように結果をATHLEに伝えると、保存されます。";
 "Tell ATHLE how practice was." = "練習がどうだったかATHLEに伝える。";
 "Tell ATHLE how you slept in your check-in, or connect a watch." = "チェックインで睡眠を伝えるか、ウォッチをつないでください。";
 "Tell ATHLE what you did" = "したことをATHLEに伝える";
@@ -6805,6 +6806,7 @@
 "Texts are shorter now. How much do you want to see?" = "文章が短くなりました。どのくらい表示しますか？";
 "Thanks — we'll look at %@ within 24 hours. You can also leave the team." = "ありがとうございます。24時間以内に%@を確認します。チームを抜けることもできます。";
 "Thanks. Noted." = "ありがとう。記録しました。";
+"That %@ is over. You can still save how it went." = "もう終わりました（%@）。結果は今からでも保存できます。";
 "That calendar couldn't be read. Try another one, or use a link." = "そのカレンダーは読み取れませんでした。別のものを試すか、リンクを使ってください。";
 "That can change, and it's no failure. You may ask why and change something." = "気持ちは変わることがあり、それは失敗ではありません。理由を考えて、何かを変えてもよいのです。";
 "That can go with hard training, heat, short sleep or being run down." = "きつい練習、暑さ、睡眠不足、疲れと一緒に見られることがあります。";
@@ -6836,6 +6838,7 @@
 "That's enough for today." = "今日はそれで十分です。";
 "That's enough for today. First workout: %@." = "今日はそれで十分です。最初のワークアウト：%@。";
 "That's not me" = "私ではありません";
+"That's over, so nothing ahead changes." = "もう終わったことなので、これからの予定は変わりません。";
 "That's today's training." = "これが今日のトレーニングです。";
 "That's why anti-rotation work matters." = "だから回旋に抵抗するトレーニングが大切なのです。";
 "That's why planks and anti-rotation work matter." = "だからプランクや回旋に抵抗するトレーニングが大切なのです。";

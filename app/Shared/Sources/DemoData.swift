@@ -56,7 +56,11 @@ public enum DemoData {
         let calendar = Calendar.current
         well()
         freshDay(context: context, now: now, calendar: calendar)
-        defer { practiceToday(context: context, now: now, calendar: calendar) }
+        // After the demo athlete is there.
+        defer {
+            gameYesterday(context: context, now: now, calendar: calendar)
+            practiceToday(context: context, now: now, calendar: calendar)
+        }
         guard ((try? context.fetchCount(FetchDescriptor<Athlete>())) ?? 0) == 0 else { return }
 
         // The demo athlete finished the setup, whatever a test left open on this phone.
@@ -196,6 +200,17 @@ public enum DemoData {
         DayChoiceStore.forget(on: now, calendar: calendar)
         AthleteContextStore.clear()
         OpenWorkoutStore.clear()
+    }
+
+    /// `-demoGameYesterday`: a game yesterday that nothing was said about yet, whatever an earlier launch saved for it.
+    private static func gameYesterday(context: ModelContext, now: Date, calendar: Calendar) {
+        guard isEnabled, ProcessInfo.processInfo.arguments.contains("-demoGameYesterday"),
+              let yesterday = calendar.date(byAdding: .day, value: -1, to: calendar.startOfDay(for: now)) else { return }
+        let games = ((try? context.fetch(FetchDescriptor<Competition>())) ?? []).filter { calendar.isDate($0.date, inSameDayAs: yesterday) }
+        for game in games { CompetitionStore.forget(game.id) }
+        guard games.isEmpty, let athlete = try? context.fetch(FetchDescriptor<Athlete>()).first else { return }
+        context.insert(Competition(sportSlug: "soccer", date: yesterday.addingTimeInterval(16 * 3600), kind: .game, isHome: true, notes: nil, athlete: athlete))
+        try? context.save()
     }
 
     /// For pictures and films: practice today, whatever weekday it is. On every launch that asks for it, also when the demo

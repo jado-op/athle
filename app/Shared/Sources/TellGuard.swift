@@ -925,6 +925,63 @@ public enum TellGuard {
         matches(sentence, "\\b(missed|skipped|had no) practice or the " + event + "\\b")
     }
 
+    /// Said as something that already was: who it happened to comes first ("I had", "we were at"), so "coach said we had a game on
+    /// Saturday" stays a game to come, and no word in it points ahead.
+    private static func tellsWhatWas(_ sentence: String, _ what: String) -> Bool {
+        let time = "(?:yesterday|last night|last week|last weekend|(?:on |last )?\(weekday)|today|this (?:morning|afternoon)|gestern|vorgestern|heute|(?:am )?(?:letzten )?\(weekday)|letzte woche|letztes wochenende|am wochenende)"
+        let start = "^(?:(?:so|and|but|well|hey|oh|also|und|aber) )*"
+        // "Gestern hatte ich ein Spiel" is "ich hatte ein Spiel".
+        let straight = replacing(sentence, start + time + " (hatte|hatten|war|waren|habe|haben) (ich|wir)\\b", with: "$2 $1")
+        return matches(straight, start + "(?:\(time),? )?(?:i|we|there|ich|wir|es) (?:also |just |actually |auch )?" + what)
+            && !matches(sentence, #"\b(tomorrow|next|coming|upcoming|planned|scheduled|supposed|going to|will|until|moved|cancel\w*|postponed|instead|if|nächste\w*|kommende\w*|übermorgen|geplant|verschoben|abgesagt|bis)\b|(?<!heute )\bmorgen\b"#)
+    }
+
+    /// "I had a game on Saturday", "we played yesterday", "the race on Sunday was brutal": a competition that is over.
+    static func competitionIsBehind(_ sentence: String) -> Bool {
+        let words = #"(?:(?!about|for|before|after|of|with|on|to|practice|training|no|not|kein|keinen|am|im|vor|nach|für)[\w'-]+ ){0,4}"#
+        let day = "( \\w+ (minutes|goals?|points))?( (on |last |am |letzten )?(\(weekday)|yesterday|today|gestern|heute|this morning|last night|last weekend|last week))+($|,| and| but| so| und| aber)"
+        return tellsWhatWas(sentence, "(had|played|raced|ran|swam|competed in|was|were) (in |at )?" + words + event + "\\b")
+            || tellsWhatWas(sentence, "(hatte|hatten) " + words.replacingOccurrences(of: "|am|im", with: "") + event + "\\b")
+            || tellsWhatWas(sentence, "(war|waren) ((am |letzten )*\(weekday) |gestern |heute |letztes wochenende )?" + words + "(auf|bei|beim|in) (einem |einer |dem |der )?" + event + "\\b")
+            || tellsWhatWas(sentence, "(played|raced|competed|scored)( (a|one|two|three|\\d+))?" + day)
+            || tellsWhatWas(sentence, "(habe?n? )(am |gestern |heute |letzten )*(\(weekday) )?(gespielt)\\b")
+            || matches(sentence, "^(the|our|my|das|unser|mein) (\\w+ )?" + event + "( (on |last |am |letzten )?(\(weekday)|yesterday|gestern))? (was|war) (?!at \\d|on\\b|supposed|um \\d|am\\b|moved|cancel|postponed|scheduled|planned)")
+    }
+
+    /// "Last weekend", "last week": the days it can have been.
+    static func lastDays(_ sentence: String, today: Date, calendar: Calendar) -> [Date] {
+        func back(_ days: Int) -> Date? { calendar.date(byAdding: .day, value: -days, to: today) }
+        if matches(sentence, #"\b(last weekend|letztes wochenende)\b"#) {
+            // The one before this one: on a Sunday "last weekend" is the week before, never today.
+            guard let sunday = (1...7).compactMap(back).first(where: { calendar.component(.weekday, from: $0) == 1 }),
+                  let saturday = calendar.date(byAdding: .day, value: -1, to: sunday) else { return [] }
+            return [saturday, sunday]
+        }
+        guard matches(sentence, #"\b(last week|letzte woche)\b"#), !matches(sentence, "\\b" + weekday + "\\b"),
+              let start = calendar.dateInterval(of: .weekOfYear, for: today)?.start else { return [] }
+        return (1...7).reversed().compactMap { calendar.date(byAdding: .day, value: -$0, to: start) }
+    }
+
+    /// "I was on vacation last week", "I had a math test on Monday": a time that is over, so nothing ahead changes.
+    static func timeIsBehind(_ sentence: String) -> Bool {
+        let when = #"\b(yesterday|last night|last week|last weekend|gestern|vorgestern|letzte woche|letztes wochenende)\b|\b(on |last |from |am |letzten |von )"# + weekday + "\\b"
+        return matches(sentence, when)
+            && (tellsWhatWas(sentence, #"(was|were) (on|away|at|in|out of|off|travell?ing|visiting|gone)\b"#)
+                || tellsWhatWas(sentence, #"(had|took|wrote) (?!to\b|no\b)"#)
+                || tellsWhatWas(sentence, #"(hatte|hatten) (?!kein)"#)
+                || tellsWhatWas(sentence, #"(war|waren) "#))
+    }
+
+    /// "I rested yesterday", "I took Monday off", "gestern war Pause": a day off that is over.
+    static func dayOffIsBehind(_ sentence: String) -> Bool {
+        let day = "(yesterday|on \(weekday)|last \(weekday))"
+        return tellsWhatWas(sentence, "(rested|took it easy|had (a|my|the) (day off|rest day)|took (a|the) (day off|rest day)|did nothing|didn't do anything) " + day)
+            || tellsWhatWas(sentence, "took (yesterday|\(weekday)) off")
+            || matches(sentence, "^(yesterday|last \(weekday)) was (a |my )?(rest day|day off)")
+            || matches(sentence, "^(gestern|(am )?(letzten )?\(weekday)) (war|hatte ich|hatten wir) (\\w+ )?(pause|frei|ruhetag|trainingsfrei)")
+            || matches(sentence, "^(ich|wir) (hatte|hatten) (gestern|am \(weekday)) (\\w+ )?(pause|frei|ruhetag|trainingsfrei)")
+    }
+
     /// "I won't train tomorrow", "not training today": the whole day. "I won't train legs tomorrow" is only about legs.
     static func wontTrain(_ sentence: String) -> Bool {
         let day = "( (on )?(" + weekday + ")| today| tomorrow| tonight| heute| morgen| am (" + weekday + "))"

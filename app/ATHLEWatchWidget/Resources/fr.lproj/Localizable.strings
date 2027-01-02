@@ -6745,6 +6745,7 @@
 "Telefono Azzurro" = "Telefono Azzurro";
 "Tell ATHLE" = "Dis-le à ATHLE";
 "Tell ATHLE about an extra session" = "Parle à ATHLE d'une séance en plus";
+"Tell ATHLE how it went, like “I won” or “we lost”, and it's saved." = "Dis à ATHLE comment ça s’est passé, par exemple « j'ai gagné » ou « on a perdu », et c'est enregistré.";
 "Tell ATHLE how practice was." = "Dire à ATHLE comment était l'entraînement.";
 "Tell ATHLE how you slept in your check-in, or connect a watch." = "Dis à ATHLE comment tu as dormi dans ton check-in, ou connecte une montre.";
 "Tell ATHLE what you did" = "Dis à ATHLE ce que tu as fait";
@@ -6805,6 +6806,7 @@
 "Texts are shorter now. How much do you want to see?" = "Les textes sont plus courts maintenant. Que veux-tu voir ?";
 "Thanks — we'll look at %@ within 24 hours. You can also leave the team." = "Merci — nous regarderons %@ sous 24 heures. Tu peux aussi quitter l'équipe.";
 "Thanks. Noted." = "Merci. C'est noté.";
+"That %@ is over. You can still save how it went." = "C'est passé : %@. Tu peux encore enregistrer comment ça s’est passé.";
 "That calendar couldn't be read. Try another one, or use a link." = "Ce calendrier n'a pas pu être lu. Essaie-en un autre ou utilise un lien.";
 "That can change, and it's no failure. You may ask why and change something." = "Ça peut changer, et ce n'est pas un échec. Tu as le droit de te demander pourquoi et de changer quelque chose.";
 "That can go with hard training, heat, short sleep or being run down." = "Ça peut aller avec un entraînement dur, la chaleur, peu de sommeil ou un coup de fatigue.";
@@ -6836,6 +6838,7 @@
 "That's enough for today." = "Ça suffit pour aujourd’hui.";
 "That's enough for today. First workout: %@." = "Ça suffit pour aujourd’hui. Première séance : %@.";
 "That's not me" = "Ce n'est pas moi";
+"That's over, so nothing ahead changes." = "C'est passé, donc rien ne change pour la suite.";
 "That's today's training." = "C'est l'entraînement du jour.";
 "That's why anti-rotation work matters." = "C'est pourquoi le travail anti-rotation compte.";
 "That's why planks and anti-rotation work matter." = "C'est pourquoi les planches et le travail anti-rotation comptent.";

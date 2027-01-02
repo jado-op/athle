@@ -11189,5 +11189,8 @@
  "You logged that practice. To change or delete it, tap the day in your training calendar.": "その練習は記録済みです。変更や削除は、トレーニングカレンダーでその日をタップしてください。",
  "Your plan had no practice that day. Nothing to change.": "その日はプランに練習がありませんでした。変更はありません。",
  "Your plan no longer counts it as training.": "プランでは、もうトレーニングとして数えません。",
- "You already saved how that %@ went. Open it in your results to change or delete it.": "その日の結果はもう保存されています（%@）。変更や削除は結果の画面でできます。"
+ "You already saved how that %@ went. Open it in your results to change or delete it.": "その日の結果はもう保存されています（%@）。変更や削除は結果の画面でできます。",
+ "That's over, so nothing ahead changes.": "もう終わったことなので、これからの予定は変わりません。",
+ "That %@ is over. You can still save how it went.": "もう終わりました（%@）。結果は今からでも保存できます。",
+ "Tell ATHLE how it went, like “I won” or “we lost”, and it's saved.": "「勝った」「負けた」のように結果をATHLEに伝えると、保存されます。"
 }

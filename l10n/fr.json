@@ -11189,5 +11189,8 @@
  "You logged that practice. To change or delete it, tap the day in your training calendar.": "Tu as noté cet entraînement. Pour le modifier ou le supprimer, touche le jour dans ton calendrier d'entraînement.",
  "Your plan had no practice that day. Nothing to change.": "Ton plan n'avait pas d'entraînement ce jour-là. Il n'y a rien à changer.",
  "Your plan no longer counts it as training.": "Ton plan ne le compte plus comme entraînement.",
- "You already saved how that %@ went. Open it in your results to change or delete it.": "Tu as déjà enregistré comment ça s’est passé : %@. Ouvre-le dans tes résultats pour le modifier ou le supprimer."
+ "You already saved how that %@ went. Open it in your results to change or delete it.": "Tu as déjà enregistré comment ça s’est passé : %@. Ouvre-le dans tes résultats pour le modifier ou le supprimer.",
+ "That's over, so nothing ahead changes.": "C'est passé, donc rien ne change pour la suite.",
+ "That %@ is over. You can still save how it went.": "C'est passé : %@. Tu peux encore enregistrer comment ça s’est passé.",
+ "Tell ATHLE how it went, like “I won” or “we lost”, and it's saved.": "Dis à ATHLE comment ça s’est passé, par exemple « j'ai gagné » ou « on a perdu », et c'est enregistré."
 }

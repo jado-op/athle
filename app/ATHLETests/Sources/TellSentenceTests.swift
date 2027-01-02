@@ -63,6 +63,53 @@ final class TellSentenceTests: XCTestCase {
         ])
     }
 
+    /// What is over never lands in the days ahead: the game on Saturday was last Saturday's.
+    func testWhatIsOverChangesNothingAhead() {
+        check([
+            ("I had a game on Saturday", "over game 12-12"),
+            ("I had a race on Sunday", "over game 12-13"),
+            ("We played on Saturday", "over game 12-12"),
+            ("We had a game on Saturday and a tournament on Sunday", "over game 12-12 | over game 12-13"),
+            ("I had a tournament last weekend", "over game 12-12 12-13"),
+            ("I had a game yesterday and practice is cancelled today", "practice off 12-16 | over game 12-15"),
+            ("Ich hatte am Samstag ein Spiel", "over game 12-12"),
+            ("Ich war am Samstag bei einem Turnier", "over game 12-12"),
+            // How it went belongs to that day.
+            ("I had a game on Saturday and won 3-1", "result win 12-12 3–1"),
+            ("I had a race yesterday and won", "result win 12-15"),
+            ("I came third on Sunday", "result placed 12-13 place 3"),
+            ("Ich wurde am Sonntag Dritter", "result placed 12-13 place 3"),
+            // A runner or wrestler has no "we", and other languages say their place too.
+            ("I won", "result win 12-16"),
+            ("I lost in the second round yesterday", "result loss 12-15"),
+            ("I won gold on Saturday", "result win 12-12 place 1"),
+            ("I won both matches on Saturday", "result win 12-12"),
+            ("Ich bin gestern Zweite geworden", "result placed 12-15 place 2"),
+            ("sono arrivato terzo", "result placed 12-16 place 3"),
+            ("j'ai fini troisième", "result placed 12-16 place 3"),
+            ("昨日は3位でした", "result placed 12-15 place 3"),
+            ("負けた", "result loss 12-16"),
+            ("I lost my phone", "not used"),
+            ("I won a bet", "not used"),
+            ("I lost 5 pounds", "not used"),
+            // Holidays, time away, exams and days off.
+            ("I was on vacation last week", "note over"),
+            ("Ich war letzte Woche im Urlaub", "note over"),
+            ("I was traveling yesterday", "note over"),
+            ("I had a math test on Monday", "note over"),
+            ("I was at a wedding on Saturday", "note over"),
+            ("I had a day off on Monday", "note missedBefore"),
+            // Still to come, or cancelled.
+            ("I have a game on Saturday", "game 12-19"),
+            ("Coach said we had a game on Saturday", "game 12-19"),
+            ("I have a wedding on Saturday", "day off 12-19"),
+            ("I'm on vacation next week", "holiday 12-21 x7"),
+            // Nothing ATHLE can say anything about.
+            ("I had surgery last week", "not used"),
+            ("I played guitar yesterday", "not used"),
+        ])
+    }
+
     func testALateNightIsANightAndNotAPlan() {
         for text in ["I stayed up until 3", "I went to bed at 2", "I went to bed really late", "I was up late studying", "I stayed up late watching the game",
                      "Ich war bis 3 Uhr wach", "Ich bin erst um 2 ins Bett", "Ich bin spät ins Bett gegangen"] { check([(text, "note slept(hours: nil)")]) }
@@ -927,6 +974,7 @@ final class TellSentenceTests: XCTestCase {
         case .lasting(.gymDays(let count, let days)): "page gym days" + (count.map { " \($0)" } ?? "") + (days.isEmpty ? "" : " on " + days.map(String.init).joined(separator: "+"))
         case .lasting(.sport): "page sport"
         case .lasting(.exercises): "page exercises"
+        case .competitionBefore(let days): "over game " + days.map { d($0) }.joined(separator: " ")
         default: "note \(note)"
         } }
         if r.support { out.append("TALK") }

@@ -30,6 +30,8 @@ struct TellView: View {
     @State private var answered = false
     /// Whether the day was checked in when the check-in opened from here.
     @State private var wasCheckedIn: Bool?
+    /// The game whose result page is open from here; kept, because once it is saved there is nothing left to rate.
+    @State private var ratingGame: Competition?
     /// The safety signs in what is being typed; everything else waits for the arrow.
     @State private var typed = TellParser.Result(proposals: [])
     @State private var reading = false
@@ -66,7 +68,7 @@ struct TellView: View {
     /// Messages written so far: after three the field comes first.
     @AppStorage("tell.messages") private var messages = 0
 
-    private enum Sheet: String, Identifiable { case games, workouts, support, whenToStop, checkIn, equipment, gymDays, sport; var id: String { rawValue } }
+    private enum Sheet: String, Identifiable { case games, workouts, support, whenToStop, checkIn, equipment, gymDays, sport, gameResult; var id: String { rawValue } }
     /// A saved line and where it went.
     private struct Line: Identifiable { let id = UUID(); let text: String; var opens: Sheet? }
 
@@ -105,6 +107,14 @@ struct TellView: View {
                 // The check-in they came for is saved: back to the day, not to a sentence that is already answered.
                 if wasCheckedIn == false, page == .write, world.checkedIn { TellPage.keepDraft(""); dismiss() }
                 wasCheckedIn = nil
+                // The result they came for is saved: nothing is left to do here either.
+                if ratingGame != nil {
+                    ratingGame = nil
+                    if gameToRate == nil {
+                        onChanged()
+                        if page == .write, !hasMore, lasting.isEmpty { TellPage.keepDraft(""); dismiss() }
+                    }
+                }
                 // Everything that was said is saved on its page: nothing is left to do here.
                 if !settled.isEmpty, page == .write, lasting.allSatisfy({ settled.contains($0) }), !hasMore { TellPage.keepDraft(""); dismiss() }
             }) { opened($0) }
@@ -209,6 +219,10 @@ struct TellView: View {
     @ViewBuilder private func opened(_ place: Sheet) -> some View {
         switch place {
         case .games: CompetitionHubView(athlete: athlete, onChanged: onChanged)
+        case .gameResult:
+            if let game = ratingGame ?? gameToRate {
+                CompetitionResultForm(competition: game, existing: nil, family: family, athlete: athlete)
+            }
         case .workouts: SessionHistoryView()
         case .support: SupportSheet()
         case .checkIn: CheckInSheet(athlete: athlete)
@@ -500,6 +514,18 @@ struct TellView: View {
         }
     }
 
+    /// "I had a game on Saturday": that one, while how it went isn't saved.
+    private var gameToRate: Competition? {
+        guard let day = TellPage.stillToRate(result, world: world) else { return nil }
+        return athlete.competitions.first { Calendar.current.isDate($0.date, inSameDayAs: day) }
+    }
+
+    private var resultButton: some View {
+        Button { writing = false; ratingGame = gameToRate; sheet = .gameResult } label: { Text(tr("\(family.tokens["Event"] ?? "Game") result")) }
+            .buttonStyle(.secondary)
+            .accessibilityIdentifier("tell-result")
+    }
+
     // MARK: For good
 
     private var lasting: [TellParser.Lasting] {
@@ -755,6 +781,7 @@ struct TellView: View {
             hint("Your plan stays as it is.")
             calm(feeling)
         }
+        if gameToRate != nil { resultButton }
         if !lasting.isEmpty { ownPages(leads: !night.said) }
         if !result.questions.isEmpty { lessons }
         // Something else in the message was understood: the rest is named, not the whole message.
@@ -953,6 +980,7 @@ struct TellView: View {
             }
             ForEach(reasons, id: \.self) { hint($0) }
             if let feeling { calm(feeling) }
+            if gameToRate != nil { resultButton }
             if !lasting.isEmpty { ownPages(leads: false) }
             notUsed
             if !result.questions.isEmpty { lessons }

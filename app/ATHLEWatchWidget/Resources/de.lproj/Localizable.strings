@@ -6745,6 +6745,7 @@
 "Telefono Azzurro" = "Telefono Azzurro";
 "Tell ATHLE" = "Sag ATHLE";
 "Tell ATHLE about an extra session" = "Sag ATHLE von einer zusätzlichen Einheit";
+"Tell ATHLE how it went, like “I won” or “we lost”, and it's saved." = "Sag ATHLE, wie es lief, zum Beispiel „ich habe gewonnen“ oder „wir haben verloren“, dann ist es gespeichert.";
 "Tell ATHLE how practice was." = "ATHLE sagen, wie das Training war.";
 "Tell ATHLE how you slept in your check-in, or connect a watch." = "Sag ATHLE im Check-in, wie du geschlafen hast, oder verbinde eine Uhr.";
 "Tell ATHLE what you did" = "Sag ATHLE, was du gemacht hast";
@@ -6805,6 +6806,7 @@
 "Texts are shorter now. How much do you want to see?" = "Die Texte sind jetzt kürzer. Wie viel willst du sehen?";
 "Thanks — we'll look at %@ within 24 hours. You can also leave the team." = "Danke — wir schauen uns %@ innerhalb von 24 Stunden an. Du kannst das Team auch verlassen.";
 "Thanks. Noted." = "Danke. Notiert.";
+"That %@ is over. You can still save how it went." = "Schon vorbei: %@. Du kannst noch eintragen, wie es lief.";
 "That calendar couldn't be read. Try another one, or use a link." = "Dieser Kalender konnte nicht gelesen werden. Versuche einen anderen oder nutze einen Link.";
 "That can change, and it's no failure. You may ask why and change something." = "Das kann sich ändern, und es ist kein Versagen. Du darfst nach dem Grund fragen und etwas ändern.";
 "That can go with hard training, heat, short sleep or being run down." = "Das kann mit hartem Training, Hitze, wenig Schlaf oder Erschöpfung zusammenhängen.";
@@ -6836,6 +6838,7 @@
 "That's enough for today." = "Das reicht für heute.";
 "That's enough for today. First workout: %@." = "Das reicht für heute. Erstes Workout: %@.";
 "That's not me" = "Das bin ich nicht";
+"That's over, so nothing ahead changes." = "Das ist vorbei, deshalb ändert sich an den nächsten Tagen nichts.";
 "That's today's training." = "Das ist das heutige Training.";
 "That's why anti-rotation work matters." = "Deshalb ist Anti-Rotations-Training wichtig.";
 "That's why planks and anti-rotation work matter." = "Deshalb sind Planks und Anti-Rotations-Training wichtig.";

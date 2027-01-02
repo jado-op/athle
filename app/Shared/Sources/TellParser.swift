@@ -99,6 +99,10 @@ public enum TellParser {
         case focusLater(day: Date)
         /// "I didn't go to the gym yesterday": nothing to make up for.
         case missedBefore
+        /// "I had a game on Saturday": it was played. How it went is added to the results, never a new one a week later.
+        case competitionBefore(days: [Date])
+        /// "I was on vacation last week", "I had an exam yesterday": over.
+        case over
         /// "I'm so nervous", "I got benched": a feeling, not a change. Answered calmly, never stored, and the plan stays as it is.
         case feeling(Feeling)
         /// "I joined a gym", "I want to train 3 days a week": for good, so it has its own page. Changes nothing from here.
@@ -200,6 +204,9 @@ public enum TellParser {
         let leaving = #"(?i)\b(not going to|not gonna go to|won't go to|can't go to|cannot go to|can't make it to|skip|skipping|skipped) "#
         change(leaving + #"(the |my )?practice (?:and|or|nor) (?:to )?(?:the |my )?(gym|workout)\b"#, "$1 practice or the $3")
         change(leaving + #"(the |my )?(gym|workout) (?:and|or|nor) (?:to )?(?:the |my )?practice\b"#, "$1 practice or the $3")
+        // "I forgot to log practice yesterday": there was practice, only the app doesn't know.
+        change(#"(?i)\b(i )?forgot to (?:log|track|add|enter|save|put in|write down) (?:my |the |our )?(practice|training)\b"#, "i had $2")
+        change("(?i)\\b(?:i )?forgot to (?:log|track|add|enter|save|put in|write down) (?:my |the |our )?(\(TellGuard.event))\\b", "i had a $1")
         // "I missed the game and practice yesterday", "we had no practice and no game yesterday": both, on that day.
         change("(?i)\\b(missed|skipped|had no) (?:the |our |my )?(\(TellGuard.event)) and (?:the |our |my |no )?(?:practice|training)\\b", "$1 practice or the $2")
         change("(?i)\\b(missed|skipped|had no) (?:the |our |my )?(?:practice|training) and (?:the |our |my |no )?(\(TellGuard.event))\\b", "$1 practice or the $2")
@@ -389,6 +396,8 @@ public enum TellParser {
         /// How last night was, kept apart until the end: it never stops another question about the same sentence.
         var nightSaid: [Note] = []
         var feelingSaid: Feeling?
+        /// The competition the clause before said was over, inside one sentence ("we had a game on Saturday and won 3-1").
+        var competitionBefore: (sentence: Int, day: Date)?
         mutating func note(_ note: Note) { if !result.notes.contains(note) { result.notes.append(note) } }
         mutating func need(_ need: Need) { if !result.needs.contains(need) { result.needs.append(need) } }
 
@@ -560,7 +569,9 @@ public enum TellParser {
             }
 
             // "We won 3-1", "lost in the final", "came 2nd": how a competition went.
-            let outcome = gameOutcome(words, sentence)
+            let told = competitionBefore.flatMap { $0.sentence == whole ? $0.day : nil }
+            // "I had a race yesterday and won": won what was said before it.
+            let outcome = gameOutcome(words, sentence) ?? (told == nil ? nil : gameOutcome(["we"] + words, "we " + sentence))
             // "I missed the game on Saturday", "the game yesterday was cancelled": that day's, never the one a week later.
             let notThere = outcome == nil && !condition && TellGuard.missedCompetition(sentence)
             let rainedOut = TellGuard.matches(sentence, #"\b(rained|snowed|washed) out\b"#)
@@ -611,9 +622,11 @@ public enum TellParser {
             let ahead = days.filter { $0 >= today }
             // "I missed the bus to the game on Saturday": whatever was missed, that game isn't one to come.
             let missing = TellGuard.matches(sentence, #"\b(i|we) (just |totally |completely )?(missed|skipped)\b"#)
-            let competition: CompetitionWord? = called || emergency || condition || outcome != nil || report && (found == nil || (found ?? today) <= today) || saidPast || missing ? nil : playing
+            // "We had a game on Saturday and a tournament on Sunday": both are over.
+            let behind = TellGuard.competitionIsBehind(sentence) || told != nil && TellGuard.matches(sentence, "^(a|an|the|ein|eine|einen) (\\w+ )?" + TellGuard.event + "\\b(?!.*\\b(tomorrow|next|coming)\\b)")
+            let competition: CompetitionWord? = called || emergency || condition || outcome != nil || report && (found == nil || (found ?? today) <= today) || saidPast || missing || behind ? nil : playing
             if let outcome {
-                let day = past ?? min(found ?? today, today)
+                let day = past ?? (found == nil ? told : nil) ?? TellGuard.lastDays(sentence, today: today, calendar: calendar).last ?? min(found ?? today, today)
                 result.proposals.append(.result(day: day, outcome: outcome.outcome, score: outcome.score, placement: outcome.placement,
                                                 rating: playedRating(words, sentence)))
                 understood = true
@@ -751,7 +764,8 @@ public enum TellParser {
             let schoolTest = TellGuard.matches(sentence, #"\b(have|got|and|big|math|chem) (a |my |the |another )?(\w+ )?tests?\b|^(a|my|the) (\w+ )?test\b"#) && !TellGuard.matches(sentence, #"\b(jump|sprint|fitness|strength|speed|beep|cooper|field|yo-?yo|max|drug|covid|blood|conditioning|concussion|agility|bench) tests?\b"#)
             let examDone = TellGuard.matches(sentence, #"\b(was|were|done|finished|over|passed|failed|behind me|war|waren|vorbei|geschafft|hinter mir|geschrieben)\b"#)
             let examsOver = TellGuard.examsAreOver(sentence), noExams = TellGuard.noExamsThatWeek(sentence)
-            let exams = !examsOver && !noExams && !deniedStatus && !examDone && (containsAny(words, sentence, examWords) || schoolTest || TellGuard.saysSchoolFinals(sentence))
+            let timeBehind = TellGuard.timeIsBehind(sentence)
+            let exams = !examsOver && !noExams && !deniedStatus && !examDone && !timeBehind && (containsAny(words, sentence, examWords) || schoolTest || TellGuard.saysSchoolFinals(sentence))
             if exams { result.proposals.append(.examWeek(found ?? today)) }
             if examsOver || noExams { result.proposals.append(.examsOver(noExams ? found ?? today : today)) }
 
@@ -802,7 +816,7 @@ public enum TellParser {
             // Days with no training at all: "can't train Thursday", "rest day tomorrow", "keine Zeit am Freitag".
             let cannotTrain = containsAny(words, sentence, busyWords) && !TellGuard.restsSomethingElse(sentence) || TellGuard.matches(sentence, #"\b(can't|cannot|kann|können)\b[^,;]{0,40}\b(train|work out|nicht trainieren)\b"#) && !TellGuard.matches(sentence, #"\bkann\b[^,;]*(?<!nicht )\btrainieren\b"#)
             let alsoNoWorkout = practiceHere == false && TellGuard.wontTrain(sentence)
-            if !hasStatus, !exams, alsoNoWorkout || (practiceHere == nil && !report), !condition, focus == nil, cannotTrain || TellGuard.wontTrain(sentence) || TellGuard.wantsDaysOff(sentence), !TellGuard.isOffSchool(sentence), !TellGuard.matches(sentence, #"\bnot training (that |very |as |so )?(enough|hard|much|well|properly|right|legs|upper|core|my )"#),
+            if !hasStatus, !exams, alsoNoWorkout || (practiceHere == nil && !report), !condition, focus == nil, cannotTrain || TellGuard.wontTrain(sentence) || TellGuard.wantsDaysOff(sentence), !TellGuard.isOffSchool(sentence), !TellGuard.dayOffIsBehind(sentence), !timeBehind, !TellGuard.matches(sentence, #"\bnot training (that |very |as |so )?(enough|hard|much|well|properly|right|legs|upper|core|my )"#),
                !containsAny(words, sentence, ["yesterday", "last night", "gestern", "vorgestern", "was a rest day", "war ein ruhetag"]) {
                 for span in spans(1) where span.from >= today { result.proposals.append(.busy(from: span.from, days: span.days)) }
             }
@@ -835,6 +849,23 @@ public enum TellParser {
                 note(.missedBefore)
                 understood = true
             }
+            if !changed(self), !emergency, !condition, head == .none {
+                // Over: said so, and nothing ahead is touched.
+                let day = past ?? found.flatMap { $0 <= today ? $0 : calendar.date(byAdding: .day, value: -7, to: $0) }
+                let lately = TellGuard.lastDays(sentence, today: today, calendar: calendar)
+                if behind, outcome == nil, !TellGuard.mayBeSchoolFinals(sentence), let first = lately.first ?? day, first <= today {
+                    note(.competitionBefore(days: lately.isEmpty ? [first] : lately))
+                    competitionBefore = (whole, lately.last ?? first)
+                    understood = true
+                } else if TellGuard.dayOffIsBehind(sentence) {
+                    note(.missedBefore)
+                    understood = true
+                } else if timeBehind, kindNamed == nil || TellGuard.mayBeSchoolFinals(sentence), containsAny(words, sentence, examWords + busyWords) || TellGuard.matches(sentence, #"\b(had|took|wrote) (a |my |an |two )?(\w+ )?tests?\b|\b(was|were) away\b"#) || schoolTest || TellGuard.saysSchoolFinals(sentence)
+                            || containsAny(words, sentence, travelWords) || containsAny(words, sentence, holidayWords) {
+                    note(.over)
+                    understood = true
+                }
+            } else if behind, let past, past <= today { competitionBefore = (whole, past) }
             // Understood, but one thing is missing: asked for, not guessed.
             // "I don't feel like training", "kein Bock heute": asked what would help. Never a day off by itself.
             if !changed(self), session == nil, !emergency, !condition, (past ?? today) >= today, (dayHere ?? today) >= today, TellGuard.wantsLess(sentence) || TellGuard.wantsNoPractice(sentence) || TellGuard.dayIsFull(sentence) || missedOwn {
@@ -1059,8 +1090,8 @@ public enum TellParser {
             } else if !sick, TellGuard.saysTheReturn(sentence) {
                 // "Back from vacation" is never a new week of it. A return still to come changes nothing and is shown as not read.
                 if TellGuard.isBackNow(sentence) { if !result.proposals.contains(.backHome) { result.proposals.append(.backHome) } } else { statusRead = false }
-            } else if denied {
-                // "The trip got cancelled": nothing to add.
+            } else if denied || !sick && (containsAny(words, sentence, travelWords) || containsAny(words, sentence, holidayWords)) && TellGuard.timeIsBehind(sentence) {
+                // "The trip got cancelled": nothing to add. "I was on vacation last week": nothing ahead to add.
             } else if sick {
                 // "Sick since Monday" starts today for the plan; days already over stay as they were.
                 let since = TellGuard.matches(sentence, #"\b(since|seit)\b"#)
@@ -1151,6 +1182,9 @@ public enum TellParser {
             let offDays = result.proposals.compactMap { if case .competitionOff(let date) = $0 { date } else { nil } }
             result.proposals.removeAll { if case .competition(let date, _, _, _) = $0 { offDays.contains { calendar.isDate($0, inSameDayAs: date) } } else { false } }
             // Raw words in another language read as "Need to talk to someone?": the rest isn't called "not used".
+            if result.proposals.contains(where: { if case .result = $0 { true } else { false } }) {
+                result.notes.removeAll { if case .competitionBefore = $0 { true } else { false } }
+            }
             if result.support { result.unread = [] } else if !result.emergency, let night = nightSaid.last(where: { $0 != .slept(hours: nil) }) ?? nightSaid.last { note(night) }
             // "I want to be less nervous" is a goal, and saved as one.
             if !result.support, !result.emergency, !goals.contains("confidence"), let feelingSaid { note(.feeling(feelingSaid)) }
@@ -2224,10 +2258,18 @@ public enum TellParser {
         } else if let match = sentence.range(of: #"\b(\d{1,2})(st|nd|rd|th)\s+place\b"#, options: .regularExpression),
                   let number = Int(sentence[match].prefix { $0.isNumber }), number > 0 {
             placement = number
+        } else if let match = sentence.range(of: #"\b(won|got|took|earned) (the |a )?(gold|silver|bronze)\b(?! (star|shoes|chain))"#, options: .regularExpression) {
+            placement = ["gold": 1, "silver": 2, "bronze": 3][sentence[match].split(separator: " ").last.map(String.init) ?? ""]
+        } else if let match = sentence.range(of: #"(?<=\b(came|were|wurde) )(in )?(first|second|third|fourth|fifth|erster|erste|zweiter|zweite|dritter|dritte|vierter|vierte)(?= (on|in|at|out|yesterday|today|overall|again|last)\b|$)|(?<=\b(finished|placed) )(first|second|third|fourth|fifth)(?= (on|in|at|out|yesterday|today|overall|again|last)\b|$)|(?<=\b(wurde|wurden) ((am )?\w{5,10}|gestern|heute) )(erster|erste|zweiter|zweite|dritter|dritte|vierter|vierte)$|(?<=\b(bin|sind) )(.{1,16} )?(erster|erste|zweiter|zweite|dritter|dritte|vierter|vierte)(?= geworden\b)"#, options: .regularExpression) {
+            let word = sentence[match].split(separator: " ").last.map(String.init) ?? ""
+            placement = ["first": 1, "second": 2, "third": 3, "fourth": 4, "fifth": 5, "erster": 1, "erste": 1, "zweiter": 2, "zweite": 2, "dritter": 3, "dritte": 3, "vierter": 4, "vierte": 4][word]
         } else if let match = sentence.range(of: #"\b(first|second|third|erster|erste|zweiter|zweite|dritter|dritte) (place|platz)\b"#, options: .regularExpression) {
             placement = ["f": 1, "e": 1, "s": 2, "z": 2, "t": 3, "d": 3][String(sentence[match].prefix(1))]
         }
-        let team = containsAny(words, sentence, ["we", "wir", "team", "us"]) || competitionWord(words, sentence) != nil || score != nil
+        // "I won", "ich habe gestern verloren": the whole sentence, so a runner or wrestler needs no "we". "I lost my phone" isn't one.
+        let alone = TellGuard.matches(sentence, #"^(and |so |yes |yay |und )?(i (just |actually |finally )?(won|lost)( my (heat|fight|event|division)| again| easily| in the \w+ round| today| yesterday| tonight| this morning| last night| last weekend| (on |last )?"# + TellGuard.weekday + #")*|ich (habe|hab) ((am |letzten )?"# + TellGuard.weekday + #" |gestern |heute |wieder )*(gewonnen|verloren))$"#)
+            || TellGuard.matches(sentence, #"\bi (won|lost) (both|all|my|the|\d+)( \w+)? (matches|races|bouts|games|heats|fights|events|meets|rounds)\b"#)
+        let team = alone || containsAny(words, sentence, ["we", "wir", "team", "us"]) || competitionWord(words, sentence) != nil || score != nil
         if let placement { return (placement == 1 && containsAny(words, sentence, ["won"]) ? "win" : "placed", score, placement) }
         if containsAny(words, sentence, ["draw", "tied", "tie", "unentschieden", "remis"]) && (team || containsAny(words, sentence, ["it", "was"])) {
             return ("draw", score, nil)

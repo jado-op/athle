@@ -6745,6 +6745,7 @@
 "Telefono Azzurro" = "Telefono Azzurro";
 "Tell ATHLE" = "Dile a ATHLE";
 "Tell ATHLE about an extra session" = "Cuéntale a ATHLE una sesión extra";
+"Tell ATHLE how it went, like “I won” or “we lost”, and it's saved." = "Cuéntale a ATHLE cómo te fue, por ejemplo “gané” o “perdimos”, y queda guardado.";
 "Tell ATHLE how practice was." = "Decirle a ATHLE cómo fue el entrenamiento.";
 "Tell ATHLE how you slept in your check-in, or connect a watch." = "Dile a ATHLE cómo dormiste en tu check-in o conecta un reloj.";
 "Tell ATHLE what you did" = "Dile a ATHLE lo que hiciste";
@@ -6805,6 +6806,7 @@
 "Texts are shorter now. How much do you want to see?" = "Los textos son más cortos ahora. ¿Cuánto quieres ver?";
 "Thanks — we'll look at %@ within 24 hours. You can also leave the team." = "Gracias: revisaremos %@ en 24 horas. También puedes salir del equipo.";
 "Thanks. Noted." = "Gracias. Anotado.";
+"That %@ is over. You can still save how it went." = "Ya pasó: %@. Todavía puedes guardar cómo te fue.";
 "That calendar couldn't be read. Try another one, or use a link." = "No se pudo leer ese calendario. Prueba con otro o usa un enlace.";
 "That can change, and it's no failure. You may ask why and change something." = "Eso puede cambiar, y no es un fracaso. Puedes preguntarte por qué y cambiar algo.";
 "That can go with hard training, heat, short sleep or being run down." = "Puede ir junto con entrenamiento duro, calor, poco sueño o estar agotado.";
@@ -6836,6 +6838,7 @@
 "That's enough for today." = "Con eso basta por hoy.";
 "That's enough for today. First workout: %@." = "Con eso basta por hoy. Primer entreno: %@.";
 "That's not me" = "No soy yo";
+"That's over, so nothing ahead changes." = "Eso ya pasó, así que no cambia nada de lo que viene.";
 "That's today's training." = "Ese es el entrenamiento de hoy.";
 "That's why anti-rotation work matters." = "Por eso importa el trabajo antirrotación.";
 "That's why planks and anti-rotation work matter." = "Por eso importan las planchas y el trabajo antirrotación.";
