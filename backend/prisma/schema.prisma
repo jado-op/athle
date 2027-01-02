@@ -62,6 +62,7 @@ model Athlete {
   checkIns     CheckIn[]
   sessions     Session[]
   states       SyncedState[]
+  stateResets  StateReset[]
 
   coachedTeams      Team[]         @relation("TeamCoach")
   teamMemberships   TeamMember[]
@@ -84,6 +85,17 @@ model SyncedState {
   key       String
   value     Json
   updatedAt DateTime
+
+  athlete Athlete @relation(fields: [athleteId], references: [id], onDelete: Cascade)
+
+  @@id([athleteId, key])
+}
+
+/// How often a group ("settings.campus", "settings.academyTwin") was reset (lib/stateResets.js). No row = never.
+model StateReset {
+  athleteId String
+  key       String
+  number    Int
 
   athlete Athlete @relation(fields: [athleteId], references: [id], onDelete: Cascade)
 
@@ -723,7 +735,7 @@ model SignIn {
 /// What a restored backup must not bring back (lib/deletionList.js): a hash and a time, no names.
 /// deploy/deletion-list.sh copies it out of the database, because a restore would lose the newest rows.
 model DeletionRecord {
-  /// account | sign_in | older_sign_ins
+  /// account | sign_in | older_sign_ins | reset_campus | reset_twin
   kind   String
   idHash String
   at     DateTime

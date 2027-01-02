@@ -9,6 +9,7 @@ const SESSION_SECRET = 'test-session-secret';
 
 function fakePrisma() {
   const states = new Map(); // `${athleteId}|${key}` → row
+  const resets = new Map(); // the same, StateReset
   const athletes = new Map([['athlete-1', { id: 'athlete-1', appleRefreshToken: 'refresh-1' }]]);
   return {
     // The one raw query: what an athlete's documents take up (JSON length stands in for Postgres's size).
@@ -39,6 +40,11 @@ function fakePrisma() {
         const existed = states.delete(`${athleteId}|${key}`);
         return { count: existed ? 1 : 0 };
       },
+    },
+    stateReset: {
+      async findMany({ where: { athleteId } }) { return [...resets.values()].filter((r) => r.athleteId === athleteId); },
+      async findUnique({ where: { athleteId_key: { athleteId, key } } }) { return resets.get(`${athleteId}|${key}`) ?? null; },
+      async upsert({ create }) { resets.set(`${create.athleteId}|${create.key}`, create); return create; },
     },
     checkIn: {
       async findMany({ where: { athleteId, date } }) {
@@ -72,9 +78,10 @@ function fakePrisma() {
     webLogin: { deleteMany() { return async () => ({ count: 0 }); } },
     deletionRecord: { upsert({ create }) { return async () => create; } },
     $queryRaw() { return async () => []; },
-    async $transaction(ops) {
+    async $transaction(work) {
+      if (typeof work === 'function') return work(this);
       const out = [];
-      for (const op of ops) out.push(await op());
+      for (const op of work) out.push(await (typeof op === 'function' ? op() : op));
       return out;
     },
     _states: states,
@@ -204,6 +211,45 @@ test('state: deleting a document removes it for real, only the owner\'s', async 
   }
 });
 
+test('state: a reset outlasts a phone that still has the old copy', async () => {
+  const prisma = signedUp(fakePrisma());
+  const { url, close } = await serve(createApp({ prisma, sessionSecret: SESSION_SECRET }));
+  const call = async (method, path, body) => {
+    const res = await fetch(`${url}/sync/state${path}`, { method, headers: auth('athlete-1'), body: body && JSON.stringify(body) });
+    return { status: res.status, body: res.status === 204 ? null : await res.json() };
+  };
+  const put = (sealed, more = {}) => call('PUT', '', { states: {
+    'settings.campus': { value: { sealed }, updatedAt: '2026-12-15T10:00:00.000Z', ...more }, 'settings.ui': { value: sealed, updatedAt: '2026-12-15T10:00:00.000Z' } } });
+  const stored = () => prisma._states.get('athlete-1|settings.campus')?.value.sealed;
+  try {
+    assert.equal((await put('old')).body.errors, undefined, 'nothing is asked of a phone before the first reset');
+    assert.deepEqual((await call('GET', '')).body.resets, { 'settings.campus': 0, 'settings.academyTwin': 0 });
+    assert.deepEqual(await call('DELETE', '/settings.campus?reset=1'), { status: 200, body: { reset: 1 } });
+    assert.equal(stored(), undefined);
+    for (const more of [{}, { reset: 0 }, { reset: 2 }, { reset: '1' }, { reset: null }]) {
+      const res = await put('old', more);
+      assert.equal(res.status, 200, 'an error for the whole write would stop the rest of the backup');
+      assert.deepEqual(res.body.errors, { 'settings.campus': 'reset_outdated' });
+      assert.deepEqual(Object.keys(res.body.states), ['settings.ui']);
+      assert.equal(stored(), undefined, JSON.stringify(more));
+    }
+    assert.deepEqual((await put('new', { reset: 1 })).body.states['settings.campus'].value, { sealed: 'new' });
+    assert.deepEqual((await call('DELETE', '/settings.campus?reset=1')).body, { reset: 1 }, 'sent again after a lost answer');
+    assert.equal(stored(), 'new');
+    assert.deepEqual((await call('GET', '')).body.resets, { 'settings.campus': 1, 'settings.academyTwin': 0 });
+    // Today's reset deletes, as ever, and leaves the number alone.
+    assert.equal((await call('DELETE', '/settings.campus')).status, 204);
+    assert.deepEqual((await call('GET', '')).body, { resets: { 'settings.campus': 1, 'settings.academyTwin': 0 }, states: { 'settings.ui': { value: 'old', updatedAt: '2026-12-15T10:00:00.000Z' } } });
+    await put('new', { reset: 1 });
+    for (const bad of ['settings.campus?reset=', 'settings.campus?reset=0', 'settings.campus?reset=-1', 'settings.campus?reset=x', 'settings.campus?reset=52', 'settings.campus?reset=2&reset=3', 'settings.ui?reset=1']) {
+      assert.deepEqual(await call('DELETE', `/${bad}`), { status: 400, body: { error: 'invalid_reset' } }, bad);
+    }
+    assert.equal(stored(), 'new', 'a request it does not understand deletes nothing');
+  } finally {
+    await close();
+  }
+});
+
 test('restore: check-ins and sessions with their sets come back for the owner', async () => {
   const { url, close } = await serve(createApp({ prisma: fakePrisma(), sessionSecret: SESSION_SECRET }));
   try {
@@ -317,6 +363,8 @@ test('state: the plaintext → sealed migration, step by step, never brings plai
 test('state: deleting the account deletes every backed-up document with it (cascade in the schema)', async () => {
   const { readFile } = await import('node:fs/promises');
   const schema = await readFile(new URL('../prisma/schema.prisma', import.meta.url), 'utf8');
-  const model = schema.match(/model SyncedState \{[\s\S]*?\n\}/)?.[0] ?? '';
-  assert.match(model, /athlete\s+Athlete\s+@relation\([^)]*onDelete:\s*Cascade\)/);
+  for (const name of ['SyncedState', 'StateReset']) {
+    const model = schema.match(new RegExp(`model ${name} \\{[\\s\\S]*?\\n\\}`))?.[0] ?? '';
+    assert.match(model, /athlete\s+Athlete\s+@relation\([^)]*onDelete:\s*Cascade\)/, name);
+  }
 });

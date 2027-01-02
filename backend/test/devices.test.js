@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 
 import { createApp } from '../src/app.js';
-import { idHash, parseList } from '../src/lib/deletionList.js';
+import { KINDS, idHash, parseList } from '../src/lib/deletionList.js';
 import { forgetAccount, forgetSignIns, tokenProblem } from '../src/lib/requireAuth.js';
 import { signSessionToken, verifySessionToken } from '../src/lib/sessionToken.js';
 import { appDevice, startSignIn } from '../src/lib/signIns.js';
@@ -211,6 +211,7 @@ test('deletion list: the newest time counts, a damaged line stops it', () => {
   const h = idHash('a');
   const list = parseList(`complete_since - 2027-01-01T00:00:00.000Z\naccount ${h} 2027-01-01T00:00:00.000Z\naccount ${h} 2027-01-02T00:00:00.000Z\n`);
   assert.deepEqual(list, [{ kind: 'account', idHash: h, at: new Date('2027-01-02T00:00:00.000Z') }]);
+  for (const kind of KINDS) assert.equal(parseList(`${kind} ${h} 2027-01-01T00:00:00.000Z`)[0].kind, kind);
   assert.throws(() => parseList(`account ${h} 2027-01-01T00:00:00.000Z\naccount ${h.slice(0, 20)}`), /line 2/);
   assert.throws(() => parseList(`account ${h} 2027-13-41T00:00:00.000Z`), /line 1/);
 });
@@ -225,11 +226,11 @@ test('deletion list: replaying deletes again what was deleted, and nothing made 
     { kind: 'account', idHash: idHash('gone'), at }, { kind: 'account', idHash: idHash('again'), at },
     { kind: 'sign_in', idHash: idHash(lost.id), at }, { kind: 'older_sign_ins', idHash: idHash('stays'), at },
   ];
-  assert.deepEqual(await replay(db, entries), { accounts: 1, signIns: 1, olderSignIns: 1 });
+  assert.deepEqual(await replay(db, entries), { accounts: 1, signIns: 1, olderSignIns: 1, resets: 0 });
   assert.deepEqual(db.athlete.rows.map((a) => a.id), ['again', 'stays']);
   assert.deepEqual(db.signIn.rows.map((s) => s.id), [kept.id]);
   assert.deepEqual(db.athlete.rows[1].signInsValidFrom, at);
   assert.equal(db.deletionRecord.rows.length, 4);
   assert.deepEqual(db.deletionRecord.rows.find((r) => r.idHash === idHash('gone')).at, at, 'the original time');
-  assert.deepEqual(await replay(db, entries), { accounts: 0, signIns: 0, olderSignIns: 0 }, 'twice changes nothing');
+  assert.deepEqual(await replay(db, entries), { accounts: 0, signIns: 0, olderSignIns: 0, resets: 0 }, 'twice changes nothing');
 });

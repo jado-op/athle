@@ -2,6 +2,7 @@ import express from 'express';
 
 import { LIMITS, overLimit } from '../lib/limits.js';
 import { requireAuth } from '../lib/requireAuth.js';
+import { RESET_GROUPS, isResetGroup, resetGroup, resetNumber, withResetLock } from '../lib/stateResets.js';
 
 /** A state key: short, lower-camel or dotted (e.g. "sports", "campus", "mindset.goals"). */
 const KEY = /^[a-z][a-zA-Z0-9.-]{0,63}$/;
@@ -42,14 +43,31 @@ export function isSealedEnvelope(value) {
  *                        removed, not overwritten; 204 whether or not it existed.
  *   GET  /sync/checkins  the athlete's check-ins (restore; ?since=YYYY-MM-DD for just the recent ones)
  *   GET  /sync/sessions  the athlete's logged sessions with their sets (same ?since=)
+ *
+ * Resets that last (#24), for settings.campus and settings.academyTwin (lib/stateResets.js):
+ *   GET also answers `resets: { key: number }`, 0 until the first reset.
+ *   DELETE /sync/state/:key?reset=<number + 1>  raises the number and deletes the document, in one step; sent again it
+ *                        changes nothing. 200 { reset: the number now }. A phone that finds the server's number below its
+ *                        own (a restored backup) sends its own number the same way.
+ *   PUT documents of these groups name it: { value, updatedAt, reset }. Not the current one → `errors: { key:
+ *                        "reset_outdated" }`, the others are saved. Left out means 0, so a build that knows nothing of this
+ *                        works until the first reset; after it, its copy stays on that phone.
+ *   DELETE without a number never raises it: it would end the backup of the very phone that asked, and a repeated one
+ *                        would delete what another phone made since.
  */
 export function stateRouter({ prisma, sessionSecret, now = () => new Date() }) {
   const router = express.Router();
   router.use(requireAuth({ sessionSecret, prisma }));
 
   router.get('/state', async (req, res) => {
-    const rows = await prisma.syncedState.findMany({ where: { athleteId: req.athleteId } });
-    res.json({ states: Object.fromEntries(rows.map((r) => [r.key, { value: r.value, updatedAt: r.updatedAt.toISOString() }])) });
+    const where = { athleteId: req.athleteId };
+    // One moment for both: a deleted document must never be handed out with the number after its reset.
+    const [rows, numbers] = await prisma.$transaction(
+      [prisma.syncedState.findMany({ where }), prisma.stateReset.findMany({ where })],
+      { isolationLevel: 'RepeatableRead' },
+    );
+    const resets = Object.fromEntries(Object.keys(RESET_GROUPS).map((key) => [key, numbers.find((n) => n.key === key)?.number ?? 0]));
+    res.json({ resets, states: Object.fromEntries(rows.map((r) => [r.key, { value: r.value, updatedAt: r.updatedAt.toISOString() }])) });
   });
 
   router.put('/state', express.json({ limit: MAX_BODY }), async (req, res) => {
@@ -94,24 +112,32 @@ export function stateRouter({ prisma, sessionSecret, now = () => new Date() }) {
     for (const [key, doc] of entries) {
       const claimed = new Date(doc.updatedAt);
       const updatedAt = claimed.getTime() > latest ? at : claimed;
-      if (await saveIfNewer(prisma, { athleteId: req.athleteId, key, value: doc.value, updatedAt }, new Date(latest))) {
-        result[key] = { value: doc.value, updatedAt: updatedAt.toISOString() };
-        continue;
-      }
-      const winner = await prisma.syncedState.findUnique({ where: { athleteId_key: { athleteId: req.athleteId, key } } });
-      if (winner) result[key] = { value: winner.value, updatedAt: winner.updatedAt.toISOString() };
+      const row = { athleteId: req.athleteId, key, value: doc.value, updatedAt };
+      const save = (db) => saveOrWinner(db, row, new Date(latest));
+      const saved = isResetGroup(key)
+        ? await withResetLock(prisma, req.athleteId, async (tx) => ((doc.reset ?? 0) === await resetNumber(tx, req.athleteId, key) ? save(tx) : 'outdated'))
+        : await save(prisma);
+      if (saved === 'outdated') errors[key] = 'reset_outdated';
+      else if (saved) result[key] = { value: saved.value, updatedAt: saved.updatedAt.toISOString() };
     }
     for (const key of refused) {
       const existing = await prisma.syncedState.findUnique({ where: { athleteId_key: { athleteId: req.athleteId, key } } });
       if (existing) result[key] = { value: existing.value, updatedAt: existing.updatedAt.toISOString() };
     }
-    res.json({ states: result, ...(invalid.length > 0 ? { errors } : {}) });
+    res.json({ states: result, ...(Object.keys(errors).length > 0 ? { errors } : {}) });
   });
 
   router.delete('/state/:key', async (req, res) => {
     const key = req.params.key;
     if (!KEY.test(key)) {
       res.status(400).json({ error: 'invalid_key' });
+      return;
+    }
+    if (req.query.reset !== undefined) {
+      const number = /^[1-9]\d{0,8}$/.test(req.query.reset) ? Number(req.query.reset) : null;
+      const reset = number && isResetGroup(key) ? await resetGroup(prisma, { athleteId: req.athleteId, key, number }) : null;
+      if (reset === null) res.status(400).json({ error: 'invalid_reset' });
+      else res.json({ reset });
       return;
     }
     await prisma.syncedState.deleteMany({ where: { athleteId: req.athleteId, key } });
@@ -188,6 +214,12 @@ async function saveIfNewer(prisma, { athleteId, key, value, updatedAt }, latest)
   const added = await prisma.syncedState.createMany({ data: [{ athleteId, key, value, updatedAt }], skipDuplicates: true });
   // Another phone may have added an older one in between.
   return added.count > 0 || (await replace()).count > 0;
+}
+
+/** What the server holds for this document afterwards: this copy, or the newer one that was there. */
+async function saveOrWinner(db, row, latest) {
+  if (await saveIfNewer(db, row, latest)) return row;
+  return db.syncedState.findUnique({ where: { athleteId_key: { athleteId: row.athleteId, key: row.key } } });
 }
 
 /** `?since=YYYY-MM-DD` → that day at 00:00 UTC; anything else → no filter. */
